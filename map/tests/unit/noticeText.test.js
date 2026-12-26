@@ -6,16 +6,20 @@ import { PLACE_TYPE } from '../../site/static/js/domain/place.js';
 import {
   afterPeriodNote,
   composeShareMessage,
-  describeAnimal,
+  describeAge,
+  describeColor,
   describeDaysLeft,
   describeDistance,
   describeFoundDay,
   describeLastNotice,
+  describeNeutered,
   describePeriod,
   describeRemark,
   foundDayNote,
+  listSwatches,
   pinAccuracyNote,
   reasonToCall,
+  titlePlace,
 } from '../../site/static/js/ui/sheet/noticeText.js';
 import {
   createCatalog,
@@ -90,20 +94,42 @@ test('실종 위치에서의 거리는 지점으로 검색했을 때만 알려 �
   assert.equal(describe(vague, YEONNAM), '정확한 위치 모름');
 });
 
-test('외형 정보는 값이 있는 항목만 잇는다', () => {
-  const full = createNotice({ neutered: false });
-  const unknown = createNotice({
-    sex: 'unknown',
-    birthYear: null,
-    weightKg: null,
-  });
-  const newborn = createNotice({ neutered: true, isNewborn: true });
-  assert.equal(
-    describeAnimal(full),
-    '갈색 · 수컷 · 중성화 미완료 · 2022년생 추정 · 8kg',
-  );
-  assert.equal(describeAnimal(unknown), '갈색 · 성별 미상');
-  assert.match(describeAnimal(newborn), /중성화 완료 · 생후 60일 미만/);
+test('나이는 출생 연도로 알 수 있는 만큼만 적는다', () => {
+  const describe = (overrides) => describeAge(createNotice(overrides));
+  assert.equal(describe({ birthYear: 2026 }), '1살 미만');
+  assert.equal(describe({ birthYear: 2025 }), '2살 미만');
+  assert.equal(describe({ birthYear: 2022 }), '약 4살');
+  assert.equal(describe({ birthYear: null }), '');
+  assert.equal(describe({ isNewborn: true }), '생후 60일 미만');
+});
+
+test('털색은 보호소 표기에서 색 이름만 남긴다', () => {
+  const describe = (color) => describeColor(createNotice({ color }));
+  assert.equal(describe('갈색&검정'), '갈색·검정');
+  assert.equal(describe('기타(삼색)'), '삼색');
+  assert.equal(describe(''), '');
+});
+
+test('크림색과 황색은 갈색과 다른 점으로 표시한다', () => {
+  const list = (color, ...colorGroups) =>
+    listSwatches(createNotice({ color, colorGroups }));
+  assert.deepEqual(list('갈색&흰색', 'white', 'brown'), ['white', 'brown']);
+  assert.deepEqual(list('황갈색', 'brown'), ['brown']);
+  assert.deepEqual(list('크림색', 'brown'), ['cream']);
+});
+
+test('중성화 여부를 모르면 적지 않는다', () => {
+  const describe = (neutered) => describeNeutered(createNotice({ neutered }));
+  assert.equal(describe(true), '완료');
+  assert.equal(describe(false), '미완료');
+  assert.equal(describe(null), '');
+});
+
+test('제목의 발견 장소가 길거나 비어 있으면 동네 이름을 적는다', () => {
+  const describe = (foundPlace) => titlePlace(createNotice({ foundPlace }));
+  assert.equal(describe('남일면 예시로 171'), '남일면 예시로 171');
+  assert.equal(describe('예시구 예시동 예시초등학교 운동장 화단'), '예시동');
+  assert.equal(describe(''), '예시동');
 });
 
 test('내용이 없는 특이사항은 빼고, 비공개 처리한 특이사항은 알려 준다', () => {
@@ -129,13 +155,13 @@ test('공고 종료가 임박했거나 이미 종료됐으면 전화를 재촉�
     const notice = createNotice({ noticeEnd });
     return [describeDaysLeft(notice), reasonToCall(notice, TODAY)];
   };
-  assert.deepEqual(describe('20261228'), ['공고 기간 3일 남음', '']);
+  assert.deepEqual(describe('20261228'), ['공고 3일 남음', '']);
   assert.deepEqual(describe('20261227'), [
-    '공고 기간 2일 남음',
+    '공고 2일 남음',
     '본인 반려동물로 보이면 바로 전화하세요.',
   ]);
   assert.deepEqual(describe('20261225'), [
-    '공고 기간 오늘 종료',
+    '공고 오늘 종료',
     '본인 반려동물로 보이면 바로 전화하세요.',
   ]);
   assert.deepEqual(describe('20261224'), [

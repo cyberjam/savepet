@@ -23,6 +23,8 @@ test('카드에 사진, 보호소 연락처, 공고번호를 보여 준다', asy
   await expect(map.sheetTitle).toContainText('거리순 1 /');
   await expect(map.sheetTitle).toBeFocused();
   await expect(map.sheet.getByText('000-0000-0000')).toBeVisible();
+  await expect(map.sheet.getByText(/^예시-/)).toBeHidden();
+  await map.sheet.getByText('주소·공고번호 등 더보기').click();
   await expect(map.sheet.getByText(/^예시-/)).toBeVisible();
   await expect(
     map.sheet.getByRole('link', { name: '현재 상태 확인 (공식 사이트)' }),

@@ -101,6 +101,14 @@ export class MapPage {
     await this.page.getByRole('button', { name: '지도 공유' }).click();
   }
 
+  /** 휴대폰에서는 '더보기'에, 넓은 화면에서는 현황판에 있다 */
+  async openGuide() {
+    await this.openPopover('more-items');
+    await this.page
+      .getByRole('button', { name: /보호소 연락처·대응 방법$/ })
+      .click();
+  }
+
   /**
    * 하단 바가 있는 화면에서는 버튼이 보이지 않고 키보드로만 누를 수 있다
    * @param {string} label  '지도 확대', '지도 축소'

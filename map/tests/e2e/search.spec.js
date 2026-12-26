@@ -14,9 +14,6 @@ test('동 이름으로 실종 위치를 지정하면 주변 공고를 보여 준
   await expect(map.nextButton).toHaveText('공고 확인하기');
   expect(await map.readCount()).toBeGreaterThan(0);
   await expect(page.locator('.lost-marker')).toBeVisible();
-  await expect(
-    page.getByRole('button', { name: '보호소 연락처' }),
-  ).toBeVisible();
 });
 
 test('찾을 수 없는 이름이면 다시 입력하도록 안내한다', async ({ map }) => {

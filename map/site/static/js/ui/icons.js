@@ -44,6 +44,30 @@ const ICONS = {
       'M11 16a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0Z',
     style: OUTLINED,
   },
+  pin: {
+    path:
+      'M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21Z' +
+      'M14.5 9.5a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0Z',
+    style: OUTLINED,
+  },
+  home: {
+    path: 'm4 11 8-7 8 7v8.5a.5.5 0 0 1-.5.5h-15a.5.5 0 0 1-.5-.5ZM9.5 20v-6h5v6',
+    style: OUTLINED,
+  },
+  phone: {
+    path:
+      'M6 3.5h3L10.5 8l-2 1.5a12 12 0 0 0 6 6l1.5-2 4.5 1.5v3' +
+      'a2 2 0 0 1-2.2 2A17 17 0 0 1 4 5.7a2 2 0 0 1 2-2.2Z',
+    style: OUTLINED,
+  },
+  male: {
+    path: 'M15.5 14a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0ZM14 10l6-6M15 4h5v5',
+    style: OUTLINED,
+  },
+  female: {
+    path: 'M17.5 9a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0ZM12 14.5V22M8.5 18.5h7',
+    style: OUTLINED,
+  },
   play: { path: 'M8 5.2v13.6L19 12 8 5.2Z', style: FILLED },
   pause: { path: 'M7 5h3.5v14H7zM13.5 5H17v14h-3.5z', style: FILLED },
   close: { path: 'M6 6l12 12M18 6 6 18', style: OUTLINED },

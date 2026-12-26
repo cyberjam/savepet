@@ -76,6 +76,11 @@ test('데이터에 없는 기간과 갱신 지연은 해당할 때만 알린다'
   );
 });
 
+test('확인할 공고가 남았으면 사진으로 비교하도록 권한다', () => {
+  const notes = guideNotes(createSituation({ stage: STAGE.UNANSWERED }));
+  assert.match(notes[0], /얼굴과 무늬부터 비교하세요/);
+});
+
 test('우리 아이 후보가 있으면 연락을, 실종 직후면 수색을 먼저 권한다', () => {
   const adviceFor = (changes) => guideNotes(createSituation(changes)).at(-1);
   assert.match(adviceFor({ candidateCount: 2 }), /2건 있어요. 보호소에 먼저/);

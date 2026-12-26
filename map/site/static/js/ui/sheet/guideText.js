@@ -70,6 +70,10 @@ const describeNextStep = ({ stage, candidateCount, isFieldSearchFirst }) => {
     : '보호소 입소 전이거나 시민이 임시보호 중일 수 있어요.';
 };
 
+/** 품종이나 성별만 보고 본인 반려동물의 공고를 넘기지 않게 한다 */
+const COMPARE_ADVICE =
+  '공고의 성별·품종은 잘못 적혔을 수 있어요. 사진에서 얼굴과 무늬부터 비교하세요.';
+
 /** 첫 문장 아래에 이어지는 안내 문단. 해당하는 것만 순서대로 담는다 */
 export const guideNotes = (situation) => {
   const { firstDayText, missingPeriod, collectedText } = situation;
@@ -80,6 +84,7 @@ export const guideNotes = (situation) => {
       `${missingPeriod}에 발견된 동물은 데이터에 없어요. 공식 사이트에서 반드시 조회하세요.`,
     situation.isStale &&
       `갱신이 지연되고 있어요. ${collectedText} 이후 공고는 공식 사이트에서 확인하세요.`,
+    situation.stage === STAGE.UNANSWERED && COMPARE_ADVICE,
     describeNextStep(situation),
   ].filter(Boolean);
 };

@@ -104,7 +104,7 @@ test('손가락이 닿은 줄이 지워져도 쓸어내려 닫을 수 있다', a
   page,
 }) => {
   const releaseMoreRecords = await holdResponse(page, '**/more.json');
-  await page.getByRole('button', { name: '보호소 연락처' }).click();
+  await map.openGuide();
   const loadingRow = map.sheet.getByText('연락처 조회 중…').first();
   const onTouched = async () => {
     releaseMoreRecords();

@@ -58,12 +58,12 @@ test('따로 알릴 일이 없으면 기준 시각만 적는다', () => {
 test('신규와 공고 종료 임박을 먼저 알린다', () => {
   assert.equal(
     statusOf({ newCount: 3, urgentCount: 2 }),
-    '신규 3마리 · 공고 종료 임박 2마리 · 09:17 기준',
+    '신규 3마리 · 종료 임박 2마리 · 09:17 기준',
   );
 });
 
 test('다시 방문했는데 신규 공고가 없으면 없다고 알린다', () => {
-  const status = '지난 방문 이후 신규 없음 · 09:17 기준';
+  const status = '신규 없음 · 09:17 기준';
   assert.equal(statusOf({ hasNoNews: true }), status);
 });
 
@@ -78,7 +78,7 @@ test('두 줄을 넘기는 내용은 뺀다', () => {
   const lostDay = '20261120';
   assert.equal(
     statusOf({ lostDay, newCount: 3, urgentCount: 2, expandedFromKm: 5 }),
-    '신규 3마리 · 11월 24일 이전 공고는 미포함 · 공고 종료 임박 2마리',
+    '신규 3마리 · 11월 24일 이전 공고는 미포함 · 종료 임박 2마리',
   );
 });
 
@@ -196,11 +196,7 @@ const buttonsFor = (facts) => {
 test('확인할 공고가 있으면 공고 확인을 먼저 권한다', () => {
   assert.deepEqual(buttonsFor(), [
     { label: '공고 확인하기', opensGuide: false },
-    {
-      label: '관할 보호소 연락처·대응 방법',
-      dockLabel: '보호소 연락처',
-      opensGuide: true,
-    },
+    { label: '관할 보호소 연락처·대응 방법', opensGuide: true },
   ]);
 });
 
