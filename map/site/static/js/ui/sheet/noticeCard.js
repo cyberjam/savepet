@@ -5,23 +5,22 @@ import { shortenRegion } from '../../domain/korean.js';
 import { DEADLINE_LEVEL } from '../../domain/protectedNotice.js';
 import { VERDICT } from '../../domain/verdict.js';
 import { button, element, externalLink } from '../dom.js';
-import { createCallBox, createCallLink, createPhoneNumber } from './callBox.js';
+import { icon } from '../icons.js';
+import { createCallBox, createCallLink, createShelterCall } from './callBox.js';
 import {
   afterPeriodNote,
-  describeAnimal,
   describeDaysLeft,
   describeDistance,
   describeFoundDay,
+  describeNeutered,
   describePeriod,
   describeRemark,
   foundDayNote,
   pinAccuracyNote,
   reasonToCall,
+  titlePlace,
 } from './noticeText.js';
-
-const SHELTERED_NOTE = '현재는 아래 보호소에서 보호 중이에요.';
-const COMPARE_ADVICE =
-  '성별·품종은 잘못 적혔을 수 있어요. 얼굴과 무늬부터 비교하세요.';
+import { createTraits } from './noticeTraits.js';
 
 const isCandidate = ({ finder }, notice) =>
   finder.verdictOf(notice) === VERDICT.CANDIDATE;
@@ -55,7 +54,7 @@ const createTitle = (app, session) => {
       context.join(' · '),
     ),
     element('span', 'visually-hidden', `${notice.summary} · `),
-    `${foundDay} · ${notice.placeLabel}`,
+    `${foundDay} · ${titlePlace(notice)}`,
   ];
 };
 
@@ -75,14 +74,11 @@ const createCallNote = (notice, reason) => {
   return element('p', isUrgent ? 'call-note urgent' : 'call-note', reason);
 };
 
-const createRemark = (remark) =>
-  element('p', 'remark', element('b', '', '특이사항'), ` ${remark}`);
-
-/** 바로 구분되는 내용부터 보여 준다. 비교하는 방법은 목록의 첫 카드에서만 안내한다 */
-const createProfile = ({ state, catalog }, { current: notice, index }) => {
+/** 외형, 특이사항처럼 본인 반려동물인지 바로 구분되는 내용 */
+const createProfile = ({ state, catalog }, notice) => {
   const callReason = reasonToCall(notice, catalog.meta.lastDay);
   const remark = describeRemark(notice);
-  const isComparing = state.place && index === 0;
+  const foundNote = foundDayNote(notice, state);
   return element(
     'div',
     'profile',
@@ -93,51 +89,70 @@ const createProfile = ({ state, catalog }, { current: notice, index }) => {
       createDeadlineLabel(notice),
     ),
     callReason && createCallNote(notice, callReason),
-    element('p', '', describeAnimal(notice)),
-    remark && createRemark(remark),
-    isComparing && element('p', 'note', COMPARE_ADVICE),
+    createTraits(notice),
+    remark && element('p', 'remark', remark),
+    foundNote && element('p', 'note', foundNote),
   );
 };
 
-/** 카드에 표시할 공고 정보. 빈 안내(notes)는 표시하지 않는다 */
-const listFacts = (app, notice) => [
+/** 제목에 다 적지 못했거나 실제 발견 장소와 다를 때만 표시한다 */
+const createFoundPlace = (notice) => {
+  const { foundPlace, isHandedOver } = notice;
+  const isInTitle = !foundPlace || titlePlace(notice) === foundPlace;
+  if (isInTitle && !isHandedOver) return null;
+  return element(
+    'p',
+    'card-row',
+    icon('pin'),
+    element(
+      'span',
+      'card-row-text',
+      element('small', '', isHandedOver ? '인계 장소' : '발견 장소'),
+      foundPlace,
+      isHandedOver && element('small', '', pinAccuracyNote(notice)),
+    ),
+  );
+};
+
+const listFacts = (notice) => [
+  { label: '보호소 주소', value: notice.shelter.address },
+  { label: '발견일', value: formatMonthDay(notice.foundDay) },
   {
-    label: '발견 장소',
-    value: notice.foundPlace,
-    notes: [pinAccuracyNote(notice), SHELTERED_NOTE],
-  },
-  {
-    label: '보호소',
-    value: notice.shelter.name,
-    link: createPhoneNumber(app, notice, 'phone-number'),
-    notes: [notice.shelter.address],
-  },
-  {
-    label: '발견일',
-    value: formatMonthDay(notice.foundDay),
-    notes: [foundDayNote(notice, app.state)],
+    label: '지도 위치',
+    value: notice.isHandedOver ? '' : pinAccuracyNote(notice),
   },
   {
     label: '공고 기간',
     value: describePeriod(notice),
-    notes: [afterPeriodNote(notice)],
+    note: afterPeriodNote(notice),
   },
+  { label: '중성화', value: describeNeutered(notice) },
   { label: '공고번호', value: notice.noticeNo },
 ];
 
-const createFact = ({ label, value, link, notes = [] }) =>
+const createFact = ({ label, value, note }) =>
   element(
     'div',
     '',
     element('dt', '', label),
-    element(
-      'dd',
-      '',
-      value,
-      link,
-      ...notes.filter(Boolean).map((note) => element('small', '', note)),
+    element('dd', '', value, note && element('small', '', note)),
+  );
+
+/** 본인 반려동물로 보일 때 확인할 내용. 누르면 펼친다 */
+const createDetails = (notice) => {
+  const facts = listFacts(notice).filter(({ value }) => value);
+  return element(
+    'details',
+    'more-facts',
+    element('summary', '', '주소·공고번호 등 더보기', icon('down', 18)),
+    element('dl', 'facts', ...facts.map(createFact)),
+    externalLink(
+      'secondary-button',
+      '현재 상태 확인 (공식 사이트)',
+      OFFICIAL_LINKS.notice(notice.id),
     ),
   );
+};
 
 const createBody = (app, session, photo) => {
   const { current: notice } = session;
@@ -146,13 +161,14 @@ const createBody = (app, session, photo) => {
     'sheet-body',
     isCandidate(app, notice) && createCallBox(app, notice),
     photo,
-    createProfile(app, session),
-    element('dl', 'facts', ...listFacts(app, notice).map(createFact)),
-    externalLink(
-      'secondary-button',
-      '현재 상태 확인 (공식 사이트)',
-      OFFICIAL_LINKS.notice(notice.id),
+    createProfile(app, notice),
+    element(
+      'div',
+      'card-rows',
+      createFoundPlace(notice),
+      createShelterCall(app, notice),
     ),
+    createDetails(notice),
   );
 };
 

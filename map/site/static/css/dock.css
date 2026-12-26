@@ -5,6 +5,7 @@
 
 .popover-toggle,
 #rejected-button,
+#guide-button,
 .lost-day > svg:first-child,
 .short-label {
   display: none;
@@ -22,7 +23,8 @@
 
 @media (max-width: 819px) and (min-height: 521px) {
   .has-place {
-    --dock-height: 64px;
+    --search-height: 44px;
+    --dock-height: 54px;
     --dock-width: 480px;
   }
 
@@ -82,6 +84,10 @@
     backdrop-filter: blur(14px);
   }
 
+  .has-place #secondary-action.opens-guide {
+    display: none;
+  }
+
   .has-place #marked-notices button,
   .has-place #rejected-button {
     flex: none;
@@ -112,8 +118,12 @@
     height: 32px;
   }
 
+  /* 누르는 버튼이 아니어서 작게 둔다 */
   .has-place #panel-summary {
     display: flex;
+    min-height: 30px;
+    padding: 3px 12px;
+    font-size: 12.5px;
   }
 
   .has-place #panel-status {
@@ -137,7 +147,7 @@
     position: relative;
     display: flex;
     align-items: center;
-    width: 100%;
+    width: calc(100% - 24px);
     height: var(--dock-height);
     padding: 5px;
     border-radius: calc(var(--dock-height) / 2);
@@ -172,7 +182,7 @@
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 2px;
+    gap: 1px;
     min-width: 44px;
     min-height: 0;
     height: 100%;
@@ -181,20 +191,20 @@
     background: none;
     box-shadow: none;
     color: var(--color-text-soft);
-    font-size: var(--text-badge);
+    font-size: 11px;
     font-weight: 600;
   }
 
   /* 날짜는 줄이면 뜻이 달라진다 */
   .has-place #lost-day {
-    flex: 1 0 auto;
+    min-width: max-content;
   }
 
   .has-place .dock-item > svg:first-child {
     display: block;
     flex: none;
-    width: 23px;
-    height: 23px;
+    width: 20px;
+    height: 20px;
   }
 
   .has-place .lost-day > svg:not(:first-child) {
@@ -222,7 +232,7 @@
   .has-place #lost-day:not(.selected)::after {
     content: '';
     position: absolute;
-    top: 7px;
+    top: 4px;
     left: calc(50% + 11px);
     width: 7px;
     height: 7px;
@@ -233,21 +243,21 @@
   .has-place #primary-action {
     position: static;
     flex: none;
-    min-width: 76px;
+    min-width: 70px;
     max-width: 112px;
     height: 100%;
     min-height: 0;
     margin-left: 4px;
-    padding: 0 12px;
+    padding: 0 11px;
     border-radius: calc(var(--dock-height) / 2);
-    font-size: var(--text-badge);
+    font-size: 11px;
     line-height: 1.2;
   }
 
   .has-place #primary-action[data-count]::before {
     content: attr(data-count) '마리';
     display: block;
-    font-size: var(--text-heading);
+    font-size: var(--text-body);
     white-space: nowrap;
   }
 
@@ -337,6 +347,16 @@
     transition: width 0.22s ease-out;
   }
 
+  .has-place #search-form:not(:has(#search-input:focus)) {
+    width: min(100%, 312px);
+  }
+
+  .has-place #search-form > svg {
+    width: 20px;
+    height: 20px;
+    margin-right: 8px;
+  }
+
   .has-place #clear-place {
     margin-right: 0;
   }
@@ -417,10 +437,10 @@
   }
 
   .has-place .folded #dock {
-    --dock-height: 54px;
+    --dock-height: 46px;
 
     /* 되돌아올 때 아이콘이 옆 버튼 자리로 밀리지 않을 만큼만 줄인다 */
-    width: calc(100% - 58px);
+    width: calc(100% - 82px);
   }
 
   .has-place .folded #dock > :first-child {
@@ -443,9 +463,9 @@
 
   .has-place:not(.sheet-open):has(.folded)
     #search-form:not(:has(#search-input:focus)) {
-    --search-height: 44px;
+    --search-height: 34px;
 
-    width: min(100%, 236px);
+    width: min(100%, 228px);
   }
 
   .has-place:not(.sheet-open):has(.folded)
@@ -456,6 +476,14 @@
 }
 
 @media (max-width: 339px) and (min-height: 521px) {
+  .has-place #dock {
+    width: 100%;
+  }
+
+  .has-place .folded #dock {
+    width: calc(100% - 58px);
+  }
+
   .has-place .dock-item {
     min-width: 40px;
   }

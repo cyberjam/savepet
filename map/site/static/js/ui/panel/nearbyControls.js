@@ -1,10 +1,8 @@
 import { LARGEST_RADIUS_KM, RADIUS_STEPS_KM } from '../../config.js';
 import { countAppearance } from '../../domain/appearance.js';
 import { SPECIES_LABEL } from '../../domain/notice.js';
-import { setChildren } from '../dom.js';
 import { ChoiceGroup } from './choiceGroup.js';
 import { DockItem } from './dockItem.js';
-import { dockLabel } from './dockLabel.js';
 import { LostDaySelect } from './lostDaySelect.js';
 import { SPECIES_CHOICES } from './speciesChoices.js';
 import {
@@ -124,8 +122,10 @@ export class NearbyControls {
     this.#primaryButton.textContent = primary.label;
     this.#secondaryButton.hidden = secondary === null;
     if (secondary) {
-      const { label, dockLabel: shortLabel } = secondary;
-      setChildren(this.#secondaryButton, ...dockLabel(label, shortLabel));
+      const { label, opensGuide } = secondary;
+      this.#secondaryButton.textContent = label;
+      // 하단 바가 있는 화면에서는 '더보기'에 같은 버튼이 있어 숨긴다(dock.css)
+      this.#secondaryButton.classList.toggle('opens-guide', opensGuide);
     }
   }
 

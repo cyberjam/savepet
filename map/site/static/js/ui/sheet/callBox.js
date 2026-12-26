@@ -1,6 +1,7 @@
 /** 보호소에 전화하는 데 필요한 정보와 버튼 */
 import { EVENTS } from '../../state/metrics.js';
 import { button, element, telLink } from '../dom.js';
+import { icon } from '../icons.js';
 import { composeShareMessage } from './noticeText.js';
 
 const SAVED_NOTE = '이 공고는 지도 화면의 ‘우리 아이 후보’에 저장했어요.';
@@ -27,11 +28,34 @@ export const createCallLink = (
   return link;
 };
 
-/** 전화번호를 그대로 적은 링크. 화면 낭독기에서는 번호만으로 용도를 알 수 없어 이름을 붙인다 */
-export const createPhoneNumber = (app, notice, className = '') => {
+/** 화면 낭독기에서는 번호만으로 용도를 알 수 없어 이름을 붙인다 */
+const createNamedCallLink = (app, notice, options) => {
   const { name, tel } = notice.shelter;
-  const link = createCallLink(app, notice, { className, label: tel });
+  const link = createCallLink(app, notice, options);
   link.setAttribute('aria-label', `${name} ${tel} 전화 걸기`);
+  return link;
+};
+
+/** 전화번호를 그대로 적은 링크 */
+export const createPhoneNumber = (app, notice) =>
+  createNamedCallLink(app, notice, { label: notice.shelter.tel });
+
+/** 보호소 이름과 전화번호를 적은 줄. 어디를 눌러도 전화 앱이 열린다 */
+export const createShelterCall = (app, notice) => {
+  const { name, tel } = notice.shelter;
+  const label = element(
+    'span',
+    'card-row-text',
+    element('small', '', '보호 중'),
+    name,
+    element('strong', '', tel),
+  );
+  const link = createNamedCallLink(app, notice, {
+    className: 'card-row shelter-call',
+    label,
+  });
+  link.prepend(icon('home'));
+  link.append(element('span', 'call-mark', icon('phone')));
   return link;
 };
 

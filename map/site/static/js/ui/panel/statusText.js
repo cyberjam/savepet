@@ -70,7 +70,7 @@ const describeResult = (nearby) => {
   if (nearby.newCount > 0) return `신규 ${nearby.newCount}마리`;
   if (nearby.isTooEarly) return '실종 직후라 아직 공고가 없을 수 있어요';
   if (nearby.unansweredCount === 0) return describeEmptyResult(nearby);
-  return nearby.hasNoNews && '지난 방문 이후 신규 없음';
+  return nearby.hasNoNews && '신규 없음';
 };
 
 /** 실종 위치를 지정한 뒤의 상태줄 */
@@ -84,7 +84,7 @@ export const nearbyStatus = (nearby) => {
     describeResult(nearby),
     coverage.isStale && '갱신 지연',
     coverage.missingPeriod && `${coverage.missingPeriod} 공고는 미포함`,
-    urgentCount > 0 && `공고 종료 임박 ${urgentCount}마리`,
+    urgentCount > 0 && `종료 임박 ${urgentCount}마리`,
     isExpanded && `${expandedFromKm}km 내 결과가 없어 반경 확대`,
     describeCollectedAt(coverage),
   ]);
@@ -123,11 +123,7 @@ export const nextActions = (nearby) => {
   const defaultLabel = isSimilarFirst ? '비슷한 순 보기' : '공고 확인하기';
   return {
     primary: { label: startLabel(nearby) || defaultLabel, opensGuide: false },
-    secondary: {
-      ...guide,
-      label: '관할 보호소 연락처·대응 방법',
-      dockLabel: '보호소 연락처',
-    },
+    secondary: { ...guide, label: '관할 보호소 연락처·대응 방법' },
   };
 };
 

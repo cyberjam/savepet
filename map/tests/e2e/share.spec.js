@@ -53,7 +53,8 @@ test('실종일을 이전으로만 지정하면 공유하는 글에도 그렇게
 test('카드를 보는 동안에는 공유 버튼이 그 공고를 보낸다', async ({ page }) => {
   const { map, sharedTexts } = await openNearbyMap(page);
   await map.startReview();
-  const noticeNo = await map.sheet.getByText(/^예시-/).innerText();
+  // '더보기'에 접혀 있어 보이는 글자로는 읽을 수 없다
+  const noticeNo = await map.sheet.getByText(/^예시-/).textContent();
   await page.getByRole('button', { name: '공고 공유' }).click();
 
   await expect.poll(() => sharedTexts).toHaveLength(1);

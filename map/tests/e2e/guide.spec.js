@@ -5,18 +5,14 @@ import { expect, test } from './support/test.js';
 /** 추가 자료(보호 종료 공고, 공식 보호소 목록) */
 const MORE_RECORDS = '**/more.json';
 
-const openGuide = (page) =>
-  page.getByRole('button', { name: '보호소 연락처' }).click();
-
 const callLink = (map) =>
   map.sheet.getByRole('link', { name: /전화 걸기$/ }).first();
 
 test('미확인 공고가 남았으면 확인하면서 순서대로 대응하도록 안내한다', async ({
   map,
-  page,
 }) => {
   await map.searchPlace(CROWDED_TOWN);
-  await openGuide(page);
+  await map.openGuide();
   await expect(map.sheetTitle).toHaveText('실종 대응 방법');
   await expect(map.sheetTitle).toBeFocused();
   await expect(map.sheet).toContainText(
@@ -40,7 +36,7 @@ test.describe('작은 휴대폰', () => {
     }) => {
       await page.setViewportSize(viewport);
       await map.searchPlace(CROWDED_TOWN);
-      await openGuide(page);
+      await map.openGuide();
       await expect(callLink(map)).toBeInViewport({ ratio: 1 });
     });
   });
@@ -48,10 +44,9 @@ test.describe('작은 휴대폰', () => {
 
 test('보호소가 전화를 받지 않으면 걸 지역 민원 전화를 버튼으로 안내한다', async ({
   map,
-  page,
 }) => {
   await map.searchPlace(CROWDED_TOWN);
-  await openGuide(page);
+  await map.openGuide();
   await expect(map.sheet).toContainText('전화를 안 받으면');
   const officeNumber = map.sheet
     .getByRole('link', { name: '서울 민원 전화 02-120' })
@@ -67,7 +62,7 @@ test('추가 자료가 늦으면 먼저 받은 공고로 보호소를 안내한�
 }) => {
   await holdResponse(page, MORE_RECORDS);
   await map.searchPlace(CROWDED_TOWN);
-  await openGuide(page);
+  await map.openGuide();
   await expect(map.sheet).toContainText('연락처 조회 중');
   await expect(callLink(map)).toBeVisible();
 });
@@ -78,7 +73,7 @@ test('추가 자료를 받는 동안 닫고 실종 위치를 초기화해도 오
 }) => {
   const releaseMoreRecords = await holdResponse(page, MORE_RECORDS);
   await map.searchPlace(CROWDED_TOWN);
-  await openGuide(page);
+  await map.openGuide();
   await map.closeSheet();
   await page.getByRole('button', { name: '실종 위치 초기화' }).click();
 
@@ -91,10 +86,9 @@ test('추가 자료를 받는 동안 닫고 실종 위치를 초기화해도 오
 
 test('보호 종료 동물 목록을 펼치면 목록으로 포커스를 옮긴다', async ({
   map,
-  page,
 }) => {
   await map.searchPlace(TOWN_WITH_CLOSED_NOTICE);
-  await openGuide(page);
+  await map.openGuide();
   await map.sheet.getByRole('button', { name: '1마리 확인' }).click();
   const closedNotices = map.sheet.getByRole('list').last();
   await expect(closedNotices).toBeFocused();

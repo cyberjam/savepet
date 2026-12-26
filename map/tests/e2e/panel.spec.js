@@ -192,3 +192,17 @@ test('접은 현황판과 지도에 손가락을 대고 축소해도 펼치지 �
   });
   await expect(map.panelHandle).toHaveAttribute('aria-expanded', 'false');
 });
+
+test('하단 바의 조건 버튼은 폭이 같고, 보호소 연락처는 더보기에 있다', async ({
+  map,
+  page,
+}) => {
+  await map.searchPlace(CROWDED_TOWN);
+  const widths = await page
+    .locator('.dock-item')
+    .evaluateAll((items) => items.map((item) => item.offsetWidth));
+  expect(Math.max(...widths) - Math.min(...widths)).toBeLessThanOrEqual(1);
+  await expect(page.locator('#secondary-action')).toBeHidden();
+  await map.openGuide();
+  await expect(map.sheetTitle).toHaveText('실종 대응 방법');
+});

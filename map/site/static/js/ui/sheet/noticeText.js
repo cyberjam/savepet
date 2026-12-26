@@ -1,10 +1,9 @@
 /** 공고 카드와 공유 메시지의 문구 */
 import { OFFICIAL_LINKS } from '../../config.js';
-import { daysBetween, formatMonthDay } from '../../domain/dates.js';
+import { daysBetween, formatMonthDay, today } from '../../domain/dates.js';
 import { isMisdated } from '../../domain/foundDay.js';
 import { formatDistance } from '../../domain/geo.js';
 import { shortenRegion } from '../../domain/korean.js';
-import { SEX_LABEL } from '../../domain/notice.js';
 import { isDistrict } from '../../domain/place.js';
 import { DEADLINE_LEVEL } from '../../domain/protectedNotice.js';
 
@@ -13,27 +12,33 @@ const EMPTY_REMARK =
   /^[^가-힣a-z0-9]*((특이사항|특징|해당)?\s*없[음슴])?[^가-힣a-z0-9]*$/i;
 
 const NEUTERED_LABEL = new Map([
-  [true, '중성화 완료'],
-  [false, '중성화 미완료'],
+  [true, '완료'],
+  [false, '미완료'],
 ]);
 
-const describeAge = ({ isNewborn, birthYear }) => {
-  if (isNewborn) return '생후 60일 미만(보호소 표기)';
-  return birthYear ? `${birthYear}년생 추정` : '';
-};
+/** 중성화 여부. 모르면 '' */
+export const describeNeutered = ({ neutered }) =>
+  NEUTERED_LABEL.get(neutered) ?? '';
 
-/** '갈색 · 수컷 · 중성화 완료 · 2022년생 추정 · 8kg'. 표기가 없는 항목은 뺀다 */
-export const describeAnimal = (notice) => {
-  const { color, sex, neutered, weightKg } = notice;
-  return [
-    color,
-    SEX_LABEL[sex],
-    NEUTERED_LABEL.get(neutered),
-    describeAge(notice),
-    weightKg && `${weightKg}kg`,
-  ]
-    .filter(Boolean)
-    .join(' · ');
+/** '갈색&검정' → '갈색·검정', '기타(삼색)' → '삼색' */
+export const describeColor = ({ color }) =>
+  color.replace(/^기타\((.+)\)$/, '$1').replaceAll('&', '·');
+
+/** 데이터에서 갈색 계열로 묶지만 갈색 점으로 그리면 다른 색으로 보이는 털색 */
+const CREAM_COLOR = /크림|레몬|노란|노랑|금색|황색|치즈|베이지/;
+
+/** 털색을 나타내는 색깔 점의 종류. 색은 sheet.css 에서 정한다 */
+export const listSwatches = ({ color, colorGroups }) =>
+  colorGroups.map((group) =>
+    group === 'brown' && CREAM_COLOR.test(color) ? 'cream' : group,
+  );
+
+/** 보호소는 출생 연도만 적으므로 넘지 않는 나이로 적는다. 작년생은 한 살이 안 됐을 수도 있다. 모르면 '' */
+export const describeAge = ({ isNewborn, birthYear }) => {
+  if (isNewborn) return '생후 60일 미만';
+  if (!birthYear) return '';
+  const years = Number(today().slice(0, 4)) - birthYear;
+  return years < 2 ? `${years + 1}살 미만` : `약 ${years}살`;
 };
 
 /** 보호소가 적은 특이사항. 비공개 처리했으면 그 사실을 알려 주고, 내용이 없으면 '' */
@@ -43,6 +48,15 @@ export const describeRemark = ({ remark, isRemarkHidden }) => {
 };
 
 // ── 발견일과 발견 장소 ─────────────────────────────────────
+
+/** 폭 360px 휴대폰에서 발견일과 함께 제목 두 줄에 들어가는 글자 수 */
+const MAX_TITLE_PLACE_LENGTH = 18;
+
+/** 제목에 적을 발견 장소. 길면 동네 이름만 적는다 */
+export const titlePlace = ({ foundPlace, placeLabel }) =>
+  foundPlace && foundPlace.length <= MAX_TITLE_PLACE_LENGTH
+    ? foundPlace
+    : placeLabel;
 
 /** 실종일부터 발견일까지의 일수. 실종 위치나 정확한 실종일을 지정하지 않았으면 null */
 const countDaysAfterLoss = ({ foundDay }, { place, lostDay, isLostEarlier }) =>
@@ -96,12 +110,12 @@ export const pinAccuracyNote = (notice) => {
 export const describePeriod = ({ noticeStart, noticeEnd }) =>
   `${formatMonthDay(noticeStart)} ~ ${formatMonthDay(noticeEnd)}`;
 
-/** 사진 바로 아래에 붙이는 표시. '공고 기간 7일 남음' */
+/** 사진 바로 아래에 붙이는 표시. '공고 7일 남음' */
 export const describeDaysLeft = (notice) => {
   const daysLeft = notice.daysLeft();
   if (daysLeft < 0) return '공고 종료 · 아직 보호 중';
-  if (daysLeft === 0) return '공고 기간 오늘 종료';
-  return `공고 기간 ${daysLeft}일 남음`;
+  if (daysLeft === 0) return '공고 오늘 종료';
+  return `공고 ${daysLeft}일 남음`;
 };
 
 /**

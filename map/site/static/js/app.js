@@ -348,6 +348,7 @@ export class App {
     this.backButton = new BackButton(() => this.#addressBar.write());
     this.zoomSteps = new ZoomSteps(this);
     this.aboutDialog = new AboutDialog(this);
+    byId('guide-button').addEventListener('click', () => this.openGuide());
     this.shareButton = new ShareButton(this, byId('share-button'));
     this.zoomButtons = new ZoomButtons(this);
   }
