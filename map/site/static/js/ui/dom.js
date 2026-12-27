@@ -46,12 +46,12 @@ export const restartAnimation = (node, className) => {
   node.classList.add(className);
 };
 
-/** 입력칸에 적힌 글자의 폭(px). 입력칸은 글자에 맞춰 늘어나지 않아 따로 잰다 */
-export const measureTextWidth = (input) => {
-  const { fontWeight, fontSize, fontFamily } = getComputedStyle(input);
-  const context = document.createElement('canvas').getContext('2d');
-  context.font = `${fontWeight} ${fontSize} ${fontFamily}`;
-  return context.measureText(input.value).width;
+/** 입력칸에 적힌 글자의 폭(px). 입력칸이 글자보다 넓으면 알 수 없어 잠시 접어서 잰다 */
+export const measureContentWidth = (input) => {
+  input.style.setProperty('flex', '0 0 0');
+  const width = input.scrollWidth;
+  input.style.removeProperty('flex');
+  return width;
 };
 
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
