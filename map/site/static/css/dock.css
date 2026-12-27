@@ -363,8 +363,7 @@
   }
 
   .has-place #search-form:not(:has(#search-input:focus)) {
-    /* 돋보기와 버튼 두 개, 여백을 더한 폭 */
-    width: min(100%, calc(var(--place-name-width) + 138px));
+    width: min(100%, 312px);
   }
 
   .has-place #search-form > svg {
@@ -391,7 +390,6 @@
     top: calc(100% + 6px);
     right: 0;
     display: grid;
-    width: max-content;
     padding: 6px;
     border-radius: var(--radius-panel);
     background: var(--color-surface);
@@ -493,8 +491,9 @@
     #search-form:not(:has(#search-input:focus)) {
     --search-height: 34px;
 
+    /* 돋보기와 양쪽 여백 50px 에, 브라우저가 입력칸에 빈칸을 넣어도 글자가 잘리지 않게 12px 를 더한다 */
     width: min(100%, calc(var(--place-name-width) + 62px));
-    padding-right: 16px;
+    padding-right: 8px;
   }
 
   .has-place:not(.sheet-open):has(.folded)

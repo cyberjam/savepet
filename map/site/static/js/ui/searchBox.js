@@ -8,7 +8,7 @@ import {
   NO_RESULT,
   searchPlaces,
 } from '../domain/placeSearch.js';
-import { measureTextWidth } from './dom.js';
+import { measureContentWidth } from './dom.js';
 import { SuggestionList } from './suggestionList.js';
 
 const PLACES_FILE = 'places.json';
@@ -149,9 +149,9 @@ export class SearchBox {
     this.#fitToPlaceName();
   }
 
-  /** 휴대폰에서는 검색창을 실종 위치의 이름만큼만 넓힌다(dock.css) */
+  /** 휴대폰에서 지도를 움직이는 동안 검색창을 실종 위치의 이름만큼으로 줄인다(dock.css) */
   #fitToPlaceName() {
-    const width = Math.ceil(measureTextWidth(this.#input));
+    const width = measureContentWidth(this.#input);
     this.#input.form.style.setProperty('--place-name-width', `${width}px`);
   }
 

@@ -59,6 +59,8 @@
   opacity: 1;
 }
 
+/* 사파리는 글자 앞에 돋보기가 들어갈 빈칸을 넣는다 */
+#search-input::-webkit-search-decoration,
 #search-input::-webkit-search-cancel-button {
   display: none;
 }

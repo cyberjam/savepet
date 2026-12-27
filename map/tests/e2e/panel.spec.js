@@ -1,5 +1,5 @@
 import { editResponse } from './support/editResponse.js';
-import { CROWDED_TOWN } from './support/sampleSite.js';
+import { CROWDED_TOWN, TOWN_WITH_CLOSED_NOTICE } from './support/sampleSite.js';
 import { expect, test } from './support/test.js';
 import { centerOf, drag, moveFingers } from './support/touch.js';
 
@@ -92,36 +92,40 @@ test('지도를 움직이는 동안 하단 바가 줄어들고, 멈추면 되돌
   await expect.poll(async () => (await dock.boundingBox()).width).toBe(width);
 });
 
-test('검색창은 실종 위치의 이름이 잘리지 않는 만큼만 차지하고, 누르면 넓어진다', async ({
+/** 폭이 바뀌는 애니메이션이 끝난 뒤의 검색창 폭과, 입력칸에서 잘린 글자의 폭 */
+const measureSearchForm = (page) =>
+  page.locator('#search-form').evaluate(async (form) => {
+    await Promise.all(form.getAnimations().map(({ finished }) => finished));
+    const input = form.querySelector('input');
+    return {
+      width: form.offsetWidth,
+      hiddenPx: input.scrollWidth - input.clientWidth,
+    };
+  });
+
+const measureFoldedSearchForm = async (page) => {
+  const panel = page.locator('#status-panel');
+  await panel.evaluate((node) => node.classList.add('folded'));
+  const measured = await measureSearchForm(page);
+  await panel.evaluate((node) => node.classList.remove('folded'));
+  return measured;
+};
+
+test('지도를 움직이는 동안 검색창은 실종 위치의 이름이 잘리지 않는 만큼만 남긴다', async ({
   map,
   page,
 }) => {
-  const form = page.locator('#search-form');
-  const input = page.locator('#search-input');
-  const panel = page.locator('#status-panel');
-  const widthOf = (node) => node.evaluate((element) => element.offsetWidth);
-  const expectWholeName = async () => {
-    // 폭이 바뀌는 애니메이션이 끝난 뒤에 잰다
-    await form.evaluate((node) =>
-      Promise.all(node.getAnimations().map(({ finished }) => finished)),
-    );
-    const hiddenPx = await input.evaluate(
-      (node) => node.scrollWidth - node.clientWidth,
-    );
-    expect(hiddenPx).toBe(0);
-  };
-
   await map.searchPlace(CROWDED_TOWN);
-  await expectWholeName();
-  const openWidth = await widthOf(form);
-  await panel.evaluate((node) => node.classList.add('folded'));
-  await expectWholeName();
-  const foldedWidth = await widthOf(form);
-  expect(foldedWidth).toBeLessThan(openWidth);
-  await panel.evaluate((node) => node.classList.remove('folded'));
+  const open = await measureSearchForm(page);
+  const short = await measureFoldedSearchForm(page);
+  expect(short.hiddenPx).toBe(0);
+  expect(short.width).toBeLessThan(open.width);
 
-  await input.click();
-  await expect.poll(() => widthOf(form)).toBeGreaterThan(openWidth);
+  await map.searchPlace(TOWN_WITH_CLOSED_NOTICE);
+  expect((await measureSearchForm(page)).width).toBe(open.width);
+  const long = await measureFoldedSearchForm(page);
+  expect(long.hiddenPx).toBe(0);
+  expect(long.width).toBeGreaterThan(short.width);
 });
 
 test('손잡이를 누르거나 위아래로 밀어 현황판을 접고 펼친다', async ({
