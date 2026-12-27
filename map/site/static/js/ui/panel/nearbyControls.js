@@ -3,9 +3,12 @@ import { countAppearance } from '../../domain/appearance.js';
 import { SPECIES_LABEL } from '../../domain/notice.js';
 import { ChoiceGroup } from './choiceGroup.js';
 import { DockItem } from './dockItem.js';
+import { element } from '../dom.js';
+import { icon } from '../icons.js';
 import { LostDaySelect } from './lostDaySelect.js';
 import { SPECIES_CHOICES } from './speciesChoices.js';
 import {
+  ACTION,
   missingConditionText,
   nextActions,
   rejectedLabel,
@@ -17,6 +20,8 @@ const RADIUS_CHOICES = RADIUS_STEPS_KM.map((radiusKm) => ({
   label: radiusKm === LARGEST_RADIUS_KM ? `${radiusKm}km` : `${radiusKm}`,
   spokenLabel: `${radiusKm}킬로미터`,
 }));
+
+const PHONE_ICON_SIZE = 18;
 
 /** 실종 위치를 지정한 뒤의 조건 선택과 다음 행동 */
 export class NearbyControls {
@@ -93,7 +98,6 @@ export class NearbyControls {
     this.#lostDaySelect.render();
     this.#renderDockItems(state);
     this.#renderActions(nextActions(nearby));
-    this.#renderDockCount(nearby);
     this.#renderRejected(finder.rejected().length);
   }
 
@@ -109,28 +113,41 @@ export class NearbyControls {
     this.#featuresItem.render(featureCount > 0 ? `${featureCount}개` : '');
   }
 
-  /** 하단 바에는 제목이 없어 마리 수를 버튼에 적는다(dock.css) */
-  #renderDockCount({ unansweredCount }) {
-    const { dataset } = this.#primaryButton;
-    if (this.#actions.primary.opensGuide) delete dataset.count;
-    else dataset.count = unansweredCount;
+  /** 하단 바에서는 마리 수나 전화 아이콘을 함께 보여 준다(dock.css) */
+  #renderPrimary({ type, label, count }) {
+    const { classList, dataset } = this.#primaryButton;
+    const opensGuide = type === ACTION.GUIDE;
+    classList.toggle('opens-guide', opensGuide);
+    if (opensGuide) {
+      delete dataset.count;
+      this.#primaryButton.replaceChildren(
+        icon('phone', PHONE_ICON_SIZE),
+        element('span', '', label),
+      );
+    } else {
+      dataset.count = count;
+      this.#primaryButton.textContent = label;
+    }
   }
 
   #renderActions(actions) {
     const { primary, secondary } = actions;
     this.#actions = actions;
-    this.#primaryButton.textContent = primary.label;
+    this.#renderPrimary(primary);
     this.#secondaryButton.hidden = secondary === null;
     if (secondary) {
-      const { label, opensGuide } = secondary;
-      this.#secondaryButton.textContent = label;
+      this.#secondaryButton.textContent = secondary.label;
       // 하단 바가 있는 화면에서는 '더보기'에 같은 버튼이 있어 숨긴다(dock.css)
-      this.#secondaryButton.classList.toggle('opens-guide', opensGuide);
+      this.#secondaryButton.classList.toggle(
+        'opens-guide',
+        secondary.type === ACTION.GUIDE,
+      );
     }
   }
 
-  #run({ opensGuide }) {
-    if (opensGuide) this.#app.openGuide();
+  #run({ type, radiusKm }) {
+    if (type === ACTION.GUIDE) this.#app.openGuide();
+    else if (type === ACTION.WIDEN) this.#app.setRadius(radiusKm);
     else this.#app.openNearby();
   }
 

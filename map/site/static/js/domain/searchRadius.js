@@ -53,3 +53,30 @@ export const chooseRadius = (catalog, state) => {
     ? { radiusKm: widerKm, expandedFromKm: radiusKm }
     : { radiusKm, expandedFromKm: 0 };
 };
+
+/**
+ * @typedef {object} WiderSearch
+ * @property {number} radiusKm
+ * @property {number} count
+ * @property {number} beforeLossCount  발견일이 실종일보다 이르게 적힌 수
+ */
+
+/**
+ * 확인할 공고가 새로 나타나는 가장 가까운 반경 단계. 더 넓혀도 없으면 null
+ * @returns {WiderSearch|null}
+ */
+export const findWiderSearch = (finder, currentRadiusKm) => {
+  const wider = RADIUS_STEPS_KM.filter((step) => step > currentRadiusKm)
+    .map((radiusKm) => ({ radiusKm, notices: finder.unanswered(radiusKm) }))
+    .find(({ notices }) => notices.length > 0);
+  if (!wider) return null;
+
+  const { radiusKm, notices } = wider;
+  return {
+    radiusKm,
+    count: notices.length,
+    beforeLossCount: notices.filter((notice) =>
+      finder.isFoundBeforeLoss(notice),
+    ).length,
+  };
+};

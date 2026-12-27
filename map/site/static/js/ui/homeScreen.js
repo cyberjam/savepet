@@ -21,7 +21,11 @@ export const isHomeScreenApp = () =>
 /**
  * iOS 는 홈 화면 앱의 저장 공간을 브라우저와 따로 두어 실종 조건이 이어지지 않는다.
  * 매니페스트가 없으면 start_url 대신 지금 주소로 추가하므로, 주소에 담긴 실종 조건이 함께 넘어간다.
+ * iOS 브라우저는 canonical 이 있으면 그 주소를 공유하므로 함께 뺀다. 검색 엔진은 HTML 에 적힌 것을 읽는다.
  */
 export const addToHomeScreenWithAddress = () => {
-  if (isIos()) document.querySelector('link[rel="manifest"]')?.remove();
+  if (!isIos()) return;
+  document
+    .querySelectorAll('link[rel="manifest"], link[rel="canonical"]')
+    .forEach((link) => link.remove());
 };

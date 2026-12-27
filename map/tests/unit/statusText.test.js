@@ -6,6 +6,7 @@ import { NoticeFinder } from '../../site/static/js/domain/noticeFinder.js';
 import { FIRST_REFRESH_TEXT } from '../../site/static/js/domain/refreshSchedule.js';
 import { VERDICT } from '../../site/static/js/domain/verdict.js';
 import {
+  ACTION,
   candidateLabel,
   heldLabel,
   leadText,
@@ -38,9 +39,8 @@ const DELAYED = { collectedAt: '2026-12-24 08:36', lastDay: '20261224' };
 /** 확인할 공고가 12건 있고 따로 알릴 일은 없는 상황에서 시작한다 */
 const statusOf = ({ lostDay = '', meta = {}, ...facts } = {}) =>
   nearbyStatus({
+    radiusKm: 10,
     expandedFromKm: 0,
-    lostDay,
-    firstDay: META.firstDay,
     coverage: new DataCoverage({ ...META, ...meta }, lostDay),
     unansweredCount: 12,
     newCount: 0,
@@ -110,12 +110,12 @@ test('확인할 공고가 없으면 이유를 먼저 알린다', () => {
     '7마리 확인 완료 · 09:17 기준',
   );
   assert.equal(
-    emptyStatus({ lostDay: '20261220' }),
-    '12월 19일 이후 발견되어 보호 중인 동물 없음 · 09:17 기준',
+    emptyStatus({ widerSearch: { radiusKm: 30, count: 3 } }),
+    '10km 안에 공고 없음 · 09:17 기준',
   );
   assert.equal(
-    emptyStatus(),
-    '11월 25일 이후 발견되어 보호 중인 동물 없음 · 09:17 기준',
+    emptyStatus({ widerSearch: null }),
+    '30km 안에 공고 없음 · 09:17 기준',
   );
 });
 
@@ -181,6 +181,8 @@ test('아직 고르지 않은 실종 조건만 묻는다', () => {
 /** 버튼에 적은 문구. 두 번째 버튼이 없으면 하나만 */
 const buttonsFor = (facts) => {
   const nearby = {
+    coverage: { isLostAfterCollection: false },
+    candidateCount: 0,
     unansweredCount: 12,
     newCount: 0,
     resumeIndex: 0,
@@ -193,20 +195,34 @@ const buttonsFor = (facts) => {
   }));
 };
 
+const GUIDE = { type: ACTION.GUIDE, label: '보호소 연락처' };
+
 test('확인할 공고가 있으면 공고 확인을 먼저 권한다', () => {
   assert.deepEqual(buttonsFor(), [
-    { label: '공고 확인하기', opensGuide: false },
-    { label: '관할 보호소 연락처·대응 방법', opensGuide: true },
+    { type: ACTION.REVIEW, label: '공고 확인하기', count: 12 },
+    { ...GUIDE, label: '관할 보호소 연락처·대응 방법' },
   ]);
 });
 
-test('확인할 공고가 없거나 실종 직후면 대응 방법을 먼저 권한다', () => {
-  const guide = { label: '연락처·대응 방법', opensGuide: true };
-  assert.deepEqual(buttonsFor({ unansweredCount: 0 }), [guide]);
+test('실종 직후면 보호소 연락처를 먼저 권한다', () => {
   assert.deepEqual(buttonsFor({ isTooEarly: true }), [
-    guide,
-    { label: '공고 12건 확인', opensGuide: false },
+    GUIDE,
+    { type: ACTION.REVIEW, label: '공고 12건 확인', count: 12 },
   ]);
+});
+
+test('확인할 공고가 없으면 반경을 넓히고, 넓혀도 없으면 보호소에 연락하게 한다', () => {
+  const widerSearch = { radiusKm: 30, count: 3, beforeLossCount: 0 };
+  const buttonsWithoutNotices = (facts) =>
+    buttonsFor({ unansweredCount: 0, widerSearch, ...facts });
+  assert.deepEqual(buttonsWithoutNotices(), [
+    { type: ACTION.WIDEN, label: '30km로 넓히기', count: 3, radiusKm: 30 },
+  ]);
+  assert.deepEqual(buttonsWithoutNotices({ widerSearch: null }), [GUIDE]);
+  assert.deepEqual(buttonsWithoutNotices({ candidateCount: 1 }), [GUIDE]);
+  assert.deepEqual(buttonsWithoutNotices({ isTooEarly: true }), [GUIDE]);
+  const coverage = { isLostAfterCollection: true };
+  assert.deepEqual(buttonsWithoutNotices({ coverage }), [GUIDE]);
 });
 
 test('공고 확인 버튼은 어떤 공고부터 보여 주는지 알린다', () => {
