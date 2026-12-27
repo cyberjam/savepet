@@ -25,9 +25,16 @@ export class AddressBar {
     this.#store = store;
   }
 
-  /** iOS 홈 화면 앱은 늘 추가할 때의 주소로 열린다. 저장된 조건이 있으면 그쪽이 더 최근이다 */
+  /**
+   * iOS 홈 화면 앱은 늘 추가할 때의 주소로 열린다. 연 적이 있는 주소면 저장된 조건이 더 최근이다.
+   * 처음 여는 주소면 이전 기록이 남아 있어도 새로 추가한 앱이다.
+   */
   get #isReopenedApp() {
-    return isIos() && isHomeScreenApp() && this.#store.hasSavedState;
+    return (
+      isIos() &&
+      isHomeScreenApp() &&
+      isKnownAddress(this.#store.state, window.location.hash)
+    );
   }
 
   /** 지금 조건을 담은 주소로 바꾼다 */
@@ -41,7 +48,10 @@ export class AddressBar {
 
   /** 사이트를 처음 열 때 주소에 담긴 조건을 적용한다 */
   openFirst() {
-    if (this.#isReopenedApp) return;
+    if (this.#isReopenedApp) {
+      this.#remember(window.location.hash);
+      return;
+    }
     this.#open({ isOwnAddress: this.#app.backButton.isReopenedTab });
   }
 
@@ -80,6 +90,10 @@ export class AddressBar {
       });
     }
     // 링크를 적용한 뒤에 기억해야, 되돌리기를 누른 사용자가 같은 링크를 다시 열 수 있다
+    this.#remember(hash);
+  }
+
+  #remember(hash) {
     this.#store.record(rememberAddress(this.#store.state, hash));
   }
 
