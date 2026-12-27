@@ -62,3 +62,18 @@ test('iOS 홈 화면 앱은 추가할 때의 주소보다 나중에 바꾼 실�
     'true',
   );
 });
+
+test('iOS 홈 화면 앱을 다시 추가하면 이전 기록이 있어도 새 주소의 실종 위치로 열린다', async ({
+  page,
+}) => {
+  await pretendIos(page, { isHomeScreenApp: true });
+  const map = new MapPage(page);
+  await map.open();
+  await map.searchPlace(CROWDED_TOWN);
+  const newAddress = page.url().replace('radius=10', 'radius=5');
+  await page.getByRole('button', { name: '실종 위치 초기화' }).click();
+
+  await page.goto('about:blank');
+  await map.open(newAddress);
+  await expect(map.title).toHaveText(`${CROWDED_TOWN} 반경 5km`);
+});
