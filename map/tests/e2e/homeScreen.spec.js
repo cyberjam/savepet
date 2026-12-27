@@ -1,12 +1,7 @@
 import { MapPage } from './support/mapPage.js';
+import { pretendIos } from './support/pretendIos.js';
 import { CROWDED_TOWN } from './support/sampleSite.js';
 import { expect, test } from './support/test.js';
-
-/** iOS 에만 있는 navigator.standalone 을 흉내 낸다. 홈 화면에서 열었을 때만 true 다 */
-const pretendIos = (page, { isHomeScreenApp }) =>
-  page.addInitScript((standalone) => {
-    Object.defineProperty(navigator, 'standalone', { value: standalone });
-  }, isHomeScreenApp);
 
 const countManifestLinks = (page) =>
   page.locator('link[rel="manifest"]').count();

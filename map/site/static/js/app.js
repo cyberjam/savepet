@@ -29,6 +29,7 @@ import { BackButton } from './ui/backButton.js';
 import { copyText } from './ui/dom.js';
 import { DoubleTapGuard } from './ui/doubleTapGuard.js';
 import { FilterChips } from './ui/filterChips.js';
+import { isHomeScreenApp } from './ui/homeScreen.js';
 import { MARKED_TEXT } from './ui/markedText.js';
 import { Popovers } from './ui/popovers.js';
 import { Replay } from './ui/replay.js';
@@ -39,6 +40,9 @@ import { Sheet } from './ui/sheet/sheet.js';
 import { StatusPanel } from './ui/statusPanel.js';
 import { Toast } from './ui/toast.js';
 import { ZoomButtons } from './ui/zoomButtons.js';
+
+/** 돌아온 지 이보다 오래 지났으면 이미 사용 중일 수 있어 저절로 새로고침하지 않는다 */
+const RETURN_MS = 3000;
 
 const byId = (id) => document.getElementById(id);
 
@@ -502,6 +506,7 @@ export class App {
 
   /** 다른 앱이나 탭에 있다가 돌아왔을 때 응답과 날짜가 바뀌었거나 새 빌드가 나왔는지 확인한다 */
   async #onReturn() {
+    const returnedAt = Date.now();
     // 가려진 탭은 멈춰 있어 storage 이벤트를 아직 받지 못했을 수 있다
     this.#syncAnswers();
     if (this.#renderedDay !== today()) {
@@ -510,6 +515,16 @@ export class App {
       this.sheet.refresh();
     }
     await this.#updateChecker.check();
-    this.statusPanel.render();
+    const isJustBack = Date.now() - returnedAt < RETURN_MS;
+    if (isJustBack && this.#canReload) window.location.reload();
+    else this.statusPanel.render();
+  }
+
+  /** 홈 화면 앱은 닫아도 이전 화면이 남아 있고 새로고침 버튼도 없어, 하던 일이 없으면 새 빌드로 바꾼다 */
+  get #canReload() {
+    const isTyping = document.activeElement !== document.body;
+    return (
+      this.hasUpdate && isHomeScreenApp() && !this.sheet.isOpen && !isTyping
+    );
   }
 }

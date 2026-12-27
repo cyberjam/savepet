@@ -1,4 +1,5 @@
 import { App } from './app.js';
+import { reloadIfOld } from './data/codeVersion.js';
 import {
   loadBaseData,
   loadBuildInfo,
@@ -19,8 +20,12 @@ import { addToHomeScreenWithAddress } from './ui/homeScreen.js';
  */
 const MAP_CREDIT_MS = 5000;
 
+/** 새로고침하는 동안 이전 화면이 잠깐 나타나지 않게 로딩 화면에서 멈춘다 */
+const waitForReload = () => new Promise(() => {});
+
 const loadNotices = async () => {
   const buildInfo = await loadBuildInfo();
+  if (reloadIfOld(buildInfo)) await waitForReload();
   return { buildInfo, core: await loadCoreRecords(buildInfo) };
 };
 
