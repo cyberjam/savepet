@@ -1,9 +1,10 @@
 /** 현황판 문구. 알릴 내용을 고르고 문장으로 만든다 */
+import { LARGEST_RADIUS_KM } from '../../config.js';
 import { hasAppearance } from '../../domain/appearance.js';
-import { formatMonthDay } from '../../domain/dates.js';
-import { findSearchStart } from '../../domain/foundDay.js';
 import { DEADLINE_LEVEL } from '../../domain/protectedNotice.js';
 import { FIRST_REFRESH_TEXT } from '../../domain/refreshSchedule.js';
+import { findWiderSearch } from '../../domain/searchRadius.js';
+import { VERDICT } from '../../domain/verdict.js';
 
 const SEPARATOR = ' · ';
 /** 폭 360px 휴대폰에서 두 줄에 들어가는 글자 수 */
@@ -22,20 +23,20 @@ const isBeforeFirstNotice = ({ coverage, finder }, unanswered) =>
  * newCount 와 urgentCount 는 unansweredCount 의 일부다.
  */
 export const summarizeNearby = (app) => {
-  const { state, finder, coverage, catalog, hasNoNews } = app;
+  const { state, finder, coverage, hasNoNews } = app;
   const unanswered = finder.unanswered();
   return {
     place: state.place,
     radiusKm: state.radiusKm,
     expandedFromKm: state.expandedFromKm,
-    lostDay: state.lostDay,
-    firstDay: catalog.meta.firstDay,
     coverage,
     unansweredCount: unanswered.length,
     newCount: finder.newOnes().length,
     resumeIndex: finder.resumeIndex(),
     urgentCount: unanswered.filter(isUrgent).length,
     answeredCount: finder.answeredNearby().length,
+    candidateCount: finder.countAnswered(VERDICT.CANDIDATE),
+    widerSearch: findWiderSearch(finder, state.radiusKm),
     isSimilarFirst: hasAppearance(state.appearance),
     isTooEarly: isBeforeFirstNotice(app, unanswered),
     hasNoNews,
@@ -50,10 +51,9 @@ const joinByPriority = (messages) =>
   }, '');
 
 /** 확인할 공고가 없는 이유 */
-const describeEmptyResult = ({ answeredCount, lostDay, firstDay }) => {
+const describeEmptyResult = ({ answeredCount, radiusKm, widerSearch }) => {
   if (answeredCount > 0) return `${answeredCount}마리 확인 완료`;
-  const searchStart = findSearchStart(lostDay, firstDay);
-  return `${formatMonthDay(searchStart)} 이후 발견되어 보호 중인 동물 없음`;
+  return `${widerSearch ? radiusKm : LARGEST_RADIUS_KM}km 안에 공고 없음`;
 };
 
 /** 갱신이 지연됐을 때는 언제 데이터인지 날짜까지 적는다 */
@@ -108,22 +108,50 @@ const startLabel = ({ newCount, resumeIndex, unansweredCount }) => {
   return `이어서\u00a0확인 (${position})`;
 };
 
+/** 현황판의 버튼을 눌렀을 때 할 일 */
+export const ACTION = {
+  REVIEW: 'review',
+  WIDEN: 'widen',
+  GUIDE: 'guide',
+};
+
+const GUIDE_ACTION = { type: ACTION.GUIDE, label: '보호소 연락처' };
+
+/** 후보를 찾았거나 실종 직후, 수집 전이면 넓혀 찾기보다 연락이 먼저다 */
+const isContactFirst = ({ coverage, isTooEarly, candidateCount }) =>
+  coverage.isLostAfterCollection || isTooEarly || candidateCount > 0;
+
+/** 확인할 공고가 없을 때 할 일 */
+const actionWithoutNotices = (nearby) => {
+  const { widerSearch } = nearby;
+  if (!widerSearch || isContactFirst(nearby)) return GUIDE_ACTION;
+  const { radiusKm, count } = widerSearch;
+  return {
+    type: ACTION.WIDEN,
+    label: `${radiusKm}km로 넓히기`,
+    count,
+    radiusKm,
+  };
+};
+
 /**
  * 현황판의 버튼. primary 는 먼저 할 일이고, 다른 할 일이 없으면 secondary 는 null 이다.
- * opensGuide 가 true 면 대응 방법을, false 면 공고 카드를 연다.
+ * count 는 하단 바의 버튼에 함께 적는 마리 수다.
  */
 export const nextActions = (nearby) => {
   const { unansweredCount, isTooEarly, isSimilarFirst } = nearby;
-  const guide = { label: '연락처·대응 방법', opensGuide: true };
-  if (unansweredCount === 0) return { primary: guide, secondary: null };
+  if (unansweredCount === 0) {
+    return { primary: actionWithoutNotices(nearby), secondary: null };
+  }
+  const review = { type: ACTION.REVIEW, count: unansweredCount };
   if (isTooEarly) {
     const label = startLabel(nearby) || `공고 ${unansweredCount}건 확인`;
-    return { primary: guide, secondary: { label, opensGuide: false } };
+    return { primary: GUIDE_ACTION, secondary: { ...review, label } };
   }
   const defaultLabel = isSimilarFirst ? '비슷한 순 보기' : '공고 확인하기';
   return {
-    primary: { label: startLabel(nearby) || defaultLabel, opensGuide: false },
-    secondary: { ...guide, label: '관할 보호소 연락처·대응 방법' },
+    primary: { ...review, label: startLabel(nearby) || defaultLabel },
+    secondary: { ...GUIDE_ACTION, label: '관할 보호소 연락처·대응 방법' },
   };
 };
 

@@ -29,13 +29,14 @@ test('안드로이드에는 앱 이름과 아이콘을 담은 매니페스트를
   });
 });
 
-test('iOS 에서는 실종 조건이 담긴 주소로 추가되도록 매니페스트를 뺀다', async ({
+test('iOS 에서는 실종 조건이 담긴 주소로 추가되도록 매니페스트와 대표 주소를 뺀다', async ({
   page,
 }) => {
   await pretendIos(page, { isHomeScreenApp: false });
   const map = new MapPage(page);
   await map.open();
   expect(await countManifestLinks(page)).toBe(0);
+  await expect(page.locator('link[rel="canonical"]')).toHaveCount(0);
   await page.getByRole('button', { name: '지도 정보' }).click();
   await expect(page.getByRole('dialog')).toContainText(
     '브라우저의 공유 버튼을 누르고 ‘홈 화면에 추가’를 선택하세요',

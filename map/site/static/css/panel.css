@@ -234,6 +234,11 @@
   font-weight: 700;
 }
 
+/* 하단 바에서만 보인다(dock.css) */
+#primary-action > svg {
+  display: none;
+}
+
 #secondary-action {
   min-height: var(--touch-target);
   padding: 0 12px;

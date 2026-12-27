@@ -1,3 +1,4 @@
+import { editResponse } from './support/editResponse.js';
 import { CROWDED_TOWN } from './support/sampleSite.js';
 import { expect, test } from './support/test.js';
 import { centerOf, drag, moveFingers } from './support/touch.js';
@@ -205,6 +206,52 @@ test('하단 바의 조건 버튼은 폭이 같고, 보호소 연락처는 더�
   await expect(page.locator('#secondary-action')).toBeHidden();
   await map.openGuide();
   await expect(map.sheetTitle).toHaveText('실종 대응 방법');
+});
+
+/** 예시 공고를 모두 바꾼 자료로 다시 연다 */
+const reopenWithNotices = async (map, page, change) => {
+  await editResponse(page, 'core.json', (core) => ({
+    ...core,
+    notices: core.notices.flatMap(change),
+  }));
+  await map.reload();
+  await map.searchPlace(CROWDED_TOWN);
+};
+
+test('공고가 없으면 보호소 연락처를 권하고, 지도를 움직이는 동안에도 아이콘 간격이 같다', async ({
+  map,
+  page,
+}) => {
+  await reopenWithNotices(map, page, () => []);
+  await expect(map.status).toContainText('30km 안에 공고 없음');
+  await expect(map.nextButton).toHaveText('보호소 연락처');
+
+  const panel = page.locator('#status-panel');
+  await panel.evaluate((node) => node.classList.add('folded'));
+  const widths = await page
+    .locator('.dock-item')
+    .evaluateAll((items) => items.map((item) => item.offsetWidth));
+  expect(Math.max(...widths) - Math.min(...widths)).toBeLessThanOrEqual(1);
+  await panel.evaluate((node) => node.classList.remove('folded'));
+
+  await map.nextButton.click();
+  await expect(map.sheetTitle).toHaveText('검색 결과 없음');
+});
+
+test('고양이가 10km 안에 없으면 버튼으로 반경을 넓힌다', async ({
+  map,
+  page,
+}) => {
+  const northOfTown = { lng: 126.92, lat: 37.74, species: 'cat' };
+  await reopenWithNotices(map, page, (notice) => ({
+    ...notice,
+    ...northOfTown,
+  }));
+  await map.selectSpecies('고양이');
+  await expect(map.status).toContainText('10km 안에 공고 없음');
+  await map.nextButton.click();
+  await expect(map.title).toHaveText(`${CROWDED_TOWN} 반경 30km`);
+  await expect(map.nextButton).toHaveText('공고 확인하기');
 });
 
 test('버튼의 글자는 선택되지 않고, 공고 내용은 선택할 수 있다', async ({

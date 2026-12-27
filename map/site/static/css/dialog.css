@@ -36,15 +36,14 @@
   font-weight: 700;
 }
 
-/* 휴대폰에서는 현황판(--panel-height 는 현황판 높이) 위, 확대·축소 버튼의 왼쪽에 띄운다 */
+/* 휴대폰에서는 현황판(--panel-height 는 현황판 높이)과 확대·축소 버튼 위에 띄운다 */
 @media (max-width: 819px) and (min-height: 521px) {
   #app:not(.sheet-open) #toast {
-    right: calc(var(--edge-right) + var(--touch-target) + 8px);
-    bottom: calc(var(--panel-height, 74px) + var(--edge-bottom) + 12px);
-    left: var(--edge-left);
-    width: fit-content;
-    margin-inline: auto;
-    transform: none;
+    --zoom-height: calc(var(--touch-target) * 2 + 9px);
+
+    bottom: calc(
+      var(--panel-height, 74px) + var(--zoom-height) + var(--edge-bottom) + 12px
+    );
   }
 }
 

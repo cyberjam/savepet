@@ -1,9 +1,9 @@
 /** 대응 방법 화면의 모든 구역이 함께 쓰는 검색 상황을 계산한다 */
-import { RADIUS_STEPS_KM } from '../../config.js';
 import { formatMonthDay } from '../../domain/dates.js';
 import { findSearchStart } from '../../domain/foundDay.js';
 import { SPECIES_LABEL } from '../../domain/notice.js';
 import { describeArea } from '../../domain/place.js';
+import { findWiderSearch } from '../../domain/searchRadius.js';
 import { VERDICT } from '../../domain/verdict.js';
 import { isHomeScreenApp, isInAppBrowser } from '../homeScreen.js';
 
@@ -32,7 +32,7 @@ export const STAGE = {
  * @property {number} vagueAnsweredCount  answeredCount 가운데 카드에 '정확한 위치 모름'으로 표시한 수
  * @property {number} candidateCount  '우리 아이 같아요'로 표시한 수. 지도에서 빠진 공고도 센다
  * @property {number} heldCount  '보류'로 표시한 수. 지도에서 빠진 공고도 센다
- * @property {WiderSearch|null} widerSearch  반경을 넓히면 볼 수 있는 공고
+ * @property {import('../../domain/searchRadius.js').WiderSearch|null} widerSearch  반경을 넓히면 볼 수 있는 공고
  * @property {boolean} isFieldSearchFirst  실종 직후라 공고 확인보다 주변 수색이 먼저인지
  * @property {boolean} hasLostDay
  * @property {number|null} daysSinceLost
@@ -43,13 +43,6 @@ export const STAGE = {
  * @property {string} collectedText  '12월 25일 08:36'
  * @property {boolean} isInAppBrowser  카카오톡 같은 앱 안에서 열었는지
  * @property {boolean} isHomeScreenApp  홈 화면에 추가해 앱처럼 열었는지
- */
-
-/**
- * @typedef {object} WiderSearch
- * @property {number} radiusKm
- * @property {number} count
- * @property {number} beforeLossCount  발견일이 실종일보다 이르게 적힌 수
  */
 
 const ANY_ANIMAL = '동물';
@@ -104,23 +97,6 @@ const findStage = (coverage, responses) => {
   if (coverage.isLostAfterCollection) return STAGE.NOT_COLLECTED;
   if (responses.unansweredCount > 0) return STAGE.UNANSWERED;
   return hasReviewedAll(responses) ? STAGE.REVIEWED : STAGE.NO_RESULTS;
-};
-
-/** 확인할 공고가 새로 나타나는 가장 가까운 반경 단계. 더 넓혀도 없으면 null */
-const findWiderSearch = (finder, currentRadiusKm) => {
-  const wider = RADIUS_STEPS_KM.filter((step) => step > currentRadiusKm)
-    .map((radiusKm) => ({ radiusKm, notices: finder.unanswered(radiusKm) }))
-    .find(({ notices }) => notices.length > 0);
-  if (!wider) return null;
-
-  const { radiusKm, notices } = wider;
-  return {
-    radiusKm,
-    count: notices.length,
-    beforeLossCount: notices.filter((notice) =>
-      finder.isFoundBeforeLoss(notice),
-    ).length,
-  };
 };
 
 /** 확인할 공고가 남아 있거나 아직 수집 전이면 반경 확대를 제안하지 않는다 */
