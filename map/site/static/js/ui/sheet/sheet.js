@@ -8,8 +8,10 @@ import {
   keepZoomedTouchFromMap,
   watchPageZoom,
 } from '../pageZoom.js';
+import { shareNotice } from '../shareMessage.js';
 import { createPhoneNumber } from './callBox.js';
 import { blockCoveredPage } from './coveredPage.js';
+import { createEndedNotice } from './endedNotice.js';
 import { createGuide } from './guide.js';
 import { createNoticeCard } from './noticeCard.js';
 import { centerCurrentThumb, createNoticeStrip } from './noticeStrip.js';
@@ -21,6 +23,7 @@ import { listenToSwipe } from './swipe.js';
 import { createVanishedNotices } from './vanishedNotices.js';
 
 const CLOSE_ICON_SIZE = 22;
+const SHARE_ICON_SIZE = 21;
 
 /** 카드를 열 때 지도의 최소 줌. 실종 위치가 있으면 동네를 알아볼 수 있게 더 확대한다 */
 const CARD_MIN_ZOOM = { OVERVIEW: 10, SEARCHING: 12.5 };
@@ -50,6 +53,12 @@ const SWIPE_EXCLUDED = '.thumbs, .sheet-footer, .photo-viewer.enlarged';
 const isShortcut = ({ altKey, ctrlKey, metaKey }) =>
   altKey || ctrlKey || metaKey;
 
+const createIconButton = (label, { node, onClick }) => {
+  const iconButton = button('icon-button', node, onClick);
+  iconButton.setAttribute('aria-label', label);
+  return iconButton;
+};
+
 export class Sheet {
   #app;
 
@@ -57,6 +66,9 @@ export class Sheet {
 
   /** 확인 중인 목록. 대응 방법만 열었으면 null */
   #session = null;
+
+  /** 링크로 공유받아 보고 있는 공고의 id. 다른 화면이면 null */
+  sharedNoticeId = null;
 
   #endsWithGuide = false;
 
@@ -118,7 +130,7 @@ export class Sheet {
    * 공고를 한 건씩 확인하는 카드를 연다. 볼 공고가 없으면 대응 방법을 연다.
    * @param {ProtectedNotice[]} notices
    * @param {string} title  '거리순', '우리 아이 후보'
-   * @param {object} [options]  startIndex, newCount, isRejectedList 는 ReviewSession 에 전달한다
+   * @param {object} [options]  startIndex, newCount, isRejectedList, isShared 는 ReviewSession 에 전달한다
    * @param {boolean} [options.endsWithGuide]  다 확인하면 닫지 않고 대응 방법으로 이어간다
    * @param {(session: ReviewSession) => void} [options.onView]  카드를 보여 줄 때마다 호출한다
    */
@@ -138,6 +150,20 @@ export class Sheet {
     this.#endsWithGuide = endsWithGuide;
     this.#onView = onView;
     this.#showCard();
+  }
+
+  /** 링크로 공유받은 공고를 연다. 이미 지도에서 내려갔으면 현재 상태를 안내한다 */
+  openShared(noticeId) {
+    const notice = this.#app.catalog.find(noticeId);
+    if (notice) {
+      this.openReview([notice], '공유받은 공고', { isShared: true });
+    } else {
+      this.#open();
+      this.#session = null;
+      this.#showEnded(noticeId);
+    }
+    this.sharedNoticeId = noticeId;
+    this.#app.writeAddress();
   }
 
   openGuide() {
@@ -161,6 +187,7 @@ export class Sheet {
   close() {
     if (!this.isOpen) return;
     this.#session = null;
+    this.sharedNoticeId = null;
     this.#photoViewer = null;
     this.#resetView();
     this.#releaseSheet();
@@ -170,7 +197,7 @@ export class Sheet {
     this.#app.doubleTapGuard.start();
     this.#app.pins.clearSelection();
     this.#app.renderPins({ pop: false });
-    this.#app.shareButton.render();
+    this.#app.writeAddress();
     this.#restoreMap();
     this.#restoreFocus();
   }
@@ -182,6 +209,7 @@ export class Sheet {
   #open() {
     const { backButton, mapView, replay } = this.#app;
     replay.end();
+    this.sharedNoticeId = null;
     this.#releaseSheet ??= backButton.open(() => this.close());
     this.#returnFocusTo ??= document.activeElement;
     // 공고 상세를 연 채 지도를 옮겨 다른 핀을 누르면, 닫을 때 그 옮긴 지도로 돌아간다
@@ -280,6 +308,11 @@ export class Sheet {
     if (state.place) mapView.focusOn(state.place, { zoom: GUIDE_ZOOM });
   }
 
+  #showEnded(noticeId) {
+    this.#redraw = () => this.#showEnded(noticeId);
+    this.#showPage(createEndedNotice(this.#app, noticeId));
+  }
+
   /** 지울 공고가 더 없으면 닫는다 */
   #showVanished(verdict) {
     this.#redraw = () => this.#showVanished(verdict);
@@ -307,18 +340,34 @@ export class Sheet {
     setChildren(this.#node, this.#createHeader(heading), ...contents);
     this.#node.scrollTop = 0;
     this.#app.doubleTapGuard.start(ANSWER_BUTTONS);
-    this.#app.shareButton.render();
     heading.focus({ preventScroll: true });
   }
 
   #createHeader(heading) {
-    const closeIcon = icon('close', CLOSE_ICON_SIZE);
-    const closeButton = button('icon-button', closeIcon, () => this.close());
-    closeButton.setAttribute('aria-label', '닫기');
+    const closeButton = createIconButton('닫기', {
+      node: icon('close', CLOSE_ICON_SIZE),
+      onClick: () => this.close(),
+    });
     const undoButton =
       this.#session?.canUndo && button('undo', '되돌리기', () => this.#undo());
     const titleLine = element('div', 'title-line', heading, undoButton);
-    return element('div', 'sheet-header', titleLine, closeButton);
+    return element(
+      'div',
+      'sheet-header',
+      titleLine,
+      this.#createShareButton(),
+      closeButton,
+    );
+  }
+
+  /** 공유받은 공고는 아래에 '공유하기'가 있어 머리글에는 두지 않는다 */
+  #createShareButton() {
+    const notice = this.currentNotice;
+    if (!notice || this.#session.isShared) return null;
+    return createIconButton('공고 공유', {
+      node: icon('share', SHARE_ICON_SIZE),
+      onClick: () => shareNotice(this.#app, notice),
+    });
   }
 
   #showOnMap(notice) {

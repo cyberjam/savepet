@@ -13,6 +13,8 @@ export const EVENTS = {
   CALL_SHELTER: 'call-shelter',
   SHARE: 'share',
   SHARED_LINK_OPENED: 'shared-link-opened',
+  SHARE_NOTICE: 'share-notice',
+  SHARED_NOTICE_OPENED: 'shared-notice-opened',
   RETURN_VISIT: 'return-visit',
   FOUND: 'found',
 };

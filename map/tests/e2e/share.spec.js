@@ -50,15 +50,21 @@ test('실종일을 이전으로만 지정하면 공유하는 글에도 그렇게
   await expect(page.locator('#lost-day')).toHaveText(/\d+\/\d+ 이전 실종/);
 });
 
-test('카드를 보는 동안에는 공유 버튼이 그 공고를 보낸다', async ({ page }) => {
+test('카드의 공유 버튼은 그 공고를 보내고, 실종 위치는 담지 않는다', async ({
+  page,
+}) => {
   const { map, sharedTexts } = await openNearbyMap(page);
   await map.startReview();
+  await expect(page.getByRole('button', { name: '지도 공유' })).toBeHidden();
   // '더보기'에 접혀 있어 보이는 글자로는 읽을 수 없다
   const noticeNo = await map.sheet.getByText(/^예시-/).textContent();
-  await page.getByRole('button', { name: '공고 공유' }).click();
+  await map.sheet.getByRole('button', { name: '공고 공유' }).click();
 
   await expect.poll(() => sharedTexts).toHaveLength(1);
-  expect(sharedTexts[0]).toContain(`공고번호 ${noticeNo}`);
+  const [message] = sharedTexts;
+  expect(message).toContain(`공고번호 ${noticeNo}`);
+  expect(message).toMatch(/\/dist\/notice\/\d{15}\.html$/);
+  expect(message).not.toContain('place=');
 
   await map.closeSheet();
   await map.shareMap();

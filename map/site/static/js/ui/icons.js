@@ -71,6 +71,12 @@ const ICONS = {
   play: { path: 'M8 5.2v13.6L19 12 8 5.2Z', style: FILLED },
   pause: { path: 'M7 5h3.5v14H7zM13.5 5H17v14h-3.5z', style: FILLED },
   close: { path: 'M6 6l12 12M18 6 6 18', style: OUTLINED },
+  share: {
+    path:
+      'M12 15V4M8 7.5 12 3.5l4 4' +
+      'M5 12.5V19a1.5 1.5 0 0 0 1.5 1.5h11A1.5 1.5 0 0 0 19 19v-6.5',
+    style: { ...OUTLINED, 'stroke-width': '2.2' },
+  },
   down: { path: 'm7 10 5 5 5-5', style: OUTLINED },
   next: { path: 'm10 7 5 5-5 5', style: OUTLINED },
   prev: { path: 'm14 7-5 5 5 5', style: OUTLINED },

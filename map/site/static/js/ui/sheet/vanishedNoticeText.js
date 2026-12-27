@@ -40,6 +40,14 @@ export const describeStatus = (
   return describeMissing(savedNotice, meta);
 };
 
+/** 공유 링크에는 공고 id 만 있어, 보호 종료 공고에 없으면 연락처를 알 수 없다 */
+export const describeSharedStatus = ({ closedNotice, isLoadFailed }) => {
+  if (closedNotice) return OUTCOME_TEXT[closedNotice.outcome];
+  return isLoadFailed
+    ? '현재 상태를 불러오지 못했어요. 공식 사이트에서 확인하세요.'
+    : '보호가 끝났거나 공고 목록에서 빠졌어요. 공식 사이트에서 현재 상태를 확인하세요.';
+};
+
 /** '12월 18일 발견 · 서울-마포-2026-00123' */
 export const describeNotice = ({ foundDay, noticeNo }) =>
   `${formatMonthDay(foundDay)} 발견 · ${noticeNo}`;

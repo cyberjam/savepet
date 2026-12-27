@@ -376,7 +376,6 @@
     margin-right: 0;
   }
 
-  /* 공고 상세를 열면 그 공고를 바로 공유할 수 있게 펼쳐 둔다 */
   .has-place:not(.sheet-open) [aria-controls='more-items'] {
     display: grid;
   }

@@ -27,6 +27,7 @@ from .public_api import PublicDataClient, PublicDataError, Snapshot
 from .rules import judge_all
 from .screening.result import Screening
 from .settings import Settings, SettingsError
+from .share_pages import SharePages
 from .site_builder import BuildInfo, SiteBuilder
 
 SUMMARY_VARIABLE = "GITHUB_STEP_SUMMARY"
@@ -70,7 +71,9 @@ def main() -> None:
     )
     core, more = catalog.to_core(photo_cache.sizes), catalog.to_more()
     build_info = BuildInfo.from_time(snapshot.collected_at)
-    builder = SiteBuilder(settings, [photo_cache, build_cache])
+    builder = SiteBuilder(
+        settings, [photo_cache, SharePages(settings.site_url), build_cache]
+    )
     timer.run("빌드", builder.build, core, more, build_info)
     try:
         timer.run("점검", check_and_keep, settings, build_cache)

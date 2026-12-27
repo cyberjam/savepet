@@ -2,6 +2,8 @@ import { isKnownAddress, rememberAddress } from '../state/knownAddresses.js';
 import {
   fromShareHash,
   hasSameSearch,
+  readNoticeId,
+  toNoticeHash,
   toShareHash,
 } from '../state/shareLink.js';
 import {
@@ -37,22 +39,40 @@ export class AddressBar {
     );
   }
 
-  /** 지금 조건을 담은 주소로 바꾼다 */
+  /**
+   * 지금 조건을 담은 주소로 바꾼다. 공유받은 공고를 보는 동안에는 메신저의 브라우저에서
+   * 다른 브라우저로 옮겨도 같은 공고가 열리게 그 공고의 주소를 둔다.
+   */
   write() {
     const { pathname, search, hash } = window.location;
-    const address = pathname + toShareHash(this.#store.state);
+    const { sharedNoticeId } = this.#app.sheet;
+    const address =
+      pathname +
+      (sharedNoticeId
+        ? toNoticeHash(sharedNoticeId)
+        : toShareHash(this.#store.state));
     // Safari 는 방문 기록을 30초에 100번 넘게 고치면 오류를 낸다
     if (address === pathname + search + hash) return;
     window.history.replaceState(window.history.state, '', address);
   }
 
-  /** 사이트를 처음 열 때 주소에 담긴 조건을 적용한다 */
+  /**
+   * 사이트를 처음 열 때 주소에 담긴 조건을 적용한다
+   * @returns {string|null}  공유받은 공고의 id. 지도를 맞춘 뒤에 열어야 해서 돌려준다
+   */
   openFirst() {
+    const { hash } = window.location;
     if (this.#isReopenedApp) {
-      this.#remember(window.location.hash);
-      return;
+      this.#remember(hash);
+      return null;
+    }
+    const noticeId = readNoticeId(hash);
+    if (noticeId) {
+      this.#remember(hash);
+      return noticeId;
     }
     this.#open({ isOwnAddress: this.#app.backButton.isReopenedTab });
+    return null;
   }
 
   /** 사이트를 연 채 주소창에 링크를 붙여 넣었거나, 그 뒤에 뒤로 가기로 돌아왔을 때 */
@@ -63,6 +83,11 @@ export class AddressBar {
       isOwnAddress = state !== null;
     });
     window.addEventListener('hashchange', () => {
+      const noticeId = readNoticeId(window.location.hash);
+      if (noticeId) {
+        this.#app.openSharedNotice(noticeId);
+        return;
+      }
       const previous = this.#store.state;
       this.#open({ isOwnAddress });
       if (hasSameSearch(this.#store.state, previous)) return;

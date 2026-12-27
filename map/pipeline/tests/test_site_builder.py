@@ -14,7 +14,7 @@ from pipeline.site_builder import (
     SITE_DIR,
     BuildInfo,
     SiteBuilder,
-    rewrite_index_page,
+    rewrite_page,
 )
 
 
@@ -101,7 +101,7 @@ def test_home_screen_icons_have_the_declared_sizes():
 @pytest.mark.parametrize("site_url", ["https://a.example/b/", "https://a.example/b"])
 def test_site_url_works_with_or_without_the_last_slash(site_url):
     html = f'<meta property="og:image" content="{Settings.site_url}og.png">'
-    rewritten = rewrite_index_page(html, "static-1", site_url)
+    rewritten = rewrite_page(html, "static-1", site_url)
     assert rewritten == (
         '<meta property="og:image" content="https://a.example/b/og.png">'
     )
@@ -109,7 +109,7 @@ def test_site_url_works_with_or_without_the_last_slash(site_url):
 
 def test_unrelated_words_are_not_rewritten():
     html = '<a href="ecstatic/page">non-static/page</a>'
-    assert rewrite_index_page(html, "static-1", "https://a.example") == html
+    assert rewrite_page(html, "static-1", "https://a.example") == html
 
 
 def test_static_name_changes_only_with_its_content(workshop):

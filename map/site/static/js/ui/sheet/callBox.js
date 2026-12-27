@@ -2,7 +2,7 @@
 import { EVENTS } from '../../state/metrics.js';
 import { button, element, telLink } from '../dom.js';
 import { icon } from '../icons.js';
-import { composeShareMessage } from './noticeText.js';
+import { composeNoticeMessage } from '../shareMessage.js';
 
 const SAVED_NOTE = '이 공고는 지도 화면의 ‘우리 아이 후보’에 저장했어요.';
 const UNSAVED_NOTE =
@@ -68,7 +68,7 @@ const createActions = (app, notice) => {
     button('', '전화번호 복사', () => app.copy(shelter.tel, '전화번호를')),
     button('', '공고번호 복사', () => app.copy(noticeNo, '공고번호를')),
     button('', '공유용 메시지 복사', () =>
-      app.copy(composeShareMessage(notice), '메시지를'),
+      app.copy(composeNoticeMessage(notice), '메시지를'),
     ),
   );
 };

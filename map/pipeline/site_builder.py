@@ -18,7 +18,7 @@ from .settings import MAP_DIRECTORY, Settings
 
 SITE_DIR = MAP_DIRECTORY / "site"
 STATIC_DIR = "static"
-INDEX_PAGE = "index.html"
+PAGES = "*.html"
 DAY_DIR = "day"
 BUILD_FILE = "build.json"
 CORE_FILE = "core.json"
@@ -34,7 +34,7 @@ MODULE_FILES = "js/**/*.js"
 PRELOAD_MARK = (
     "<!-- 화면 코드 미리 받기 목록: 빌드할 때 채운다(pipeline/site_builder.py) -->"
 )
-# index.html 의 canonical, og:url, og:image 에 적혀 있는 주소
+# index.html 과 404.html 에 적혀 있는 주소
 WRITTEN_SITE_URL = Settings.site_url
 
 
@@ -111,16 +111,16 @@ class SiteBuilder:
         return static_path
 
     def _add_pages(self, new_dir: Path, static_path: str) -> None:
-        """site_dir 바로 아래의 파일을 복사하고 index.html 의 주소를 바꾼다."""
+        """site_dir 바로 아래의 파일을 복사하고 페이지에 적힌 주소를 바꾼다."""
         for path in self._site_dir.iterdir():
             if path.is_file() and not path.match(HIDDEN_FILES):
                 shutil.copy2(path, new_dir)
-        index_path = new_dir / INDEX_PAGE
-        html = add_module_preloads(
-            index_path.read_text(encoding="utf-8"), self._site_dir / STATIC_DIR
-        )
-        page = rewrite_index_page(html, static_path, self._settings.site_url)
-        index_path.write_text(page, encoding="utf-8")
+        for path in new_dir.glob(PAGES):
+            html = add_module_preloads(
+                path.read_text(encoding="utf-8"), self._site_dir / STATIC_DIR
+            )
+            page = rewrite_page(html, static_path, self._settings.site_url)
+            path.write_text(page, encoding="utf-8")
 
 
 def add_module_preloads(html: str, static_dir: Path) -> str:
@@ -138,7 +138,7 @@ def add_module_preloads(html: str, static_dir: Path) -> str:
     return html.replace(PRELOAD_MARK, "\n    ".join(links))
 
 
-def rewrite_index_page(html: str, static_path: str, site_url: str) -> str:
+def rewrite_page(html: str, static_path: str, site_url: str) -> str:
     """static/ 참조를 이번 버전 폴더로, 적혀 있는 사이트 주소를 배포 주소로 바꾼다."""
     versioned = STATIC_REFERENCE.sub(f"{static_path}/", html)
     return versioned.replace(WRITTEN_SITE_URL, f"{site_url.rstrip('/')}/")
