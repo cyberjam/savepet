@@ -206,3 +206,23 @@ test('하단 바의 조건 버튼은 폭이 같고, 보호소 연락처는 더�
   await map.openGuide();
   await expect(map.sheetTitle).toHaveText('실종 대응 방법');
 });
+
+test('버튼의 글자는 선택되지 않고, 공고 내용은 선택할 수 있다', async ({
+  map,
+  page,
+}) => {
+  const readUserSelect = (locator) =>
+    locator.evaluate((node) => getComputedStyle(node).userSelect);
+  const selectByLongPress = (locator) =>
+    locator.evaluate((node) => {
+      getSelection().selectAllChildren(node);
+      return getSelection().toString();
+    });
+  await map.searchPlace(CROWDED_TOWN);
+  expect(await selectByLongPress(page.locator('#panel-summary'))).toBe('');
+  expect(await readUserSelect(map.nextButton)).toBe('none');
+
+  await map.startReview();
+  expect(await readUserSelect(page.locator('.sheet-body'))).toBe('text');
+  expect(await readUserSelect(page.locator('#search-input'))).toBe('text');
+});

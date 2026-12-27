@@ -1,5 +1,6 @@
 import { editResponse, hideNewNotices } from './support/editResponse.js';
 import { MapPage } from './support/mapPage.js';
+import { pretendIos } from './support/pretendIos.js';
 import { CROWDED_TOWN } from './support/sampleSite.js';
 import { expect, test } from './support/test.js';
 
@@ -153,6 +154,19 @@ test('다시 방문하면 그사이 등록된 공고를 신규로 먼저 보여 
   await expect(map.sheetTitle).toContainText('신규');
 });
 
+const publishNextBuild = (page) =>
+  editResponse(page, 'build.json', (build) => ({
+    ...build,
+    buildId: '다음 빌드',
+  }));
+
+const returnAfterHalfHour = async (page) => {
+  await page.clock.fastForward('30:00');
+  await page.evaluate(() =>
+    document.dispatchEvent(new Event('visibilitychange')),
+  );
+};
+
 test('화면을 켜 둔 사이 새 공고가 반영되면 새로고침을 안내한다', async ({
   page,
 }) => {
@@ -160,16 +174,54 @@ test('화면을 켜 둔 사이 새 공고가 반영되면 새로고침을 안내
   await page.clock.install();
   await map.open();
 
-  const buildId = '다음 빌드';
-  await editResponse(page, 'build.json', (build) => ({ ...build, buildId }));
-  await page.clock.fastForward('30:00');
-  await page.evaluate(() =>
-    document.dispatchEvent(new Event('visibilitychange')),
-  );
+  await publishNextBuild(page);
+  await returnAfterHalfHour(page);
   const updateButton = page.getByRole('button', {
     name: '새 공고가 반영됐어요 · 새로고침',
   });
   await updateButton.click();
   await map.waitUntilReady();
   await expect(updateButton).toBeHidden();
+});
+
+test('홈 화면 앱은 돌아왔을 때 새 빌드로 바꾸되, 카드를 보던 중이면 안내만 한다', async ({
+  page,
+}) => {
+  const map = new MapPage(page);
+  await pretendIos(page, { isHomeScreenApp: true });
+  await page.clock.install();
+  await map.open();
+  await map.searchPlace(CROWDED_TOWN);
+  await map.startReview();
+  await publishNextBuild(page);
+
+  await returnAfterHalfHour(page);
+  await expect(page.locator('#update-button')).not.toHaveAttribute('hidden');
+  await expect(map.sheet).toBeVisible();
+
+  await map.closeSheet();
+  await expect(page.locator('#update-button')).toBeVisible();
+  await page.evaluate(() => document.activeElement.blur());
+  const reloaded = page.waitForEvent('load');
+  await returnAfterHalfHour(page);
+  await reloaded;
+  await map.waitUntilReady();
+  await expect(map.title).toContainText(CROWDED_TOWN);
+  await expect(page.locator('#update-button')).toBeHidden();
+});
+
+test('배포된 코드와 버전이 다르면 한 번만 새로고침하고, 그래도 다르면 그대로 연다', async ({
+  page,
+}) => {
+  const map = new MapPage(page);
+  const openings = [];
+  page.on('domcontentloaded', () => openings.push(page.url()));
+  const staticPath = 'static-next';
+  await editResponse(page, 'build.json', (build) => ({ ...build, staticPath }));
+
+  await page.goto('./');
+  await expect.poll(() => openings.length).toBe(2);
+  await map.waitUntilReady();
+  await expect(map.title).toBeVisible();
+  expect(openings).toHaveLength(2);
 });

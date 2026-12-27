@@ -1,6 +1,6 @@
 import { loadBuildInfo } from './loader.js';
 
-const MIN_INTERVAL_MS = 10 * 60 * 1000;
+const MIN_INTERVAL_MS = 60 * 1000;
 
 /** 화면을 띄워 둔 사이 새 빌드가 배포됐는지 확인한다 */
 export class UpdateChecker {

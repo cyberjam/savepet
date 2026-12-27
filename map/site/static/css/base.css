@@ -159,6 +159,22 @@ a.primary-button {
   outline-offset: 2px;
 }
 
+/* 버튼을 길게 누르거나 연달아 누를 때 글자가 선택되지 않게, 복사할 만한 글만 선택을 허용한다 */
+body,
+button,
+summary {
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+input,
+textarea,
+.sheet-body,
+#about-dialog {
+  -webkit-user-select: text;
+  user-select: text;
+}
+
 /* 전화번호는 한 번 눌러 전체를 선택할 수 있게 한다 */
 .call-box strong,
 .phone-line strong {
