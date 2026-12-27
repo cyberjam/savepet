@@ -1,0 +1,15 @@
+/* 지도로 넘어가기 전에 잠시 보이는 화면. 스크립트를 쓸 수 없으면 버튼으로 연다 */
+main {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 16px;
+  height: 100%;
+  padding: 24px;
+  font-weight: 600;
+  text-align: center;
+}
+
+.primary-button {
+  padding: 0 22px;
+}

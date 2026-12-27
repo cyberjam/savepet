@@ -101,12 +101,13 @@ export class App {
   start() {
     this.metrics.trackVisit();
     this.#resumeVisit();
-    this.#addressBar.openFirst();
+    const sharedNoticeId = this.#addressBar.openFirst();
     this.#showFirstView();
     this.#store.subscribe(() => this.#refresh());
     this.#connectMap();
     this.#connectWindow();
-    this.replay.startIntro();
+    if (sharedNoticeId) this.openSharedNotice(sharedNoticeId);
+    else this.replay.startIntro();
   }
 
   // ── 실종 조건 ──────────────────────────────────────────
@@ -204,6 +205,16 @@ export class App {
   /** 핀을 눌러 연 카드는 그 공고만 보여 준다. 다른 공고로 이어가면 보던 곳에서 지도가 멀어진다 */
   openNotice(notice) {
     this.sheet.openReview([notice], '');
+  }
+
+  openSharedNotice(noticeId) {
+    this.metrics.track(EVENTS.SHARED_NOTICE_OPENED);
+    this.sheet.openShared(noticeId);
+  }
+
+  /** 공고가 발견된 곳을 실종 위치로 지정해 인근 공고를 모두 보여 준다 */
+  searchAround(notice) {
+    this.#setPlaceAt(notice, '실종 위치를 지정했어요');
   }
 
   /** 묶인 핀은 확대해서 나누고, 더 확대할 수 없으면 목록으로 연다 */
@@ -328,6 +339,11 @@ export class App {
         ? `${what} 복사했어요`
         : '복사 권한이 없어요. 길게 눌러 복사하세요',
     );
+  }
+
+  /** 열린 화면에 맞춰 주소창의 주소를 바꾼다 */
+  writeAddress() {
+    this.#addressBar.write();
   }
 
   // ── 화면 연결 ──────────────────────────────────────────

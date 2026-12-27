@@ -1,5 +1,4 @@
 /** 공고 카드와 공유 메시지의 문구 */
-import { OFFICIAL_LINKS } from '../../config.js';
 import { daysBetween, formatMonthDay, today } from '../../domain/dates.js';
 import { isMisdated } from '../../domain/foundDay.js';
 import { formatDistance } from '../../domain/geo.js';
@@ -156,15 +155,20 @@ const describeFoundPlace = ({ foundPlace, district }) => {
   return foundPlace.includes(city) ? foundPlace : `${region} ${foundPlace}`;
 };
 
-/** 가족에게 보내 함께 확인할 수 있는 메시지 */
-export const composeShareMessage = (notice) => {
-  const { id, noticeNo, summary, foundDay, shelter } = notice;
+/**
+ * 주인에게 전해 달라고 보내거나, 함께 찾는 사람들끼리 확인할 때 모두 쓸 수 있는 메시지
+ * @param {string} link  공고별 공유 페이지의 주소
+ */
+export const composeShareMessage = (notice, link) => {
+  const { noticeNo, summary, foundDay, shelter } = notice;
   return [
-    '우리 아이와 비슷한 공고예요. 확인 부탁드려요.',
+    '혹시 찾고 계신 아이인가요?',
+    '보호소에 있는 아이예요. 주인을 아시면 전해 주세요.',
+    '',
     summary,
     `${formatMonthDay(foundDay)} ${describeFoundPlace(notice)}에서 발견`,
     `공고번호 ${noticeNo}`,
     `${shelter.name} ${shelter.tel}`,
-    OFFICIAL_LINKS.notice(id),
+    link,
   ].join('\n');
 };

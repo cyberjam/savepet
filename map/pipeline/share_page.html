@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'"
+    />
+    <title>$title | 구해줘 댕냥쓰</title>
+    <!-- 보호가 끝나면 사라지는 페이지라 검색 결과에 남지 않게 한다 -->
+    <meta name="robots" content="noindex" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="ko_KR" />
+    <meta property="og:site_name" content="구해줘 댕냥쓰" />
+    <meta property="og:url" content="$page_url" />
+    <meta property="og:title" content="$title" />
+    <meta property="og:description" content="$description" />
+    <meta property="og:image" content="$image_url" />
+    <meta property="og:image:width" content="$image_width" />
+    <meta property="og:image:height" content="$image_height" />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="../$static_path/css/tokens.css" />
+    <link rel="stylesheet" href="../$static_path/css/base.css" />
+    <link rel="stylesheet" href="../$static_path/notice/notice.css" />
+    <script type="module" src="../$static_path/notice/openInMap.js"></script>
+  </head>
+  <body>
+    <main>
+      <p>$description</p>
+      <a class="primary-button" href="../#notice=$notice_id">지도에서 공고 보기</a>
+    </main>
+  </body>
+</html>

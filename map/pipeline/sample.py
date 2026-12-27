@@ -21,6 +21,7 @@ from .photos import CARD_FOLDER, PIN_FOLDER, PIN_SIZE, photo_paths
 from .public_api import KST, Snapshot
 from .screening.result import Screening
 from .settings import API_KEY_VARIABLE, Settings
+from .share_pages import SharePages
 from .site_builder import SITE_DIR, BuildInfo, SiteBuilder
 
 RANDOM_SEED = 20261225
@@ -329,7 +330,7 @@ def build_sample_site(
         screenings={notice.id: notice.screening for notice in notices},
         locations={notice.id: notice.location for notice in notices},
     )
-    SiteBuilder(settings, [photos], site_dir).build(
+    SiteBuilder(settings, [photos, SharePages(settings.site_url)], site_dir).build(
         catalog.to_core(photos.sizes),
         catalog.to_more(),
         BuildInfo.from_time(collected_at),

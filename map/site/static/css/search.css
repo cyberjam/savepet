@@ -240,6 +240,12 @@
   }
 }
 
+/* 카드에 공고 공유 버튼이 있어, 지도 공유와 혼동하지 않게 상단 바의 버튼을 숨긴다 */
+.sheet-open #share-button,
+.sheet-open #about-button {
+  display: none;
+}
+
 /* 좁은 화면에서는 공고 상세의 닫기 버튼과 헷갈리지 않도록 초기화 버튼을 숨긴다 */
 @media (max-width: 819px), (max-height: 520px) {
   .sheet-open #clear-place {

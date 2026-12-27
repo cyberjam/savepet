@@ -203,20 +203,27 @@ test('마지막 공고에서는 답하지 않은 공고가 남았는지 알려 �
 
 test('공유 메시지에 공고를 찾는 데 필요한 정보를 모두 담는다', () => {
   const notice = createNotice({ id: '100000000000001', noticeNo: '예시-1' });
-  assert.deepEqual(composeShareMessage(notice).split('\n'), [
-    '우리 아이와 비슷한 공고예요. 확인 부탁드려요.',
-    '믹스견 · 갈색 · 수컷 · 8kg',
-    '12월 22일 서울 마포구 예시로 1에서 발견',
-    '공고번호 예시-1',
-    '예시 보호소 000-0000-0000',
-    'https://www.animal.go.kr/front/awtis/protection/protectionDtl.do?desertionNo=100000000000001',
-  ]);
+  assert.deepEqual(
+    composeShareMessage(notice, 'https://example.com/notice/1.html').split(
+      '\n',
+    ),
+    [
+      '혹시 찾고 계신 아이인가요?',
+      '보호소에 있는 아이예요. 주인을 아시면 전해 주세요.',
+      '',
+      '믹스견 · 갈색 · 수컷 · 8kg',
+      '12월 22일 서울 마포구 예시로 1에서 발견',
+      '공고번호 예시-1',
+      '예시 보호소 000-0000-0000',
+      'https://example.com/notice/1.html',
+    ],
+  );
 });
 
 test('발견 장소에 이미 있는 시·군·구 이름은 공유 메시지에서 반복하지 않는다', () => {
   const notice = createNotice({ foundPlace: '마포구 연남동 1' });
   assert.match(
-    composeShareMessage(notice),
+    composeShareMessage(notice, ''),
     /12월 22일 마포구 연남동 1에서 발견/,
   );
 });

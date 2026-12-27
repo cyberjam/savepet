@@ -4,6 +4,8 @@ import { test } from 'node:test';
 import {
   fromShareHash,
   hasSameSearch,
+  readNoticeId,
+  toNoticeHash,
   toShareHash,
 } from '../../site/static/js/state/shareLink.js';
 import { createState, YEONNAM } from './support/fixtures.js';
@@ -99,4 +101,15 @@ test('실종 위치가 없거나 잘못된 주소는 무시한다', () => {
   ['', '#', '#section', '#place=연남동', '#lng=126.9&lat=37.5'].forEach(
     (hash) => assert.equal(fromShareHash(hash), null),
   );
+});
+
+test('공유받은 공고의 주소에서 공고 id 를 읽는다', () => {
+  assert.equal(
+    readNoticeId(toNoticeHash('100000000000001')),
+    '100000000000001',
+  );
+  assert.equal(readNoticeId('#notice=1'), null);
+  assert.equal(readNoticeId('#notice=<script>'), null);
+  assert.equal(readNoticeId(hashOf({})), null);
+  assert.equal(readNoticeId(''), null);
 });

@@ -57,6 +57,17 @@ export const toShareHash = (state) => {
   return `${searchHash}&candidates=${candidateIds.join(ID_SEPARATOR)}`;
 };
 
+const NOTICE_ID = /^\d{15}$/;
+
+/** 공유받은 공고 하나를 여는 주소 */
+export const toNoticeHash = (noticeId) => `#notice=${noticeId}`;
+
+/** 주소에 담긴 공고 id. 공고를 여는 주소가 아니면 null */
+export const readNoticeId = (hash) => {
+  const noticeId = parametersOf(hash).get('notice');
+  return NOTICE_ID.test(noticeId) ? noticeId : null;
+};
+
 /** 실종 조건이 같은지. 우리 아이 후보는 비교하지 않는다 */
 export const hasSameSearch = (state, other) =>
   toSearchHash(state) === toSearchHash(other);

@@ -31,10 +31,18 @@ export class ReviewSession {
    * @param {number} [options.startIndex]  처음 볼 공고의 순번
    * @param {number} [options.newCount]  맨 앞에 모아 둔 신규 공고의 수
    * @param {boolean} [options.isRejectedList]  제외한 공고의 목록인지. 제외한 공고도 건너뛰지 않는다
+   * @param {boolean} [options.isShared]  링크로 공유받은 공고인지
    */
   constructor(
     notices,
-    { title, verdictOf, startIndex = 0, newCount = 0, isRejectedList = false },
+    {
+      title,
+      verdictOf,
+      startIndex = 0,
+      newCount = 0,
+      isRejectedList = false,
+      isShared = false,
+    },
   ) {
     this.#notices = notices;
     this.#verdictOf = verdictOf;
@@ -42,6 +50,7 @@ export class ReviewSession {
     this.#index = startIndex;
     this.title = title;
     this.newCount = newCount;
+    this.isShared = isShared;
   }
 
   get index() {

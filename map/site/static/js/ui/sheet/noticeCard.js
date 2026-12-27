@@ -6,6 +6,7 @@ import { DEADLINE_LEVEL } from '../../domain/protectedNotice.js';
 import { VERDICT } from '../../domain/verdict.js';
 import { button, element, externalLink } from '../dom.js';
 import { icon } from '../icons.js';
+import { shareNotice } from '../shareMessage.js';
 import { createCallBox, createCallLink, createShelterCall } from './callBox.js';
 import {
   afterPeriodNote,
@@ -43,8 +44,13 @@ const describePosition = ({ title, index, total, newCount, isShowingNew }) =>
 const createTitle = (app, session) => {
   const { current: notice, isShowingNew } = session;
   const isNew = isShowingNew || app.finder.isNew(notice);
-  const position = describePosition(session) || shortenRegion(notice.district);
-  const context = [position, describeDistance(notice, app)].filter(Boolean);
+  const position = describePosition(session);
+  const hasRegion = !position || session.isShared;
+  const context = [
+    position,
+    hasRegion && shortenRegion(notice.district),
+    describeDistance(notice, app),
+  ].filter(Boolean);
   const foundDay = describeFoundDay(notice, app.state);
   return [
     element(
@@ -202,12 +208,27 @@ const createRestoreButtons = (app, { onRestore }) => [
   button('answer-yes', '제외 취소', onRestore),
 ];
 
-const createFooter = (app, session, handlers) => {
-  const buttons = isRejected(app, session.current)
+/** 공유받은 사용자는 주인일 수도, 전해 줄 지인일 수도 있어 응답 대신 다음 행동을 고르게 한다 */
+const createSharedButtons = (app, { current: notice }) => [
+  button('answer-no', '이 근처에서 잃어버렸어요', () =>
+    app.searchAround(notice),
+  ),
+  button('answer-hold', '공유하기', () => shareNotice(app, notice)),
+  createCallLink(app, notice, {
+    className: 'answer-yes',
+    label: '보호소에 전화',
+  }),
+];
+
+const createButtons = (app, session, handlers) => {
+  if (session.isShared) return createSharedButtons(app, session);
+  return isRejected(app, session.current)
     ? createRestoreButtons(app, handlers)
     : createAnswerButtons(app, session, handlers);
-  return element('div', 'sheet-footer', ...buttons);
 };
+
+const createFooter = (app, session, handlers) =>
+  element('div', 'sheet-footer', ...createButtons(app, session, handlers));
 
 /**
  * 확인 중인 공고의 카드 내용. 머리글과 배치는 Sheet 가 맡는다.
