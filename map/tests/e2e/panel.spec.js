@@ -92,6 +92,38 @@ test('지도를 움직이는 동안 하단 바가 줄어들고, 멈추면 되돌
   await expect.poll(async () => (await dock.boundingBox()).width).toBe(width);
 });
 
+test('검색창은 실종 위치의 이름이 잘리지 않는 만큼만 차지하고, 누르면 넓어진다', async ({
+  map,
+  page,
+}) => {
+  const form = page.locator('#search-form');
+  const input = page.locator('#search-input');
+  const panel = page.locator('#status-panel');
+  const widthOf = (node) => node.evaluate((element) => element.offsetWidth);
+  const expectWholeName = async () => {
+    // 폭이 바뀌는 애니메이션이 끝난 뒤에 잰다
+    await form.evaluate((node) =>
+      Promise.all(node.getAnimations().map(({ finished }) => finished)),
+    );
+    const hiddenPx = await input.evaluate(
+      (node) => node.scrollWidth - node.clientWidth,
+    );
+    expect(hiddenPx).toBe(0);
+  };
+
+  await map.searchPlace(CROWDED_TOWN);
+  await expectWholeName();
+  const openWidth = await widthOf(form);
+  await panel.evaluate((node) => node.classList.add('folded'));
+  await expectWholeName();
+  const foldedWidth = await widthOf(form);
+  expect(foldedWidth).toBeLessThan(openWidth);
+  await panel.evaluate((node) => node.classList.remove('folded'));
+
+  await input.click();
+  await expect.poll(() => widthOf(form)).toBeGreaterThan(openWidth);
+});
+
 test('손잡이를 누르거나 위아래로 밀어 현황판을 접고 펼친다', async ({
   map,
   page,
