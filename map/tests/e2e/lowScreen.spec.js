@@ -23,6 +23,14 @@ test('후보 버튼과 공고 확인 버튼을 누를 수 있다', async ({ map,
   await map.startReview();
 });
 
+test('하단 바가 없는 첫 화면에서는 시작 버튼으로 실종 위치를 입력한다', async ({
+  map,
+  page,
+}) => {
+  await page.getByRole('button', { name: '실종 반려동물 찾기' }).click();
+  await expect(map.searchInput).toBeFocused();
+});
+
 test('지도를 움직이면 현황판을 접고, 누르면 다시 펼친다', async ({
   map,
   page,

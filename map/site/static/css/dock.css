@@ -10,7 +10,6 @@
 #rejected-button,
 #guide-button,
 .lost-day > svg:first-child,
-#start-search > svg,
 .has-dock #panel-lead,
 .short-label {
   display: none;
@@ -31,6 +30,9 @@
   .has-dock {
     --dock-height: 54px;
     --dock-width: 480px;
+    --pill-height: 36px;
+    --pill-gap: 8px;
+    --badge-shift: 2px;
   }
 
   /* ── 하단 바와 그 위의 안내 ── 사이의 빈 자리는 지도로 이어진다 */
@@ -78,10 +80,26 @@
   .has-dock #secondary-action,
   .has-dock #rejected-button,
   .has-dock #marked-notices button {
-    min-height: var(--touch-target);
+    min-height: var(--pill-height);
     padding: 4px 14px;
     border-radius: var(--radius-pill);
-    font-size: var(--text-label);
+    font-size: var(--text-pill);
+    font-weight: 600;
+  }
+
+  /* 얇게 보여도 누르기 쉽게 위아래로 넓힌다 */
+  .has-dock #secondary-action,
+  .has-dock #rejected-button,
+  .has-dock #marked-notices button {
+    position: relative;
+  }
+
+  .has-dock #secondary-action::after,
+  .has-dock #rejected-button::after,
+  .has-dock #marked-notices button::after {
+    content: '';
+    position: absolute;
+    inset: -4px 0;
   }
 
   .has-dock #secondary-action.opens-guide {
@@ -114,45 +132,15 @@
   }
 
   .has-dock #candidates-button > span {
-    width: 32px;
-    height: 32px;
+    width: 26px;
+    height: 26px;
   }
 
-  /* ── 실종 위치를 지정하기 전의 시작 버튼 ── */
-
-  .has-dock #start-search {
-    position: static;
-    display: flex;
-    gap: 5px;
-    align-items: center;
-    min-height: var(--touch-target);
-    margin: 0;
-    padding: 4px 18px 4px 14px;
-    border-radius: var(--radius-pill);
-    box-shadow: 0 6px 22px var(--color-shadow);
-    font-size: var(--text-action);
-  }
-
-  .has-dock #start-search[hidden] {
-    display: none;
-  }
-
-  .has-dock #start-search > svg {
-    display: block;
-  }
-
-  /* 하단 바의 위쪽 끝에 걸친 마리 수가 시작 버튼에 붙지 않게 한다 */
-  .has-dock:not(.has-place) #dock {
-    margin-top: 6px;
-  }
-
-  /* 누르는 버튼이 아니어서 작게 둔다 */
   .has-dock #panel-summary {
     display: flex;
-    align-self: center;
-    min-height: 30px;
-    padding: 3px 12px;
-    font-size: 12.5px;
+    flex-wrap: wrap;
+    column-gap: 5px;
+    justify-content: center;
   }
 
   .has-dock #panel-status {
@@ -161,8 +149,8 @@
   }
 
   /* 제목은 검색창과 반경 버튼에, 마리 수는 확인 버튼에, 물음은 빨간 점으로 보인다. 화면 낭독기로는 읽는다 */
-  .has-dock #panel-title,
-  .has-dock #panel-count,
+  .has-dock.has-place #panel-title,
+  .has-dock.has-place #panel-count,
   .has-dock #condition-question {
     position: absolute;
     width: 1px;
@@ -170,6 +158,20 @@
     overflow: hidden;
     clip-path: inset(50%);
     white-space: nowrap;
+  }
+
+  /* 실종 위치를 지정하기 전에는 검색창에 범위가, 배지에 정확한 수가 없어 한 줄로 이어 적는다 */
+  .has-dock:not(.has-place)
+    :is(#panel-title, #panel-count, #panel-count small) {
+    margin: 0;
+    font-size: inherit;
+    font-weight: inherit;
+    letter-spacing: inherit;
+    line-height: 1.4;
+  }
+
+  .has-dock:not(.has-place) #panel-count::after {
+    content: ' ·';
   }
 
   .has-dock #dock {
@@ -196,7 +198,7 @@
     display: contents;
   }
 
-  /* ── 하단 바의 버튼 ── */
+  /* ── 하단 바의 버튼 ── 고른 값은 글자로 알 수 있어 색을 바꾸지 않고, 주황은 공고 수에만 쓴다 */
 
   .has-dock .dock-item {
     position: relative;
@@ -241,10 +243,6 @@
     white-space: nowrap;
   }
 
-  .has-dock .dock-item.selected {
-    color: var(--color-accent-text);
-  }
-
   .has-dock .dock-item[aria-expanded='true'] {
     background: var(--color-accent-wash);
   }
@@ -278,7 +276,7 @@
     padding: 0 2px;
     border-radius: calc(var(--dock-height) / 2);
     background: none;
-    color: var(--color-accent-text);
+    color: var(--color-text-soft);
     font-size: 11px;
     font-weight: 600;
     white-space: nowrap;
@@ -289,30 +287,24 @@
     flex: none;
   }
 
-  .has-dock #primary-action[data-count]::before {
-    content: attr(data-count);
+  /* 숫자가 길어져도 자리가 바뀌지 않게 왼쪽 끝을 아이콘에 맞추고 오른쪽으로만 늘린다 */
+  .has-dock #primary-action[data-badge]::before {
+    content: attr(data-badge);
     position: absolute;
-    top: 3px;
-
-    /* 두 자리 수여도 하단 바 밖으로 나가지 않게 오른쪽을 맞춘다 */
-    right: max(2px, 50% - 27px);
+    top: 0;
+    left: calc(50% + var(--badge-shift));
     box-sizing: border-box;
-    min-width: 18px;
-    padding: 0 5px;
+    min-width: 17px;
+    padding: 0 4.5px;
     border-radius: 9px;
     background: var(--color-accent);
     color: var(--color-on-accent);
-    font-size: 11.5px;
+    font-size: 10.5px;
+    font-variant-numeric: tabular-nums;
     font-weight: 700;
-    line-height: 18px;
+    letter-spacing: -0.02em;
+    line-height: 17px;
     text-align: center;
-  }
-
-  /* 세 자리 수부터는 아이콘을 가리므로 하단 바의 위쪽 끝에 걸친다 */
-  .has-dock #primary-action.has-long-count::before {
-    top: -13px;
-    right: 50%;
-    transform: translateX(50%);
   }
 
   .has-dock #primary-action::after {
@@ -394,15 +386,28 @@
     pointer-events: none;
   }
 
-  .has-dock:has(.open:not(#more-items)) #start-search,
   .has-dock:has(.open:not(#more-items)) #marked-notices,
   .has-dock:has(.open:not(#more-items)) #rejected-button,
   .has-dock:has(.open:not(#more-items)) #secondary-action {
     visibility: hidden;
   }
 
+  /*
+   * 알림을 안내 자리에 띄우는 동안 안내는 비치지 않게 하고, 후보와 보류 버튼은 윗줄로 올린다.
+   * 안내는 화면 낭독기로 계속 알린다.
+   */
+  .has-dock:not(.sheet-open):has(#toast:not([hidden])) #panel-summary {
+    flex: 1 0 100%;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .has-dock:not(.sheet-open):has(#toast:not([hidden])) #secondary-action {
+    order: -1;
+  }
+
   /* 특징은 이어서 고르므로 알림이 선택지를 가리지 않게 한다 */
-  .has-dock:has(#filter-chips.open) #toast {
+  #app.has-dock:has(#filter-chips.open) #toast {
     top: calc(var(--edge-top) + var(--search-height) + 12px);
     bottom: auto;
   }

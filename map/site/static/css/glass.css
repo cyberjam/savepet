@@ -7,7 +7,8 @@
 /* 뒤로 밝은 핀이 지나가도 읽히게 대비를 높인다 */
 #search-form,
 #status-panel,
-#zoom-controls {
+#zoom-controls,
+#app:not(.sheet-open) #toast {
   --color-text-soft: var(--glass-text-soft);
   --color-text-faint: var(--glass-text-faint);
   --color-accent-text: var(--glass-accent-text);
@@ -19,7 +20,8 @@
   .has-dock #panel-summary,
   .has-dock #secondary-action,
   .has-dock #rejected-button,
-  .has-dock #marked-notices button {
+  .has-dock #marked-notices button,
+  #app:not(.sheet-open) #toast {
     background: var(--glass-fill);
     box-shadow:
       var(--glass-rim),

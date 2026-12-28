@@ -7,6 +7,7 @@ import { FIRST_REFRESH_TEXT } from '../../site/static/js/domain/refreshSchedule.
 import { VERDICT } from '../../site/static/js/domain/verdict.js';
 import {
   ACTION,
+  badgeText,
   candidateLabel,
   heldLabel,
   missingConditionText,
@@ -294,4 +295,10 @@ test('실종 위치를 지정하기 전의 공고 버튼은 위치부터 정하�
   assert.deepEqual([primary.type, primary.shortLabel], ['find-place', '공고']);
   assert.equal(primary.count, 3596);
   assert.equal(secondary, null);
+});
+
+test('배지에는 999마리까지 그대로 적고, 그보다 많으면 줄여 적는다', () => {
+  assert.equal(badgeText(4), '4');
+  assert.equal(badgeText(999), '999');
+  assert.equal(badgeText(1000), '999+');
 });

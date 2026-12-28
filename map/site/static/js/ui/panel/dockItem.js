@@ -17,7 +17,7 @@ export class DockItem {
 
   /**
    * @param {string} value
-   * @param {boolean} isSelected  사용자가 고른 값이라 강조할지
+   * @param {boolean} isSelected  사용자가 고른 값인지
    * @param {string} [hint]       화면 낭독기로 덧붙여 읽을 안내
    */
   render(value, isSelected, hint) {

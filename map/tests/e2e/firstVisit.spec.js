@@ -2,7 +2,7 @@ import { MapPage } from './support/mapPage.js';
 import { CROWDED_TOWN } from './support/sampleSite.js';
 import { expect, test } from './support/test.js';
 
-const GO_TO_SEARCH = ['#start-search', '#radius-button', '#primary-action'];
+const GO_TO_SEARCH = ['#place-button', '#primary-action'];
 
 test('보호 중인 동물 수와 지역마다 모은 핀을 보여 준다', async ({
   map,
@@ -16,7 +16,7 @@ test('보호 중인 동물 수와 지역마다 모은 핀을 보여 준다', asy
   await expect(map.regionPin('수도권')).toBeVisible();
 });
 
-test('검색한 뒤와 같은 하단 바를 보여 주고, 위쪽에는 검색창만 둔다', async ({
+test('검색한 뒤와 같은 하단 바에 반경 대신 위치 버튼을 두고, 위쪽에는 검색창만 둔다', async ({
   map,
   page,
 }) => {
@@ -25,15 +25,20 @@ test('검색한 뒤와 같은 하단 바를 보여 주고, 위쪽에는 검색�
     page
       .locator('#dock button:visible')
       .evaluateAll((nodes) => nodes.map(({ id }) => id));
-  const dock = await readDock();
-  expect(dock).toHaveLength(5);
+  const others = ['species-toggle', 'lost-day', 'features-toggle'];
+  const expectDock = async (third) =>
+    expect(await readDock()).toEqual(
+      [...others, 'primary-action'].toSpliced(2, 0, third),
+    );
+  await expectDock('place-button');
   await expect(page.locator('#species-toggle')).toHaveText('전체');
-  await expect(page.locator('#radius-button')).toHaveText('전국');
+  await expect(page.locator('#place-button')).toHaveText('위치');
+  await expect(page.locator('#start-search')).toBeHidden();
   await expect(page.locator('#filter-chips')).toBeHidden();
   await expect(page.locator('#panel-lead')).toBeHidden();
 
   await map.searchPlace(CROWDED_TOWN);
-  expect(await readDock()).toEqual(dock);
+  await expectDock('radius-button');
 });
 
 GO_TO_SEARCH.forEach((selector) =>
@@ -125,4 +130,49 @@ test.describe('파일을 받지 못했을 때', () => {
     await retryButton.click();
     await new MapPage(page).waitUntilReady();
   });
+});
+
+/** 배지 문구마다 배지의 왼쪽과 오른쪽 끝을 잰다 */
+const measureBadges = (page) =>
+  page.locator('#primary-action').evaluate((node) =>
+    ['4', '14', '142', '999+'].map((text) => {
+      node.setAttribute('data-badge', text);
+      const style = getComputedStyle(node, '::before');
+      const left = node.getBoundingClientRect().left + parseFloat(style.left);
+      return { left, right: left + parseFloat(style.width) };
+    }),
+  );
+
+const expectSteadyBadge = async (page) => {
+  const badges = await measureBadges(page);
+  const dock = await page.locator('#dock').boundingBox();
+  badges.forEach(({ left, right }) => {
+    expect(left).toBe(badges[0].left);
+    expect(right).toBeLessThanOrEqual(dock.x + dock.width);
+  });
+  expect(badges.at(-1).right).toBeGreaterThan(badges[0].right);
+};
+
+[320, 344, 360, 375, 390].forEach((width) =>
+  test(`폭 ${width}px 에서 공고 배지는 숫자가 길어져도 같은 자리에서 시작하고 하단 바를 넘지 않는다`, async ({
+    map,
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 664 });
+    await map.waitUntilReady();
+    await expectSteadyBadge(page);
+  }),
+);
+
+test('지도를 움직이는 동안 좁아진 하단 바에서도 공고 배지가 넘치지 않는다', async ({
+  map,
+  page,
+}) => {
+  await map.waitUntilReady();
+  await page.locator('#status-panel').evaluate(async (panel) => {
+    panel.classList.add('folded');
+    const animations = panel.querySelector('#dock').getAnimations();
+    await Promise.all(animations.map(({ finished }) => finished));
+  });
+  await expectSteadyBadge(page);
 });

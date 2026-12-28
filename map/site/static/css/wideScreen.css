@@ -206,6 +206,7 @@
 
   .has-dock {
     --dock-height: 60px;
+    --pill-gap: 16px;
   }
 
   .has-dock #status-panel {
@@ -221,18 +222,6 @@
     flex: 1 0 100%;
     order: 1;
     margin-top: -8px;
-  }
-
-  .has-dock #panel-summary,
-  .has-dock #secondary-action,
-  .has-dock #rejected-button,
-  .has-dock #marked-notices button {
-    min-height: 36px;
-  }
-
-  .has-dock #candidates-button > span {
-    width: 26px;
-    height: 26px;
   }
 
   .has-dock #dock {
@@ -263,7 +252,12 @@
     margin-inline: auto;
   }
 
-  #app #toast {
+  #app:not(.has-dock):has(#toast:not([hidden])) #panel-lead {
+    visibility: hidden;
+  }
+
+  /* 하단 바가 있으면 휴대폰처럼 안내 자리에 띄운다 */
+  #app:not(.has-dock:not(.sheet-open)) #toast {
     bottom: calc(var(--panel-height, 74px) + var(--edge-bottom) + 12px);
   }
 }
@@ -375,14 +369,14 @@
       clip-path: none;
     }
 
-    .has-dock #primary-action[data-count]::before {
+    .has-dock #primary-action[data-badge]::before {
       content: attr(data-count) '마리';
       position: static;
-      transform: none;
       padding: 0;
       background: none;
       color: inherit;
       font-size: var(--text-strong);
+      letter-spacing: inherit;
       line-height: inherit;
     }
 

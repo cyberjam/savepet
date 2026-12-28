@@ -65,6 +65,8 @@ MARKS.forEach(({ answer, buttonName, removedMessage }) => {
     await expect(map.sheet).toBeHidden();
     await expect(markedButton).toBeHidden();
     await expect(map.toast).toContainText(removedMessage);
+    // 알림이 방금 누른 카드의 버튼 자리에 뜬다
+    await map.waitForDoubleTapGuard();
     await undoButton(map).click();
     await expect(markedButton).toBeVisible();
   });

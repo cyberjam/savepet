@@ -60,6 +60,7 @@ test('특징을 고르면 알림이 뜬 채로 다른 특징을 이어서 고를
   await map.openPopover('filter-chips');
   await page.getByLabel('색상').selectOption({ label: '흰색' });
   await expect(map.toast).toBeVisible();
+  expect((await map.toast.boundingBox()).height).toBeLessThan(60);
   await page.getByLabel('크기').click({ trial: true });
   await page.getByLabel('색상').click({ trial: true });
   await page.getByLabel('성별').selectOption('female');
@@ -154,7 +155,7 @@ test('하단 바의 버튼은 폭이 같고, 보호소 연락처는 더보기에
 }) => {
   await map.searchPlace(CROWDED_TOWN);
   const widths = await page
-    .locator('.dock-item, #primary-action')
+    .locator('.dock-item:visible, #primary-action')
     .evaluateAll((items) => items.map((item) => item.offsetWidth));
   expect(Math.max(...widths) - Math.min(...widths)).toBeLessThanOrEqual(1);
   await expect(page.locator('#secondary-action')).toBeHidden();
@@ -184,7 +185,7 @@ test('공고가 없으면 보호소 연락처를 권하고, 지도를 움직이�
   const panel = page.locator('#status-panel');
   await panel.evaluate((node) => node.classList.add('folded'));
   const widths = await page
-    .locator('.dock-item')
+    .locator('.dock-item:visible')
     .evaluateAll((items) => items.map((item) => item.offsetWidth));
   expect(Math.max(...widths) - Math.min(...widths)).toBeLessThanOrEqual(1);
   await panel.evaluate((node) => node.classList.remove('folded'));
