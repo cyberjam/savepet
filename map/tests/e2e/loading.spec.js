@@ -2,6 +2,7 @@ import { holdResponse } from './support/holdResponse.js';
 import { MapPage } from './support/mapPage.js';
 import { expect, test } from './support/test.js';
 
+const LOADING_MESSAGE = '보호소 공고를 불러오는 중';
 const FAILURE_MESSAGE = '지도를 불러오지 못했어요.';
 
 /** 자료를 받은 기록이 화면 코드에 전달될 때까지 기다린다. entry 는 PerformanceEntry 의 종류와 이름의 끝부분 */
@@ -33,7 +34,7 @@ test('느리면 알리되, 받는 중이면 끊지 않고 기다린다', async (
   releaseMap();
   await waitUntilRecorded(page, FAR_MAP);
   await page.clock.fastForward(15000);
-  await expect(loading).toContainText('지도 로딩 중');
+  await expect(loading).toContainText(LOADING_MESSAGE);
 
   releaseNotices();
   await new MapPage(page).waitUntilReady();
@@ -58,7 +59,7 @@ test('큰 파일을 조금씩 받는 중이면 다 받을 때까지 기다린다
   );
   await waitUntilRecorded(page, CHUNK);
   await page.clock.fastForward(15000);
-  await expect(page.locator('#loading')).toContainText('지도 로딩 중');
+  await expect(page.locator('#loading')).toContainText(LOADING_MESSAGE);
 
   releaseNotices();
   await new MapPage(page).waitUntilReady();
