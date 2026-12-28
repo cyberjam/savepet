@@ -347,7 +347,7 @@ def test_session_introduces_only_the_service_and_its_repository():
     user_agent = create_session(1).headers["User-Agent"]
 
     assert user_agent == (
-        "guhaejwo-daengnyangsseu (+https://github.com/cyberjam/service)"
+        "guhaejwo-daengnyangsseu (+https://github.com/cyberjam/savepet)"
     )
 
 

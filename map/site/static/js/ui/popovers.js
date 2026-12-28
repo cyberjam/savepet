@@ -7,8 +7,8 @@ const show = (toggle, isOpen) => {
 };
 
 /**
- * 휴대폰에서 버튼을 누르면 뜨는 선택지. 버튼(.popover-toggle)의 aria-controls 가 선택지의 id 다.
- * 다른 화면에서는 CSS 가 버튼을 숨기고 선택지를 늘 보여 준다(dock.css).
+ * 하단 바와 '더보기'의 버튼을 누르면 뜨는 선택지. 버튼(.popover-toggle)의 aria-controls 가 선택지의 id 다.
+ * 자리가 넉넉한 화면에서는 CSS 가 버튼을 숨기고 선택지를 늘 보여 준다(dock.css, wideScreen.css).
  */
 export class Popovers {
   #toggles = [...document.querySelectorAll('.popover-toggle')];

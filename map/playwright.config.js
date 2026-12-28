@@ -4,7 +4,7 @@ import { defineConfig, devices } from '@playwright/test';
 
 const PORT = 4173;
 
-/** 배포 주소(/service/)처럼 하위 경로에서 열어, 절대 경로로 적은 파일이 있으면 실패하게 한다 */
+/** 배포 주소(/savepet/)처럼 하위 경로에서 열어, 절대 경로로 적은 파일이 있으면 실패하게 한다 */
 const SITE_URL = `http://127.0.0.1:${PORT}/dist/`;
 
 const hasSampleSite = existsSync(new URL('dist/build.json', import.meta.url));

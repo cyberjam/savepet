@@ -149,7 +149,7 @@ export class SearchBox {
     this.#fitToPlaceName();
   }
 
-  /** 휴대폰에서 지도를 움직이는 동안 검색창을 실종 위치의 이름만큼으로 줄인다(dock.css) */
+  /** 휴대폰에서 지도를 움직이는 동안 검색창을 실종 위치의 이름만큼으로 줄인다(dockPhone.css) */
   #fitToPlaceName() {
     const width = measureContentWidth(this.#input);
     this.#input.form.style.setProperty('--place-name-width', `${width}px`);

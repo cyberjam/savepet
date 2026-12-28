@@ -10,7 +10,7 @@
  * @property {number} sheetHeight
  */
 
-/** CSS 의 화면 구분과 같다. 두 화면에서는 현황판이 왼쪽에, 나머지에서는 아래쪽에 있다 */
+/** CSS 의 화면 구분과 같다. 가로로 든 휴대폰에서는 현황판이 왼쪽에, 나머지에서는 아래쪽에 있다 */
 const isLandscapePhone = ({ width, height }) => width >= 560 && height <= 520;
 export const isWide = ({ width, height }) => width >= 820 && height > 520;
 
@@ -20,7 +20,7 @@ export const isWide = ({ width, height }) => width >= 820 && height > 520;
  * 실종 위치를 지정한 휴대폰에는 칩이 없어 검색창의 아래쪽 끝(64px)보다 크게 둔다.
  */
 const COUNTRY_MARGIN = {
-  wide: { panel: 24, vertical: 24, right: 40 },
+  wide: { panel: 50, side: 40, top: 150 },
   landscape: { panel: 12, top: 150, maxTopRatio: 0.4, right: 70, bottom: 16 },
   phone: {
     panel: 18,
@@ -31,7 +31,7 @@ const COUNTRY_MARGIN = {
   },
 };
 const SEARCH_MARGIN = {
-  wide: { panel: 24, vertical: 40, right: 60 },
+  wide: { panel: 16, side: 60, top: 80 },
   landscape: { panel: 12, top: 128, maxTopRatio: 0.34, right: 70, bottom: 6 },
   phone: {
     panel: 4,
@@ -43,7 +43,7 @@ const SEARCH_MARGIN = {
 };
 /** 나뉜 핀이 모두 보이게 핀의 높이와 폭의 절반을 더한다 */
 const PINS_MARGIN = {
-  wide: { panel: 48, vertical: 80, right: 84 },
+  wide: { panel: 24, side: 84, top: 184 },
   landscape: { panel: 36, top: 184, maxTopRatio: 0.5, right: 94, bottom: 8 },
   phone: {
     panel: 8,
@@ -54,9 +54,13 @@ const PINS_MARGIN = {
   },
 };
 
-const widePadding = ({ panelRight }, margin) => ({
-  paddingTopLeft: [panelRight + margin.panel, margin.vertical],
-  paddingBottomRight: [margin.right, margin.vertical],
+/** 공고 상세를 연 채로 반경을 바꿀 수 있어 그 폭도 비운다 */
+const widePadding = ({ height, panelTop, sheetWidth }, margin) => ({
+  paddingTopLeft: [margin.side, margin.top],
+  paddingBottomRight: [
+    sheetWidth + margin.side,
+    height - panelTop + margin.panel,
+  ],
 });
 
 /** 낮은 화면에서 여백이 지도를 다 차지하지 않게 높이의 비율로 제한한다 */

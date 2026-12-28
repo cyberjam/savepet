@@ -488,9 +488,8 @@ path.search-area.faint {
   display: none;
 }
 
-/* 넓은 화면과 가로로 든 휴대폰: 현황판이 왼쪽에 있으므로 오른쪽 아래 구석까지 내린다 */
-@media (min-width: 820px) and (min-height: 521px),
-  (min-width: 560px) and (max-height: 520px) {
+/* 가로로 든 휴대폰: 현황판이 왼쪽에 있으므로 오른쪽 아래 구석까지 내린다 */
+@media (min-width: 560px) and (max-height: 520px) {
   #zoom-controls {
     bottom: 34px;
   }
@@ -499,14 +498,5 @@ path.search-area.faint {
     right: var(--edge-right);
     bottom: 10px;
     left: auto;
-  }
-}
-
-/* 공고 상세가 오른쪽을 가리는 동안 지도 출처는 현황판 옆으로 옮긴다 */
-@media (min-width: 820px) and (min-height: 521px) {
-  .sheet-open #map-credit {
-    display: block;
-    right: auto;
-    left: calc(var(--panel-width) + 2 * var(--edge));
   }
 }

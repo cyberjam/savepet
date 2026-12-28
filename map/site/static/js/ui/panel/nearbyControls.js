@@ -66,13 +66,19 @@ export class NearbyControls {
     this.#app = app;
     this.#speciesChoices = new ChoiceGroup(
       document.getElementById('species-choices'),
-      SPECIES_CHOICES,
-      (species) => app.toggleSpecies(species),
+      {
+        iconName: 'paw',
+        choices: SPECIES_CHOICES,
+        onSelect: (species) => app.toggleSpecies(species),
+      },
     );
     this.#radiusChoices = new ChoiceGroup(
       document.getElementById('radius-choices'),
-      RADIUS_CHOICES,
-      (radiusKm) => app.setRadius(radiusKm),
+      {
+        iconName: 'range',
+        choices: RADIUS_CHOICES,
+        onSelect: (radiusKm) => app.setRadius(radiusKm),
+      },
     );
     this.#lostDaySelect = new LostDaySelect(app);
     this.#primaryButton.addEventListener('click', () =>

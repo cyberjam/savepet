@@ -223,7 +223,7 @@
   gap: 8px;
 }
 
-/* 휴대폰에서는 하단 바가 된다(dock.css) */
+/* 낮은 화면이 아니면 하단 바가 된다(dock.css) */
 #dock {
   display: contents;
 }
@@ -234,8 +234,9 @@
   font-weight: 700;
 }
 
-/* 하단 바에서만 보인다(dock.css) */
-#primary-action > svg {
+/* 하단 바에서만 보인다(dock.css, wideScreen.css) */
+#primary-action > svg,
+.choice-group > svg {
   display: none;
 }
 
@@ -333,26 +334,11 @@
   }
 }
 
-/* 넓은 화면과 가로로 든 휴대폰: 화면 왼쪽에 띄운다 */
-@media (min-width: 820px) and (min-height: 521px),
-  (min-width: 560px) and (max-height: 520px) {
+/* 가로로 든 휴대폰: 화면 왼쪽에 띄운다 */
+@media (min-width: 560px) and (max-height: 520px) {
   #status-panel {
     right: auto;
     width: var(--panel-width);
-  }
-}
-
-@media (min-width: 820px) and (min-height: 521px) {
-  #status-panel {
-    padding: 14px 16px 4px;
-  }
-
-  #panel-handle {
-    display: none;
-  }
-
-  .sheet-open #status-panel {
-    display: grid;
   }
 }
 
