@@ -1,0 +1,391 @@
+/*
+ * 넓은 화면(PC, 태블릿). 검색창은 위쪽 가운데에, 현황판은 아래쪽 가운데에 한 줄짜리 바로 띄워 지도를 넓게 쓴다.
+ * 공고 상세가 오른쪽에 뜨면 --map-right 만큼 비켜, 남은 지도의 가운데로 옮긴다.
+ */
+
+@media (min-width: 820px) and (min-height: 521px) {
+  /* 바 아래에 지도 출처를 적을 자리를 남긴다 */
+  #app {
+    --edge-bottom: 30px;
+
+    /* 바가 오른쪽 아래의 확대·축소 버튼을 가리지 않게 양옆에 비우는 폭 */
+    --zoom-space: calc(var(--touch-target) + 8px);
+  }
+
+  #app.sheet-open {
+    --map-right: var(--sheet-space);
+    --zoom-space: 0px;
+  }
+
+  /* ── 검색창과 도구 버튼 ── */
+
+  #top-bar {
+    --search-width: 340px;
+
+    right: var(--map-right);
+    justify-items: center;
+  }
+
+  /* 도구 버튼(#more-items)은 검색창과 떨어진 상자에 담는다. 검색창의 배경은 ::before 가 그린다 */
+  #search-form {
+    position: relative;
+    isolation: isolate;
+    padding: 0 0 0 16px;
+    background: none;
+    box-shadow: none;
+  }
+
+  #search-form::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: 0 auto 0 0;
+    width: var(--search-width);
+  }
+
+  #search-form::before,
+  #more-items {
+    border-radius: calc(var(--search-height) / 2);
+    background: var(--color-glass);
+    box-shadow:
+      inset 0 0 0 1px var(--color-border),
+      0 6px 22px var(--color-shadow);
+    -webkit-backdrop-filter: blur(16px);
+    backdrop-filter: blur(16px);
+  }
+
+  #search-form:has(#search-input:focus) {
+    box-shadow: none;
+  }
+
+  #search-form:has(#search-input:focus)::before {
+    box-shadow:
+      0 0 0 3px var(--color-focus),
+      0 6px 22px var(--color-shadow);
+  }
+
+  /* 48px 은 돋보기와 양쪽 여백이다 */
+  #search-input {
+    flex: none;
+    width: calc(var(--search-width) - 48px);
+    padding-right: 48px;
+  }
+
+  #clear-place {
+    position: absolute;
+    left: calc(var(--search-width) - var(--touch-target) - 4px);
+    margin: 0;
+  }
+
+  #more-items {
+    display: flex;
+    flex: none;
+    height: 100%;
+    margin-left: 8px;
+    padding: 0 6px;
+  }
+
+  #more-items button {
+    display: flex;
+    gap: 7px;
+    align-items: center;
+    width: auto;
+    padding: 0 12px;
+    color: var(--color-text-soft);
+    font-size: var(--text-label);
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  #more-items button::after {
+    content: attr(aria-label);
+  }
+
+  #more-items svg {
+    width: 18px;
+    height: 18px;
+  }
+
+  /* 카드에 공고 공유와 보호소 연락처가 있다 */
+  .sheet-open #more-items,
+  #app:not(.has-place) #guide-button {
+    display: none;
+  }
+
+  #search-results {
+    width: var(--search-width);
+  }
+
+  /* 도구 버튼이 있어도 검색 결과를 검색창 바로 아래에 맞춘다 */
+  .searching #top-bar {
+    grid-template-columns: max-content;
+    justify-content: center;
+    justify-items: start;
+  }
+
+  /* ── 실종 위치를 지정하기 전의 조건 칩 ── 칩 사이의 빈 자리는 지도로 이어진다 */
+
+  #app:not(.has-place) #filter-chips {
+    flex-wrap: wrap;
+    justify-content: center;
+    justify-self: center;
+    max-width: none;
+    margin: 0;
+    padding: 0;
+    overflow: visible;
+    pointer-events: none;
+  }
+
+  .chip {
+    pointer-events: auto;
+  }
+
+  #app:not(.has-place, .searching) #filter-chips {
+    display: flex;
+  }
+
+  .chip-gap {
+    display: none;
+  }
+
+  /* ── 실종 위치를 지정하기 전의 현황판 ── 공고 수와 버튼을 한 줄에 놓고, 안내문이나 날짜 막대는 그 위에 띄운다 */
+
+  #status-panel {
+    right: calc(var(--map-right) + var(--zoom-space));
+    left: calc(var(--edge-left) + var(--zoom-space));
+    margin-inline: auto;
+  }
+
+  #panel-handle {
+    display: none;
+  }
+
+  #app:not(.has-place) #status-panel {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 8px 16px;
+    width: max-content;
+    max-width: calc(
+      100% - var(--edge-left) - var(--map-right) - 2 * var(--zoom-space)
+    );
+    max-height: none;
+    padding: 8px 8px 8px 24px;
+    overflow: visible;
+    border-radius: 32px;
+    background: var(--color-glass);
+    box-shadow:
+      inset 0 0 0 1px var(--color-border),
+      0 6px 22px var(--color-shadow);
+    -webkit-backdrop-filter: blur(16px);
+    backdrop-filter: blur(16px);
+  }
+
+  #panel-lead,
+  #replay-slider {
+    position: absolute;
+    bottom: calc(100% + 8px);
+    border-radius: var(--radius-pill);
+    background: var(--color-glass);
+  }
+
+  #panel-lead {
+    padding: 6px 14px;
+    font-size: 13px;
+    white-space: nowrap;
+  }
+
+  #replay-slider {
+    width: 340px;
+    height: 36px;
+    padding: 0 16px;
+  }
+
+  /* 날짜와 마리 수가 바뀌어도 버튼이 움직이지 않게 폭을 고정한다 */
+  #app:not(.has-place) #panel-summary {
+    width: 320px;
+  }
+
+  #overview-actions {
+    position: static;
+    padding: 0;
+    background: none;
+  }
+
+  #overview-actions button {
+    min-height: 48px;
+    border-radius: 24px;
+  }
+
+  /* ── 하단 바 ── 폭은 #status-panel 의 남은 폭에 맞춘다 */
+
+  .has-place {
+    --dock-height: 60px;
+  }
+
+  .has-place #status-panel {
+    container-type: inline-size;
+    display: flex;
+    align-items: center;
+    max-width: 1000px;
+  }
+
+  /* 안내는 하단 바 옆이 아니라 위에 둔다 */
+  .has-place #status-panel::before {
+    content: '';
+    flex: 1 0 100%;
+    order: 1;
+    margin-top: -8px;
+  }
+
+  .has-place #panel-summary,
+  .has-place #secondary-action,
+  .has-place #rejected-button,
+  .has-place #marked-notices button {
+    min-height: 36px;
+  }
+
+  .has-place #candidates-button > span {
+    width: 26px;
+    height: 26px;
+  }
+
+  .has-place #dock {
+    order: 1;
+    width: min(100%, 456px);
+  }
+
+  .has-place #update-button {
+    flex: none;
+    margin-inline: 25%;
+  }
+
+  /* ── 확대·축소 버튼, 지도 출처, 알림 ── */
+
+  #zoom-controls {
+    bottom: var(--edge-bottom);
+    border-radius: var(--radius-sheet);
+    background: var(--color-glass);
+    -webkit-backdrop-filter: blur(16px);
+    backdrop-filter: blur(16px);
+  }
+
+  #map-credit,
+  .sheet-open #map-credit {
+    --credit-size: 18px;
+
+    display: block;
+    right: var(--map-right);
+    bottom: 6px;
+    width: max-content;
+    margin-inline: auto;
+  }
+
+  #app #toast {
+    bottom: calc(var(--panel-height, 74px) + var(--edge-bottom) + 12px);
+  }
+}
+
+/* ── 자리가 넉넉한 하단 바 ── 종류와 반경의 선택지를 펼쳐 두고, 글자를 아이콘 옆에 적는다 */
+
+@media (min-width: 820px) and (min-height: 521px) {
+  @container (min-width: 900px) {
+    .has-place #dock {
+      width: max-content;
+      padding: 6px 6px 6px 4px;
+    }
+
+    .has-place #species-toggle,
+    .has-place #radius-toggle {
+      display: none;
+    }
+
+    .has-place #species-choices,
+    .has-place #radius-choices {
+      position: relative;
+      display: flex;
+      align-items: center;
+      padding: 0 12px;
+      background: none;
+      box-shadow: none;
+    }
+
+    .has-place .choice-group > svg {
+      display: block;
+      margin-right: 6px;
+      color: var(--color-text-soft);
+    }
+
+    .has-place .choice-group button {
+      min-width: 0;
+      min-height: 36px;
+      padding: 0 11px;
+      font-size: var(--text-label);
+    }
+
+    .has-place .dock-item {
+      flex: none;
+      flex-direction: row;
+      gap: 6px;
+      padding: 0 16px;
+      font-size: var(--text-label);
+    }
+
+    .has-place .wide-label {
+      display: inline;
+    }
+
+    .has-place .short-label {
+      display: none;
+    }
+
+    /* 조건 사이의 구분선 */
+    .has-place #lost-day,
+    .has-place #radius-choices,
+    .has-place #features-toggle {
+      border-left: 1px solid var(--color-border);
+      border-radius: 0;
+      height: 32px;
+    }
+
+    .has-place .dock-item[aria-expanded='true'] {
+      background: none;
+      color: var(--color-accent-text);
+    }
+
+    /* 아직 고르지 않은 필수 조건 */
+    .has-place #species-choices:not(:has([aria-pressed='true']))::after,
+    .has-place #lost-day:not(.selected)::after {
+      content: '';
+      position: absolute;
+      top: 6px;
+      left: 27px;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--color-urgent);
+    }
+
+    .has-place #lost-day:not(.selected)::after {
+      top: 0;
+      left: 31px;
+    }
+
+    .has-place #primary-action,
+    .has-place #primary-action.opens-guide {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      max-width: none;
+      padding: 0 22px;
+      font-size: var(--text-body);
+      white-space: nowrap;
+    }
+
+    .has-place #primary-action[data-count]::before {
+      font-size: var(--text-strong);
+    }
+  }
+}

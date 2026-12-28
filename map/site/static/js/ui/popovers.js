@@ -7,8 +7,8 @@ const show = (toggle, isOpen) => {
 };
 
 /**
- * 휴대폰에서 버튼을 누르면 뜨는 선택지. 버튼(.popover-toggle)의 aria-controls 가 선택지의 id 다.
- * 다른 화면에서는 CSS 가 버튼을 숨기고 선택지를 늘 보여 준다(dock.css).
+ * 하단 바와 '더보기'의 버튼을 누르면 뜨는 선택지. 버튼(.popover-toggle)의 aria-controls 가 선택지의 id 다.
+ * 자리가 넉넉한 화면에서는 CSS 가 버튼을 숨기고 선택지를 늘 보여 준다(dock.css, wideScreen.css).
  */
 export class Popovers {
   #toggles = [...document.querySelectorAll('.popover-toggle')];
@@ -24,9 +24,11 @@ export class Popovers {
     window.addEventListener('pointerdown', ({ target }) =>
       this.#closeOutside(target),
     );
-    window.addEventListener('keydown', ({ key }) => {
-      if (key === 'Escape') this.close();
+    // 함께 열려 있는 공고 카드까지 닫히지 않게 먼저 받는다
+    window.addEventListener('keydown', (event) => this.#onKeydown(event), {
+      capture: true,
     });
+    window.addEventListener('resize', () => this.#closeHidden());
   }
 
   close() {
@@ -65,6 +67,17 @@ export class Popovers {
       popover.focus({ preventScroll: true });
     }
     this.#onOpen();
+  }
+
+  #onKeydown(event) {
+    if (event.key !== 'Escape' || !this.#openToggle) return;
+    event.stopPropagation();
+    this.close();
+  }
+
+  /** 창을 넓혀 버튼이 사라지면 선택지는 하단 바에 펼쳐진다 */
+  #closeHidden() {
+    if (this.#openToggle?.offsetWidth === 0) this.close();
   }
 
   #closeOutside(target) {

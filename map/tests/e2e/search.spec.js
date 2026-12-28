@@ -114,7 +114,7 @@ test('PC 에서 칩 옆의 빈 자리는 지도로 이어진다', async ({ map, 
   const chips = page.locator('#filter-chips .chip');
   const [, y] = await centerOf(chips.last());
   const isMap = await page.evaluate(
-    (top) => document.elementFromPoint(380, top).closest('#map') !== null,
+    (top) => document.elementFromPoint(120, top).closest('#map') !== null,
     y,
   );
   expect(isMap).toBe(true);

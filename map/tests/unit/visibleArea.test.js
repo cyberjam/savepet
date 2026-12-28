@@ -35,8 +35,8 @@ const DESKTOP = {
   ...CLOSED_SHEET,
   width: 1280,
   height: 800,
-  panelTop: 630,
-  panelRight: 396,
+  panelTop: 658,
+  panelRight: 1140,
 };
 
 test('세로 화면에서는 위쪽 검색창과 아래쪽 현황판을 피한다', () => {
@@ -86,11 +86,18 @@ test('화면이 아주 낮아도 나뉜 핀을 놓을 자리를 남긴다', () =
   });
 });
 
-test('넓은 화면과 가로 휴대폰에서는 왼쪽 현황판을 피한다', () => {
+test('넓은 화면에서는 위쪽 검색창과 아래쪽 하단 바, 오른쪽 공고 상세를 피한다', () => {
   assert.deepEqual(searchAreaPadding(DESKTOP), {
-    paddingTopLeft: [420, 40],
-    paddingBottomRight: [60, 40],
+    paddingTopLeft: [60, 80],
+    paddingBottomRight: [60, 158],
   });
+  assert.deepEqual(searchAreaPadding({ ...DESKTOP, sheetWidth: 390 }), {
+    paddingTopLeft: [60, 80],
+    paddingBottomRight: [450, 158],
+  });
+});
+
+test('가로 휴대폰에서는 왼쪽 현황판을 피한다', () => {
   assert.deepEqual(countryPadding(LANDSCAPE_PHONE), {
     paddingTopLeft: [376, 144],
     paddingBottomRight: [70, 16],
@@ -99,7 +106,7 @@ test('넓은 화면과 가로 휴대폰에서는 왼쪽 현황판을 피한다',
 
 test('실종 위치를 지정하기 전에는 보이는 영역의 가운데를 기준으로 확대한다', () => {
   assert.deepEqual(zoomAnchor(PHONE, null), { x: 195, y: 346 });
-  assert.deepEqual(zoomAnchor(DESKTOP, null), { x: 820, y: 400 });
+  assert.deepEqual(zoomAnchor(DESKTOP, null), { x: 640, y: 361 });
 });
 
 test('현황판을 접어도 가운데 근처의 실종 위치를 기준으로 확대한다', () => {

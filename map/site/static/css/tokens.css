@@ -3,7 +3,7 @@
  *
  * 화면 구분은 미디어 쿼리에 변수를 쓸 수 없어 각 파일에 값으로 적는다.
  * - 넓은 화면: (min-width: 820px) and (min-height: 521px)
- *   현황판은 왼쪽, 공고 상세는 오른쪽에 함께 둔다.
+ *   현황판은 아래쪽 가운데에 바 모양으로, 공고 상세는 오른쪽에 함께 둔다(wideScreen.css).
  * - 낮은 세로 화면: (max-width: 819px) and (max-height: 700px)
  *   공고 상세를 더 높이 올려 사진, 특징, 버튼이 한 화면에 들어오게 한다.
  * - 가로로 든 휴대폰: (min-width: 560px) and (max-height: 520px)
@@ -92,10 +92,13 @@
   --edge-bottom: max(var(--edge), env(safe-area-inset-bottom));
   --edge-left: max(var(--edge), env(safe-area-inset-left));
 
+  /* 지도에서 화면 오른쪽을 가리는 폭. 공고 상세가 옆에 뜨면 그만큼 커진다(wideScreen.css) */
+  --map-right: var(--edge-right);
+
   --search-height: 52px;
 
-  /* 현황판을 화면 왼쪽에 띄울 때의 폭 */
-  --panel-width: 380px;
+  /* 가로로 든 휴대폰에서 화면 왼쪽에 띄우는 현황판의 폭 */
+  --panel-width: 352px;
 
   /* 공고 상세를 화면 오른쪽에 띄울 때의 폭, 여백, 차지하는 전체 폭 */
   --sheet-width: 390px;
@@ -118,12 +121,12 @@
 @media (min-width: 820px) and (min-height: 521px) {
   :root {
     --edge: 16px;
+    --search-height: 48px;
   }
 }
 
 @media (min-width: 560px) and (max-height: 520px) {
   :root {
-    --panel-width: 352px;
     --sheet-width: 350px;
     --sheet-edge: 8px;
   }

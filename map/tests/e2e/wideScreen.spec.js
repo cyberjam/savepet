@@ -1,0 +1,136 @@
+import { CROWDED_TOWN } from './support/sampleSite.js';
+import { expect, test } from './support/test.js';
+
+const PC_SIZE = { width: 1366, height: 768 };
+const TABLET_SIZE = { width: 820, height: 1180 };
+
+const middleOf = ({ x, width }) => x + width / 2;
+
+const bottomOf = ({ y, height }) => y + height;
+
+const boxOf = (page, selector) => page.locator(selector).boundingBox();
+
+test.use({ viewport: PC_SIZE, isMobile: false, hasTouch: false });
+
+test('하단 바에 종류와 반경의 선택지를 펼쳐 둔다', async ({ map, page }) => {
+  await map.searchPlace(CROWDED_TOWN);
+  await expect(page.locator('#species-toggle')).toBeHidden();
+  await expect(page.locator('#radius-toggle')).toBeHidden();
+  await map.speciesButton('강아지').click();
+  await expect(map.speciesButton('강아지')).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
+});
+
+test('검색 범위 전체가 검색창과 하단 바 사이에 보인다', async ({
+  map,
+  page,
+}) => {
+  await map.searchPlace(CROWDED_TOWN);
+  await map.radiusButton(30).click();
+  const search = await boxOf(page, '#search-form');
+  const panel = await boxOf(page, '#status-panel');
+  await expect(async () => {
+    const area = await boxOf(page, 'path.search-area');
+    expect(area.y).toBeGreaterThanOrEqual(bottomOf(search));
+    expect(bottomOf(area)).toBeLessThanOrEqual(panel.y);
+  }).toPass();
+});
+
+test('카드를 열면 하단 바와 검색창이 남은 지도의 가운데로 옮겨 간다', async ({
+  map,
+  page,
+}) => {
+  await map.searchPlace(CROWDED_TOWN);
+  await map.startReview();
+  const sheet = await map.sheet.boundingBox();
+  const dock = await boxOf(page, '#dock');
+  const search = await boxOf(page, '#search-form');
+  expect(middleOf(dock)).toBeCloseTo(sheet.x / 2, 0);
+  expect(middleOf(search)).toBeCloseTo(sheet.x / 2, 0);
+  expect(dock.x + dock.width).toBeLessThan(sheet.x);
+  await expect(page.locator('#filter-chips')).toBeHidden();
+});
+
+test('검색 결과를 검색창 바로 아래에 맞춘다', async ({ map, page }) => {
+  await map.waitUntilReady();
+  await page.locator('#search-input').fill(CROWDED_TOWN);
+  const results = page.locator('#search-results');
+  await expect(results).toBeVisible();
+  const form = await boxOf(page, '#search-form');
+  expect((await results.boundingBox()).x).toBeCloseTo(form.x, 0);
+});
+
+test('재생을 시작해도 버튼이 같은 자리에 있다', async ({ map, page }) => {
+  await map.waitUntilReady();
+  const playButton = page.locator('#replay-button');
+  const before = await playButton.boundingBox();
+  await playButton.click();
+  await expect(page.locator('#replay-slider')).toBeVisible();
+  expect(await playButton.boundingBox()).toEqual(before);
+});
+
+/** 하단 바가 선택지를 펼치는 폭과 그보다 좁은 폭 */
+[820, 932, 1036, 1060].forEach((width) => {
+  test(`폭 ${width}px 에서 하단 바가 확대·축소 버튼을 가리지 않는다`, async ({
+    map,
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 800 });
+    const zoom = await boxOf(page, '#zoom-controls');
+    const expectClear = async (selector) => {
+      const { x, width: barWidth } = await boxOf(page, selector);
+      expect(x + barWidth).toBeLessThanOrEqual(zoom.x);
+    };
+    await expectClear('#status-panel');
+    await map.searchPlace(CROWDED_TOWN);
+    await map.selectSpecies('강아지');
+    await map.selectLostDay(20);
+    await expectClear('#dock');
+  });
+});
+
+test('카드를 연 채 선택지를 띄우고 Escape 를 누르면 선택지만 닫는다', async ({
+  map,
+  page,
+}) => {
+  await map.searchPlace(CROWDED_TOWN);
+  await map.startReview();
+  await map.openPopover('filter-chips');
+  await expect(page.locator('#filter-chips')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#filter-chips')).toBeHidden();
+  await expect(map.sheet).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(map.sheet).toBeHidden();
+});
+
+test('선택지를 띄운 채 창을 넓히면 하단 바 안에 펼친다', async ({
+  map,
+  page,
+}) => {
+  await page.setViewportSize(TABLET_SIZE);
+  await map.searchPlace(CROWDED_TOWN);
+  await map.openPopover('species-choices');
+  await page.setViewportSize(PC_SIZE);
+  const dock = await boxOf(page, '#dock');
+  await expect
+    .poll(async () => (await boxOf(page, '#species-choices')).y)
+    .toBeGreaterThanOrEqual(dock.y);
+});
+
+test.describe('태블릿', () => {
+  test.use({ viewport: TABLET_SIZE, isMobile: true, hasTouch: true });
+
+  test('자리가 좁으면 휴대폰처럼 버튼을 눌러 선택지를 띄운다', async ({
+    map,
+    page,
+  }) => {
+    await map.searchPlace(CROWDED_TOWN);
+    await expect(page.locator('#species-toggle')).toBeVisible();
+    await map.selectSpecies('강아지');
+    await expect(page.locator('#species-toggle')).toHaveText('강아지');
+    await expect(page.locator('#species-choices')).toBeHidden();
+  });
+});

@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { MapPage } from './support/mapPage.js';
 import { expect, test } from './support/test.js';
 
-const DEPLOYED_SITE = 'https://cyberjam.github.io/service/';
+const DEPLOYED_SITE = 'https://cyberjam.github.io/savepet/';
 const SITE_FOLDER = new URL('../../dist/', import.meta.url);
 
 /** 404 응답과 배포 주소의 요청도 문제로 기록되므로 끈다 */
@@ -14,7 +14,7 @@ test.use({ failsOnProblem: false });
 test.beforeEach(async ({ page }) => {
   await page.route(`${DEPLOYED_SITE}**`, (route) => {
     const { pathname } = new URL(route.request().url());
-    const name = pathname.replace('/service/', '') || 'index.html';
+    const name = pathname.replace('/savepet/', '') || 'index.html';
     const file = new URL(name, SITE_FOLDER);
     return existsSync(file)
       ? route.fulfill({ path: fileURLToPath(file) })

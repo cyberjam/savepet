@@ -101,7 +101,7 @@ export class MapPage {
     await this.page.getByRole('button', { name: '지도 공유' }).click();
   }
 
-  /** 휴대폰에서는 '더보기'에, 넓은 화면에서는 현황판에 있다 */
+  /** 휴대폰에서는 '더보기'에, 넓은 화면에서는 검색창 옆에, 낮은 화면에서는 현황판에 있다 */
   async openGuide() {
     await this.openPopover('more-items');
     await this.page

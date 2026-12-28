@@ -1,6 +1,7 @@
 /*
- * 휴대폰에서 실종 위치를 지정한 뒤의 화면(#app.has-place). 지도를 넓게 보여 주려고 현황판 대신
- * 하단 바를 띄우고, 조건은 버튼을 누를 때만 펼친다(popovers.js). 다른 화면은 현황판을 그대로 쓴다.
+ * 실종 위치를 지정한 뒤의 화면(#app.has-place). 지도를 넓게 보여 주려고 현황판 대신 하단 바를 띄우고,
+ * 조건은 버튼을 누를 때만 펼친다(popovers.js). 낮은 화면은 현황판을 그대로 쓴다.
+ * 휴대폰에만 해당하는 모양은 dockPhone.css, 넓은 화면의 모양은 wideScreen.css 에 있다.
  */
 
 .popover-toggle,
@@ -21,22 +22,19 @@
   display: contents;
 }
 
-@media (max-width: 819px) and (min-height: 521px) {
+@media (min-height: 521px) {
   .has-place {
-    --search-height: 44px;
     --dock-height: 54px;
     --dock-width: 480px;
-  }
-
-  /* 하단 바 아래에 지도 출처를 적을 자리를 남긴다 */
-  .has-place:not(.sheet-open) {
-    --edge-bottom: max(22px, env(safe-area-inset-bottom));
   }
 
   /* ── 하단 바와 그 위의 안내 ── 사이의 빈 자리는 지도로 이어진다 */
 
   .has-place:not(.sheet-open) #status-panel {
     display: flex;
+  }
+
+  .has-place #status-panel {
     flex-wrap: wrap;
     justify-content: center;
     max-width: var(--dock-width);
@@ -303,9 +301,9 @@
     font-size: var(--text-body);
   }
 
-  .has-place:not(.sheet-open, .searching) #filter-chips.open {
+  .has-place:not(.searching) #filter-chips.open {
     position: fixed;
-    right: var(--edge-right);
+    right: var(--map-right);
     bottom: calc(var(--edge-bottom) + var(--dock-height) + 8px);
     left: var(--edge-left);
     display: flex;
@@ -348,183 +346,9 @@
     visibility: hidden;
   }
 
-  /* ── 검색창 ── */
-
-  .has-place #search-form {
-    position: relative;
-    width: 100%;
-    max-width: var(--dock-width);
-    margin-inline: auto;
-    border-radius: calc(var(--search-height) / 2);
-    background: var(--color-glass);
-    -webkit-backdrop-filter: blur(16px);
-    backdrop-filter: blur(16px);
-    transition: width 0.22s ease-out;
-  }
-
-  .has-place #search-form:not(:has(#search-input:focus)) {
-    width: min(100%, 312px);
-  }
-
-  .has-place #search-form > svg {
-    width: 20px;
-    height: 20px;
-    margin-right: 8px;
-  }
-
-  .has-place #clear-place {
-    margin-right: 0;
-  }
-
-  .has-place:not(.sheet-open) [aria-controls='more-items'] {
-    display: grid;
-  }
-
-  .has-place:not(.sheet-open) #more-items {
-    display: none;
-  }
-
-  .has-place:not(.sheet-open) #more-items.open {
-    position: absolute;
-    top: calc(100% + 6px);
-    right: 0;
-    display: grid;
-    padding: 6px;
-    border-radius: var(--radius-panel);
-    background: var(--color-surface);
-    box-shadow: 0 6px 22px var(--color-shadow);
-  }
-
-  .has-place:not(.sheet-open) #more-items button {
-    display: flex;
-    gap: 10px;
-    align-items: center;
-    width: auto;
-    padding: 0 16px 0 12px;
-    color: var(--color-text);
-    font-weight: 600;
-  }
-
-  .has-place:not(.sheet-open) #more-items button::after {
-    content: attr(aria-label);
-  }
-
-  /* 두 손가락이나 더블 탭으로 확대한다. 키보드와 화면 낭독기로는 쓸 수 있게 남긴다 */
-  .has-place #zoom-controls:not(:focus-within) {
-    opacity: 0;
-    pointer-events: none;
-  }
-
-  #app.has-place:not(.sheet-open) #toast {
-    --zoom-height: 0px;
-  }
-
   /* 특징은 이어서 고르므로 알림이 선택지를 가리지 않게 한다 */
-  .has-place:not(.sheet-open):has(#filter-chips.open) #toast {
+  .has-place:has(#filter-chips.open) #toast {
     top: calc(var(--edge-top) + var(--search-height) + 12px);
     bottom: auto;
-  }
-
-  /* 화면의 둥근 모서리에 잘리지 않게 왼쪽 끝에서 띄운다 */
-  .has-place #map-credit {
-    --credit-size: 16px;
-
-    bottom: calc(var(--edge-bottom) - 19px);
-    left: calc(var(--edge-left) + 12px);
-    font-size: 10px;
-  }
-
-  /* 글자가 작아도 누르기 쉽게 하단 바를 가리지 않는 쪽으로 넓힌다 */
-  .has-place #map-credit:not([open]) summary::after {
-    content: '';
-    position: absolute;
-    inset: -2px -20px -4px -24px;
-  }
-
-  /* ── 지도를 움직이는 동안 ── 아이콘과 마리 수만 남긴다 */
-
-  .has-place .folded #panel-summary,
-  .has-place .folded #marked-notices,
-  .has-place .folded #rejected-button,
-  .has-place .folded #update-button {
-    display: none;
-  }
-
-  .has-place .folded #dock {
-    --dock-height: 46px;
-
-    /* 되돌아올 때 아이콘이 옆 버튼 자리로 밀리지 않을 만큼만 줄인다 */
-    width: calc(100% - 82px);
-  }
-
-  .has-place .folded #dock > :first-child {
-    display: contents;
-  }
-
-  /* 글자를 숨기므로 실종일도 다른 버튼과 폭을 맞춘다 */
-  .has-place .folded .dock-item,
-  .has-place .folded #lost-day {
-    min-width: 40px;
-  }
-
-  .has-place .folded .dock-item span,
-  .has-place .folded #primary-action span {
-    position: absolute;
-    clip-path: inset(50%);
-  }
-
-
-  .has-place .folded #primary-action {
-    min-width: 56px;
-  }
-
-  .has-place .folded #primary-action[data-count] {
-    font-size: 0;
-  }
-
-  .has-place .folded #primary-action[data-count]::before {
-    content: attr(data-count);
-  }
-
-  .has-place:not(.sheet-open):has(.folded)
-    #search-form:not(:has(#search-input:focus)) {
-    --search-height: 34px;
-
-    /* 돋보기와 양쪽 여백 50px 에, 브라우저가 입력칸에 빈칸을 넣어도 글자가 잘리지 않게 12px 를 더한다 */
-    width: min(100%, calc(var(--place-name-width) + 62px));
-    padding-right: 8px;
-  }
-
-  .has-place:not(.sheet-open):has(.folded)
-    #search-form:not(:has(#search-input:focus))
-    .icon-button {
-    display: none;
-  }
-}
-
-@media (max-width: 339px) and (min-height: 521px) {
-  .has-place #dock {
-    width: 100%;
-  }
-
-  .has-place .folded #dock {
-    width: calc(100% - 58px);
-  }
-
-  .has-place .dock-item {
-    min-width: 40px;
-  }
-
-  .has-place #primary-action {
-    flex: 0 1 auto;
-    min-width: 60px;
-    padding: 0 6px;
-  }
-}
-
-/* 버튼에 두 줄이 들어가지 않아 마리 수만 적는다 */
-@media (max-width: 309px) and (min-height: 521px) {
-  .has-place #primary-action[data-count] {
-    font-size: 0;
   }
 }

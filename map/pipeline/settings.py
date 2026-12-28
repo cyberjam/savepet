@@ -7,7 +7,7 @@ from pathlib import Path
 from typing import Self
 
 MAP_DIRECTORY = Path(__file__).resolve().parent.parent
-REPOSITORY_URL = "https://github.com/cyberjam/service"
+REPOSITORY_URL = "https://github.com/cyberjam/savepet"
 
 
 def is_checked(value: str) -> bool:
@@ -45,7 +45,7 @@ class Settings:
     photo_budget_seconds: int = 1500
     goatcounter_code: str = ""
     contact_url: str = f"{REPOSITORY_URL}/issues"
-    site_url: str = "https://cyberjam.github.io/service/"
+    site_url: str = "https://cyberjam.github.io/savepet/"
     # 공고가 크게 줄어도 배포한다. 점검에 막혔을 때 사람이 확인하고 켠다.
     allow_notice_drop: bool = False
 
