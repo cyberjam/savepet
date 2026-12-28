@@ -21,6 +21,11 @@ test('시·군 이름은 읍·면·동 이름이 나오는 줌부터 표시하�
   assert.equal(isShownAt(8, CITY), false);
 });
 
+test('지역 핀이 이름을 적는 동안에는 지명을 표시하지 않는다', () => {
+  assert.equal(isShownAt(6.5, PROVINCE), true);
+  assert.equal(isShownAt(6.5, PROVINCE, { isRegionView: true }), false);
+});
+
 test('실종 위치를 지정하기 전에는 시·도와 시·군 이름을 핀 위에도 적는다', () => {
   assert.equal(canCoverPins(PROVINCE), true);
   assert.equal(canCoverPins(CITY), true);

@@ -47,6 +47,16 @@ const showPhotoWhenLoaded = async (face, url, retryCount = 0) => {
   }
 };
 
+/** 사진을 미리 받아, 바꿀 때 발바닥 아이콘이 보이지 않게 한다. 받았는지를 돌려준다 */
+export const preloadFace = async ({ faceUrl }) => {
+  try {
+    await loadPhoto(faceUrl);
+    return true;
+  } catch {
+    return false;
+  }
+};
+
 /** 사진 대신 발바닥 아이콘을 보여 준다 */
 export const createBlankFace = () => element('div', 'face', icon('paw'));
 

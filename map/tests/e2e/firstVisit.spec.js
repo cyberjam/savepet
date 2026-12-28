@@ -1,7 +1,10 @@
 import { MapPage } from './support/mapPage.js';
+import { CROWDED_TOWN } from './support/sampleSite.js';
 import { expect, test } from './support/test.js';
 
-test('보호 중인 동물 수와 발견 위치의 핀을 보여 준다', async ({
+const GO_TO_SEARCH = ['#start-search', '#radius-button', '#primary-action'];
+
+test('보호 중인 동물 수와 지역마다 모은 핀을 보여 준다', async ({
   map,
   page,
 }) => {
@@ -9,26 +12,61 @@ test('보호 중인 동물 수와 발견 위치의 핀을 보여 준다', async 
   await expect(map.title).toHaveText('보호 중인 동물');
   await expect(map.status).toHaveText(/신규 (\d+마리|없음)$/);
   await expect(map.count).toHaveText(/^\d+마리$/);
-  await expect(map.pins.first()).toBeVisible();
+  await expect(page.locator('.region-name')).toHaveCount(9);
+  await expect(map.regionPin('수도권')).toBeVisible();
 });
 
-test('찾기 버튼을 누르면 실종 위치를 입력할 수 있다', async ({ map, page }) => {
-  await page.getByRole('button', { name: '실종 반려동물 찾기' }).click();
-  await expect(map.searchInput).toBeFocused();
-  await expect(map.resultList).toContainText('동 또는 역 이름을 입력하세요');
+test('검색한 뒤와 같은 하단 바를 보여 주고, 위쪽에는 검색창만 둔다', async ({
+  map,
+  page,
+}) => {
+  await map.waitUntilReady();
+  const readDock = () =>
+    page
+      .locator('#dock button:visible')
+      .evaluateAll((nodes) => nodes.map(({ id }) => id));
+  const dock = await readDock();
+  expect(dock).toHaveLength(5);
+  await expect(page.locator('#species-toggle')).toHaveText('전체');
+  await expect(page.locator('#radius-button')).toHaveText('전국');
+  await expect(page.locator('#filter-chips')).toBeHidden();
+  await expect(page.locator('#panel-lead')).toBeHidden();
+
+  await map.searchPlace(CROWDED_TOWN);
+  expect(await readDock()).toEqual(dock);
 });
 
-test('종류를 고르면 전체 공고를 거른다', async ({ map, page }) => {
-  const totalCount = await map.count.innerText();
-  await page.getByRole('button', { name: /^고양이/ }).click();
+GO_TO_SEARCH.forEach((selector) =>
+  test(`${selector} 버튼을 누르면 실종 위치를 입력할 수 있다`, async ({
+    map,
+    page,
+  }) => {
+    await page.locator(selector).click();
+    await expect(map.searchInput).toBeFocused();
+    await expect(map.resultList).toContainText('동 또는 역 이름을 입력하세요');
+  }),
+);
+
+test('종류 버튼을 누를 때마다 전체 공고를 강아지, 고양이, 전체로 거른다', async ({
+  map,
+  page,
+}) => {
+  const total = await map.readCount();
+  const toggle = page.locator('#species-toggle');
+  await toggle.click();
+  await expect(map.title).toHaveText('보호 중인 강아지');
+  const dogs = await map.readCount();
+  await toggle.click();
   await expect(map.title).toHaveText('보호 중인 고양이');
-  await expect(map.count).not.toHaveText(totalCount);
-  await page.getByRole('button', { name: /^전체/ }).click();
-  await expect(map.count).toHaveText(totalCount);
+  expect(dogs + (await map.readCount())).toBe(total);
+  await toggle.click();
+  await expect(map.title).toHaveText('보호 중인 동물');
+  expect(await map.readCount()).toBe(total);
 });
 
 test('색상을 고르면 칩을 강조하고 공고를 거른다', async ({ map, page }) => {
   const totalCount = await map.count.innerText();
+  await map.openPopover('filter-chips');
   const colorSelect = page.getByRole('combobox', { name: '색상' });
   const chip = page.locator('.chip', { has: colorSelect });
   const plainBackground = await chip.evaluate(
@@ -38,24 +76,14 @@ test('색상을 고르면 칩을 강조하고 공고를 거른다', async ({ map
   await colorSelect.selectOption({ index: 1 });
   await expect(map.count).not.toHaveText(totalCount);
   await expect(chip).not.toHaveCSS('background-color', plainBackground);
-});
-
-test('최근 2주 공고를 날짜별로 볼 수 있다', async ({ map, page }) => {
-  await page.getByRole('button', { name: '최근 2주 공고 재생' }).click();
-  await page.getByRole('button', { name: '정지' }).click();
-  await expect(map.status).toHaveText('누적 공고');
-
-  const days = page.getByRole('slider', { name: '날짜 선택' });
-  await days.press('End');
-  await expect(days).toHaveAttribute('aria-valuetext', /^\d+월 \d+일$/);
-  await expect(map.title).toHaveText(/신규 공고 \d+건$/);
+  await expect(page.locator('#features-toggle')).toHaveText('1개');
 });
 
 test('지도 정보에서 비공식 서비스라는 점과 개인정보 처리를 안내한다', async ({
   map,
   page,
 }) => {
-  await page.getByRole('button', { name: '지도 정보' }).click();
+  await map.openAbout();
   const about = page.getByRole('dialog', { name: '지도 정보' });
   await expect(about).toContainText('비공식 서비스');
   await expect(about).toContainText('이 기기에만 저장');

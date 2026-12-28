@@ -113,6 +113,7 @@ export const ACTION = {
   REVIEW: 'review',
   WIDEN: 'widen',
   GUIDE: 'guide',
+  FIND_PLACE: 'find-place',
 };
 
 const GUIDE_ACTION = {
@@ -120,6 +121,17 @@ const GUIDE_ACTION = {
   label: '보호소 연락처',
   shortLabel: '보호소',
 };
+
+/** 실종 위치를 지정하기 전의 버튼. 인근 공고를 보려면 위치부터 정해야 한다 */
+export const overviewActions = (count) => ({
+  primary: {
+    type: ACTION.FIND_PLACE,
+    label: '실종 위치를 지정하고 공고 확인',
+    shortLabel: '공고',
+    count,
+  },
+  secondary: null,
+});
 
 /** 후보를 찾았거나 실종 직후, 수집 전이면 넓혀 찾기보다 연락이 먼저다 */
 const isContactFirst = ({ coverage, isTooEarly, candidateCount }) =>
@@ -196,9 +208,3 @@ export const shortHeldLabel = ({ totalCount, vanishedCount }) => ({
 
 /** 제외한 공고를 다시 여는 버튼의 문구 */
 export const rejectedLabel = (count) => `제외 ${count}마리`;
-
-/** 실종 위치를 지정하기 전의 안내문 */
-export const leadText = ({ isStale, collectedText }) =>
-  isStale
-    ? `갱신이 지연되고 있어요. ${collectedText} 기준 데이터예요`
-    : '보호소에 있는 동물을 발견 위치에 표시했어요';

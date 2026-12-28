@@ -1,5 +1,6 @@
 import { holdResponse } from './support/holdResponse.js';
 import { CROWDED_TOWN } from './support/sampleSite.js';
+import { LOW_SCREEN } from './support/screens.js';
 import { expect, test } from './support/test.js';
 import { centerOf, moveFingers, spread } from './support/touch.js';
 
@@ -413,6 +414,7 @@ test('버튼으로 확대하면 두 손가락 확대를 한 번만 알려 준다
   map,
   page,
 }) => {
+  await page.setViewportSize(LOW_SCREEN);
   const zoomIn = zoomButton(page, '지도 확대');
   await zoomIn.click();
   await expect(map.toast).toHaveText('두 손가락으로도 확대·축소돼요');

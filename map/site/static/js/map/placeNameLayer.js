@@ -196,7 +196,7 @@ export class PlaceNameLayer {
   /** 캔버스에 들어오는 이름에 모양, 위치, 글자 폭을 붙인다 */
   #measureLabels(view) {
     const isShown = (label) =>
-      isShownAt(view.zoom, label.style) &&
+      isShownAt(view.zoom, label.style, this.#situation) &&
       isWithinReach(locate(label, view), view);
     return this.#labels.filter(isShown).map((label) => {
       const { name, style } = label;

@@ -1,22 +1,22 @@
 /* 휴대폰의 하단 바(dock.css)와 검색창, 지도를 움직이는 동안 줄어드는 모양 */
 
 @media (max-width: 819px) and (min-height: 521px) {
-  .has-place {
+  .has-dock {
     --search-height: 44px;
   }
 
   /* 하단 바 아래에 지도 출처를 적을 자리를 남긴다 */
-  .has-place:not(.sheet-open) {
+  .has-dock:not(.sheet-open) {
     --edge-bottom: max(22px, env(safe-area-inset-bottom));
   }
 
-  .has-place.sheet-open #filter-chips.open {
+  .has-dock.sheet-open #filter-chips.open {
     display: none;
   }
 
   /* ── 검색창 ── */
 
-  .has-place #search-form {
+  .has-dock #search-form {
     position: relative;
     width: 100%;
     max-width: var(--dock-width);
@@ -25,29 +25,29 @@
     transition: width 0.22s ease-out;
   }
 
-  .has-place #search-form:not(:has(#search-input:focus)) {
+  .has-dock #search-form:not(:has(#search-input:focus)) {
     width: min(100%, 312px);
   }
 
-  .has-place #search-form > svg {
+  .has-dock #search-form > svg {
     width: 20px;
     height: 20px;
     margin-right: 8px;
   }
 
-  .has-place #clear-place {
+  .has-dock #clear-place {
     margin-right: 0;
   }
 
-  .has-place:not(.sheet-open) [aria-controls='more-items'] {
+  .has-dock:not(.sheet-open) [aria-controls='more-items'] {
     display: grid;
   }
 
-  .has-place:not(.sheet-open) #more-items {
+  .has-dock:not(.sheet-open) #more-items {
     display: none;
   }
 
-  .has-place:not(.sheet-open) #more-items.open {
+  .has-dock:not(.sheet-open) #more-items.open {
     position: absolute;
     top: calc(100% + 6px);
     right: 0;
@@ -58,7 +58,7 @@
     box-shadow: 0 6px 22px var(--color-shadow);
   }
 
-  .has-place:not(.sheet-open) #more-items button {
+  .has-dock:not(.sheet-open) #more-items button {
     display: flex;
     gap: 10px;
     align-items: center;
@@ -68,22 +68,22 @@
     font-weight: 600;
   }
 
-  .has-place:not(.sheet-open) #more-items button::after {
+  .has-dock:not(.sheet-open) #more-items button::after {
     content: attr(aria-label);
   }
 
   /* 두 손가락이나 더블 탭으로 확대한다. 키보드와 화면 낭독기로는 쓸 수 있게 남긴다 */
-  .has-place #zoom-controls:not(:focus-within) {
+  .has-dock #zoom-controls:not(:focus-within) {
     opacity: 0;
     pointer-events: none;
   }
 
-  #app.has-place:not(.sheet-open) #toast {
+  #app.has-dock:not(.sheet-open) #toast {
     --zoom-height: 0px;
   }
 
   /* 화면의 둥근 모서리에 잘리지 않게 왼쪽 끝에서 띄운다 */
-  .has-place #map-credit {
+  .has-dock #map-credit {
     --credit-size: 16px;
 
     bottom: calc(var(--edge-bottom) - 19px);
@@ -92,7 +92,7 @@
   }
 
   /* 글자가 작아도 누르기 쉽게 하단 바를 가리지 않는 쪽으로 넓힌다 */
-  .has-place #map-credit:not([open]) summary::after {
+  .has-dock #map-credit:not([open]) summary::after {
     content: '';
     position: absolute;
     inset: -2px -20px -4px -24px;
@@ -100,40 +100,41 @@
 
   /* ── 지도를 움직이는 동안 ── 아이콘과 마리 수만 남긴다 */
 
-  .has-place .folded #panel-summary,
-  .has-place .folded #marked-notices,
-  .has-place .folded #rejected-button,
-  .has-place .folded #update-button {
+  .has-dock .folded #start-search,
+  .has-dock .folded #panel-summary,
+  .has-dock .folded #marked-notices,
+  .has-dock .folded #rejected-button,
+  .has-dock .folded #update-button {
     display: none;
   }
 
-  .has-place .folded #dock {
+  .has-dock .folded #dock {
     --dock-height: 46px;
 
     /* 되돌아올 때 아이콘이 옆 버튼 자리로 밀리지 않을 만큼만 줄인다 */
     width: calc(100% - 82px);
   }
 
-  .has-place .folded #dock > :first-child {
+  .has-dock .folded #dock > :first-child {
     display: contents;
   }
 
   /* 글자를 숨기므로 실종일도 다른 버튼과 폭을 맞춘다 */
-  .has-place .folded .dock-item,
-  .has-place .folded #lost-day {
+  .has-dock .folded .dock-item,
+  .has-dock .folded #lost-day {
     min-width: 40px;
   }
 
-  .has-place .folded .dock-item span {
+  .has-dock .folded .dock-item span {
     position: absolute;
     clip-path: inset(50%);
   }
 
-  .has-place .folded #primary-action {
+  .has-dock .folded #primary-action {
     min-width: 40px;
   }
 
-  .has-place .folded #primary-action::after {
+  .has-dock .folded #primary-action::after {
     content: none;
   }
 
@@ -154,19 +155,19 @@
 }
 
 @media (max-width: 339px) and (min-height: 521px) {
-  .has-place #dock {
+  .has-dock #dock {
     width: 100%;
   }
 
-  .has-place .folded #dock {
+  .has-dock .folded #dock {
     width: calc(100% - 58px);
   }
 
-  .has-place .dock-item {
+  .has-dock .dock-item {
     min-width: 40px;
   }
 
-  .has-place #filter-chips .chip > svg {
+  .has-dock #filter-chips .chip > svg {
     display: none;
   }
 }

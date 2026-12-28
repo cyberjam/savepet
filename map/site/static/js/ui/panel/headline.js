@@ -1,9 +1,8 @@
 /** 현황판 머리글. 화면 상태마다 제목, 상태줄, 숫자를 정한다 */
 import { addDays, formatMonthDay, today } from '../../domain/dates.js';
-import { formatNumber, shortenRegion } from '../../domain/korean.js';
+import { formatNumber } from '../../domain/korean.js';
 import { SPECIES_LABEL } from '../../domain/notice.js';
 import { describeArea } from '../../domain/place.js';
-import { REPLAY_MODE } from '../replayMode.js';
 import { nearbyStatus } from './statusText.js';
 
 const UNIT = '마리';
@@ -26,48 +25,24 @@ const nameOfDay = (day) => {
   return day === addDays(today(), -1) ? '어제' : formatMonthDay(day);
 };
 
-/** 신규 공고 수를 크게 적으면 전체 수로 읽힌다. 큰 숫자는 지도에 표시한 수로 맞춘다 */
-const describeIdle = ({ state, finder, replay }) => {
-  const listed = finder.listed();
-  const newCount = countOnDay(listed, replay.featuredDay);
+const describeFeaturedDay = (listed, day) => {
+  const newCount = countOnDay(listed, day);
   const newText = newCount > 0 ? `${formatNumber(newCount)}${UNIT}` : '없음';
+  return `${nameOfDay(day)} 신규 ${newText}`;
+};
+
+/**
+ * 실종 위치를 지정하기 전.
+ * 신규 공고 수를 크게 적으면 전체 수로 읽힌다. 큰 숫자는 지도에 표시한 수로 맞춘다
+ */
+export const describeOverview = ({ state, finder, catalog, coverage }) => {
+  const listed = finder.listed();
   return {
     title: `보호 중인 ${SPECIES_LABEL[state.species] ?? '동물'}`,
-    status: `${nameOfDay(replay.featuredDay)} 신규 ${newText}`,
+    status: coverage.isStale
+      ? `갱신 지연 · ${coverage.collectedText} 기준`
+      : describeFeaturedDay(listed, catalog.featuredDay),
     count: listed.length,
     unit: UNIT,
   };
 };
-
-const describeIntro = ({ replay }) => {
-  const { featuredDay, introNotice, introCount } = replay;
-  return {
-    title: `${nameOfDay(featuredDay)} 신규 공고`,
-    status: introNotice
-      ? `${shortenRegion(introNotice.district)} · ${introNotice.breedLabel}`
-      : '발견 위치에 표시 중',
-    count: introCount,
-    unit: UNIT,
-  };
-};
-
-const describePlayback = ({ finder, replay }) => {
-  const { currentDay } = replay;
-  const listed = finder.listed();
-  const newCount = formatNumber(countOnDay(listed, currentDay));
-  return {
-    title: `${formatMonthDay(currentDay)} 신규 공고 ${newCount}건`,
-    status: '누적 공고',
-    count: listed.filter(({ noticeStart }) => noticeStart <= currentDay).length,
-    unit: UNIT,
-  };
-};
-
-const DESCRIBE_BY_MODE = {
-  [REPLAY_MODE.IDLE]: describeIdle,
-  [REPLAY_MODE.INTRO]: describeIntro,
-  [REPLAY_MODE.PLAYBACK]: describePlayback,
-};
-
-/** 실종 위치를 지정하기 전. 신규 공고 소개와 최근 2주 재생을 포함한다 */
-export const describeOverview = (app) => DESCRIBE_BY_MODE[app.replay.mode](app);

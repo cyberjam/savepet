@@ -26,14 +26,13 @@ import {
 import { AboutDialog } from './ui/aboutDialog.js';
 import { AddressBar } from './ui/addressBar.js';
 import { BackButton } from './ui/backButton.js';
+import { onDockLayoutChange } from './ui/dockLayout.js';
 import { copyText } from './ui/dom.js';
 import { DoubleTapGuard } from './ui/doubleTapGuard.js';
 import { FilterChips } from './ui/filterChips.js';
 import { isHomeScreenApp } from './ui/homeScreen.js';
 import { MARKED_TEXT } from './ui/markedText.js';
 import { Popovers } from './ui/popovers.js';
-import { Replay } from './ui/replay.js';
-import { REPLAY_MODE } from './ui/replayMode.js';
 import { SearchBox } from './ui/searchBox.js';
 import { ShareButton } from './ui/shareButton.js';
 import { Sheet } from './ui/sheet/sheet.js';
@@ -98,6 +97,17 @@ export class App {
     );
   }
 
+  /** 지도가 아닌 것을 보거나 조작하는 중인지 */
+  get isBusy() {
+    return (
+      document.hidden ||
+      this.sheet.isOpen ||
+      this.searchBox.isFocused ||
+      this.popovers.isOpen ||
+      this.aboutDialog.isOpen
+    );
+  }
+
   start() {
     this.metrics.trackVisit();
     this.#resumeVisit();
@@ -107,13 +117,12 @@ export class App {
     this.#connectMap();
     this.#connectWindow();
     if (sharedNoticeId) this.openSharedNotice(sharedNoticeId);
-    else this.replay.startIntro();
   }
 
   // ── 실종 조건 ──────────────────────────────────────────
 
   setPlace(place) {
-    this.#returnToOverview();
+    this.closeSheet();
     this.#store.update(selectPlace(this.catalog, this.state, place));
     this.flyToSearchArea();
     this.metrics.track(EVENTS.PLACE_SET);
@@ -121,7 +130,7 @@ export class App {
 
   clearPlace() {
     const previous = this.state;
-    this.#returnToOverview();
+    this.closeSheet();
     this.#store.update(clearPlace(previous));
     this.#fitMap();
     this.#toastWithUndo('실종 위치를 초기화했어요', () =>
@@ -129,22 +138,16 @@ export class App {
     );
   }
 
+  /** @param {string|null} species  SPECIES 값. 가리지 않으면 null */
   setSpecies(species) {
-    this.#interrupt();
-    this.#store.update(selectSpecies(this.catalog, this.state, species));
+    this.closeSheet();
+    this.#updateAndFit(selectSpecies(this.catalog, this.state, species));
   }
 
   /** 동물 종류와 외형 조건을 모두 해제한다 */
   clearFilters() {
-    this.#interrupt();
-    this.#store.update(clearFilters(this.catalog, this.state));
-  }
-
-  /** 선택된 종류를 다시 누르면 선택을 해제한다 */
-  toggleSpecies(selected) {
-    const species = this.state.species === selected ? null : selected;
     this.closeSheet();
-    this.#updateAndFit(selectSpecies(this.catalog, this.state, species));
+    this.#store.update(clearFilters(this.catalog, this.state));
   }
 
   /** @param {{ lostDay: string, isLostEarlier: boolean }} selection */
@@ -165,7 +168,7 @@ export class App {
   }
 
   setAppearance(changes) {
-    this.#interrupt();
+    this.closeSheet();
     this.#store.update({
       appearance: { ...this.state.appearance, ...changes },
     });
@@ -174,7 +177,7 @@ export class App {
   /** 링크에 담긴 실종 조건과 우리 아이 후보로 바꾼다 */
   applyLink(changes, message) {
     const previous = this.state;
-    this.#returnToOverview();
+    this.closeSheet();
     this.#store.update(changes);
     this.metrics.track(EVENTS.SHARED_LINK_OPENED);
     if (!previous.place) return;
@@ -220,9 +223,7 @@ export class App {
   /** 묶인 핀은 확대해서 나누고, 더 확대할 수 없으면 목록으로 연다 */
   openCluster(notices) {
     if (this.mapView.canSplit(notices)) {
-      this.closeSheet();
-      this.zoomSteps.add();
-      this.statusPanel.restoreDock();
+      this.#prepareZoom();
       this.mapView.zoomToSplit(notices);
       return;
     }
@@ -232,6 +233,13 @@ export class App {
         a.daysLeft() - b.daysLeft(),
     );
     this.sheet.openReview(sorted, '동일 위치 공고');
+  }
+
+  /** 지역 핀을 누르면 그 지역으로 확대해 동네별 핀을 보여 준다 */
+  openRegion(notices) {
+    this.#prepareZoom();
+    this.mapView.zoomToRegion(notices);
+    this.mapView.keepKeyboardFocus();
   }
 
   /** 우리 아이 후보나 보류 공고를 다시 연다. 지도에서 빠진 공고가 있으면 그 상태부터 알린다 */
@@ -314,9 +322,11 @@ export class App {
   renderPins(animation) {
     this.mapView.runAfterRelease(() => {
       this.pins.render(animation);
+      this.statusPanel.showZoomHint(this.pins.isRegionView);
       this.mapView.renderPlaceNames(this.pins.anchors, {
         hasPlace: this.state.place !== null,
         isSheetOpen: this.sheet.isOpen,
+        isRegionView: this.pins.isRegionView,
       });
     });
   }
@@ -357,7 +367,6 @@ export class App {
       baseMap,
     });
     this.lostMarker = new LostMarker(this.mapView);
-    this.replay = new Replay(this);
     this.pins = new PinLayer(this);
     this.searchBox = new SearchBox(this);
     this.filterChips = new FilterChips(this);
@@ -382,13 +391,6 @@ export class App {
     });
     this.mapView.onRefitNeeded(() => this.#fitMap());
     this.mapView.onBackgroundTap(() => this.closeSheet());
-    this.mapView.onPress(() => {
-      if (this.replay.mode === REPLAY_MODE.INTRO) this.replay.end();
-    });
-    // 날짜를 골라 멈춘 상태에서는 그 날짜의 공고를 다른 곳에서도 볼 수 있게 둔다
-    this.mapView.onUserMove(() => {
-      if (this.replay.isRunning) this.replay.end();
-    });
     this.mapView.onDragStart(() => {
       this.popovers.close();
       this.statusPanel.fold();
@@ -398,6 +400,10 @@ export class App {
 
   #connectWindow() {
     this.#addressBar.watch();
+    onDockLayoutChange(() => {
+      this.popovers.close();
+      this.#refresh();
+    });
     window.addEventListener('storage', () => this.#syncAnswers());
     document.addEventListener('visibilitychange', () => {
       if (!document.hidden) this.#onReturn();
@@ -435,7 +441,7 @@ export class App {
     this.#updateQueries();
     this.statusPanel.render();
     this.#fitMap({ animate: false });
-    this.#refresh({ pop: false });
+    this.#refresh({ pop: this.pins.isRegionView });
   }
 
   /** 상태를 바꾸고, 그 결과 반경이 달라졌을 때만 지도를 다시 맞춘다 */
@@ -467,15 +473,11 @@ export class App {
     );
   }
 
-  /** 조건을 바꾸기 전에 카드를 닫고 재생을 멈춘다 */
-  #interrupt() {
+  /** 핀을 눌러 확대하기 전에, 뒤로 가면 지금 지도로 돌아오게 하고 가리는 것을 치운다 */
+  #prepareZoom() {
     this.closeSheet();
-    this.replay.pause();
-  }
-
-  #returnToOverview() {
-    this.#interrupt();
-    this.replay.end();
+    this.zoomSteps.add();
+    this.statusPanel.restoreDock();
   }
 
   // ── 방문과 알림 ────────────────────────────────────────
@@ -513,7 +515,7 @@ export class App {
   }
 
   #restoreSearch(previous) {
-    this.#returnToOverview();
+    this.closeSheet();
     this.#store.update(previous);
     this.#fitMap();
   }

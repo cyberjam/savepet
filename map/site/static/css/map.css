@@ -285,33 +285,100 @@
   animation: pin-pop 0.46s cubic-bezier(0.2, 0.9, 0.3, 1) backwards;
 }
 
-.pin.bump {
-  animation: pin-bump 0.3s ease-out;
-}
-
 .pin.fading {
   animation: pin-gone 0.24s ease-in forwards;
 }
 
-/* 신규 공고 소개와 재생에서 잠깐 떠올랐다 사라지는 핀 */
-.pin.bubble {
-  --pin-size: 58px;
+/* ── 지역 핀 ── 전국을 볼 때 지역마다 하나씩 놓고 이름을 적는다(regionPin.js) */
 
-  animation: pin-bubble 1.05s cubic-bezier(0.2, 0.9, 0.3, 1) forwards;
+.region-name {
+  position: absolute;
+  top: 3px;
+  left: 0;
+  color: var(--map-label);
+  font-size: var(--text-label);
+  font-weight: 700;
+  text-shadow:
+    0 0 3px var(--map-label-halo),
+    0 0 3px var(--map-label-halo),
+    0 0 4px var(--map-label-halo);
+  white-space: nowrap;
+  transform: translateX(-50%);
 }
 
-.burst {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  width: 64px;
-  height: 64px;
-  margin: -32px;
-  border: 5px solid var(--color-accent);
-  border-radius: 50%;
-  opacity: 0;
-  animation: burst 0.55s ease-out;
-  pointer-events: none;
+[data-name-place='overlap'] .region-name {
+  top: -17px;
+  z-index: 1;
+  padding: 0 4px;
+  border-radius: 9px;
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-size: var(--text-badge);
+  line-height: 18px;
+  text-shadow: none;
+}
+
+[data-name-place='none'] .region-name {
+  display: none;
+}
+
+[data-name-place='none'] b {
+  min-width: 0;
+  height: 15px;
+  padding: 0 4px;
+  font-size: 10px;
+  line-height: 15px;
+}
+
+.region-pin.popping .pin {
+  animation: region-pop 0.65s var(--pop-delay) ease-out backwards;
+}
+
+.region-pin.popping .region-name {
+  animation: region-name-show 0.25s calc(var(--pop-delay) + 0.2s) backwards;
+}
+
+.region-pin .pin.bounce {
+  animation: region-bounce 0.55s ease-out;
+}
+
+@keyframes region-pop {
+  0% {
+    transform: scale(0);
+  }
+  28% {
+    transform: scale(1.26, 1.18);
+  }
+  52% {
+    transform: scale(0.92, 0.95);
+  }
+  76% {
+    transform: scale(1.04);
+  }
+  100% {
+    transform: none;
+  }
+}
+
+@keyframes region-name-show {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes region-bounce {
+  0% {
+    transform: scale(0.72, 0.55);
+  }
+  38% {
+    transform: scale(1.12, 1.16);
+  }
+  66% {
+    transform: scale(0.97, 0.95);
+  }
+  100% {
+    transform: none;
+  }
 }
 
 @keyframes pin-pop {
@@ -329,54 +396,10 @@
   }
 }
 
-@keyframes pin-bump {
-  40% {
-    transform: scale(1.16);
-  }
-}
-
 @keyframes pin-gone {
   to {
     opacity: 0;
     transform: scale(0);
-  }
-}
-
-@keyframes pin-bubble {
-  0% {
-    transform: scale(0);
-  }
-  24% {
-    transform: scale(1.22, 1.12);
-  }
-  34% {
-    transform: scale(0.94, 1);
-  }
-  42%,
-  78% {
-    opacity: 1;
-    transform: scale(1);
-  }
-  100% {
-    opacity: 0;
-    transform: scale(0.25);
-  }
-}
-
-@keyframes burst {
-  0% {
-    opacity: 0.9;
-    transform: scale(0.3);
-  }
-  100% {
-    opacity: 0;
-    transform: scale(1.5);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .burst {
-    display: none;
   }
 }
 

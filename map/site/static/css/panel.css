@@ -1,4 +1,4 @@
-/* 현황판: 공고 현황, 최근 2주 재생, 실종 조건 입력 */
+/* 현황판: 공고 현황, 실종 조건 입력 */
 
 #status-panel {
   /* 검색창 아래로 조건 칩과 지도가 보이게 남기는 높이. 넘치는 내용은 현황판 안에서 스크롤한다 */
@@ -141,81 +141,6 @@
   letter-spacing: 0;
 }
 
-/* ── 실종 위치를 지정하기 전의 버튼: 최근 2주 재생, 찾기 시작 ── */
-
-#overview-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  padding-bottom: 10px;
-}
-
-/* 누르면 이름이 짧은 '정지'로 바뀐다. 옆 버튼이 움직이지 않게 폭을 고정한다 */
-#replay-button {
-  display: flex;
-  flex: 0 0 136px;
-  align-items: center;
-  justify-content: center;
-  gap: 4px;
-  border-radius: var(--radius-button);
-  background: var(--color-surface-soft);
-  font-size: var(--text-action);
-  font-weight: 700;
-}
-
-#overview-actions .primary-button {
-  flex: 1 0 150px;
-}
-
-/* ── 재생 날짜 막대 ── 지난 구간(--replay-progress)까지 색을 채운다 */
-
-#replay-slider {
-  --track: linear-gradient(
-    to right,
-    var(--color-accent) var(--replay-progress, 0%),
-    var(--color-border) var(--replay-progress, 0%)
-  );
-
-  width: 100%;
-  height: 32px;
-  margin: 0;
-  background: none;
-  cursor: pointer;
-  -webkit-appearance: none;
-  appearance: none;
-}
-
-#replay-slider::-webkit-slider-runnable-track {
-  height: 6px;
-  border-radius: 3px;
-  background: var(--track);
-}
-
-#replay-slider::-moz-range-track {
-  height: 6px;
-  border-radius: 3px;
-  background: var(--track);
-}
-
-#replay-slider::-webkit-slider-thumb {
-  width: 22px;
-  height: 22px;
-  margin-top: -8px;
-  border: 3px solid var(--color-surface);
-  border-radius: 50%;
-  background: var(--color-accent);
-  box-shadow: 0 1px 5px var(--color-shadow);
-  -webkit-appearance: none;
-}
-
-#replay-slider::-moz-range-thumb {
-  width: 16px;
-  height: 16px;
-  border: 3px solid var(--color-surface);
-  border-radius: 50%;
-  background: var(--color-accent);
-}
-
 /* ── 실종 조건 입력 ── */
 
 #nearby-controls {
@@ -258,12 +183,17 @@
 }
 
 /* 현황판을 스크롤해도 주요 버튼은 늘 아래에 보인다. 현황판의 아래쪽 여백은 이 줄이 갖는다 */
-#overview-actions,
 #dock > :last-child {
   position: sticky;
   bottom: 0;
   padding-bottom: 10px;
   background: var(--color-surface);
+}
+
+#start-search {
+  position: sticky;
+  bottom: 10px;
+  margin-bottom: 10px;
 }
 
 /* 화면을 150% 이상 확대하면 이 줄이 종류와 실종일을 가리므로 함께 스크롤한다 */
@@ -357,8 +287,6 @@
   .folded #panel-lead,
   .folded #marked-notices,
   .folded #panel-status,
-  .folded #replay-slider,
-  .folded #replay-button,
   .folded #condition-question,
   .folded #secondary-action,
   .folded #dock > :first-child,
@@ -388,7 +316,7 @@
   }
 
   /* 전체 공고 수는 위쪽 '전체' 칩에도 있으므로 버튼에 자리를 준다 */
-  .folded #panel-summary:has(~ #overview-actions:not([hidden])) #panel-count {
+  .folded #panel-summary:has(~ #start-search:not([hidden])) #panel-count {
     display: none;
   }
 

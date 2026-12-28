@@ -62,7 +62,7 @@ test('카드가 오른쪽에 뜨는 넓은 화면에서는 알림이 카드를 �
   expect(toast.y + toast.height).toBeLessThanOrEqual(panel.y);
 });
 
-test('휴대폰에서는 알림을 가운데에 띄우고 확대·축소 버튼을 가리지 않는다', async ({
+test('휴대폰에서는 알림을 가운데에 띄우고 실종 위치 지정 버튼을 가리지 않는다', async ({
   map,
   page,
 }) => {
@@ -78,6 +78,6 @@ test('휴대폰에서는 알림을 가운데에 띄우고 확대·축소 버튼�
   await expect(map.toast).toContainText('초기화했어요');
   await expectCentered();
   const toast = await map.toast.boundingBox();
-  const zoom = await page.locator('#zoom-controls').boundingBox();
-  expect(toast.y + toast.height).toBeLessThanOrEqual(zoom.y);
+  const startButton = await page.locator('#start-search').boundingBox();
+  expect(toast.y + toast.height).toBeLessThanOrEqual(startButton.y);
 });

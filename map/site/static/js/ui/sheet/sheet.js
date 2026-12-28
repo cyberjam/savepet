@@ -207,8 +207,7 @@ export class Sheet {
   }
 
   #open() {
-    const { backButton, mapView, replay } = this.#app;
-    replay.end();
+    const { backButton, mapView } = this.#app;
     this.sharedNoticeId = null;
     this.#releaseSheet ??= backButton.open(() => this.close());
     this.#returnFocusTo ??= document.activeElement;

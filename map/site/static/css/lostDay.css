@@ -188,7 +188,7 @@
 }
 
 @media (min-height: 521px) {
-  .has-place #lost-day-choices {
+  .has-dock #lost-day-choices {
     bottom: calc(var(--edge-bottom) + var(--dock-height) + 8px);
   }
 }

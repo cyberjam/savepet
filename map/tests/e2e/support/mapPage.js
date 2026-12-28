@@ -59,13 +59,11 @@ export class MapPage {
     return this.page.getByRole('button', { name }).locator('.pin');
   }
 
-  /** 최근 2주에서 가장 오래된 날짜를 골라 멈춘다. 이때 지도에는 공고가 거의 없다 */
-  async showFirstDay() {
-    await this.page.getByRole('button', { name: '최근 2주 공고 재생' }).click();
-    const days = this.page.getByRole('slider', { name: '날짜 선택' });
-    // 재생은 첫날부터 시작하므로 다른 날로 옮겼다가 돌아와야 멈춘다
-    await days.press('End');
-    await days.press('Home');
+  /** 전국을 볼 때 한 지역의 공고를 모은 핀. '수도권' */
+  regionPin(name) {
+    return this.page
+      .getByRole('button', { name: new RegExp(`^${name} \\d+마리 보기$`) })
+      .locator('.pin');
   }
 
   speciesButton(label) {
@@ -90,9 +88,19 @@ export class MapPage {
     if (await toggle.isVisible()) await toggle.click();
   }
 
+  /**
+   * 하단 바의 버튼 하나로 바꾸는 화면에서는 원하는 종류가 나올 때까지 누른다
+   * @param {string} label  '강아지', '고양이'
+   */
   async selectSpecies(label) {
-    await this.openPopover('species-choices');
-    await this.speciesButton(label).click();
+    const cycleButton = this.page.locator('#species-toggle');
+    if (!(await cycleButton.isVisible())) {
+      await this.speciesButton(label).click();
+      return;
+    }
+    if ((await cycleButton.innerText()) === label) return;
+    await cycleButton.click();
+    await this.selectSpecies(label);
   }
 
   /** 휴대폰의 하단 바에서는 원하는 반경이 나올 때까지 버튼을 누른다 */
@@ -110,6 +118,11 @@ export class MapPage {
   async shareMap() {
     await this.openPopover('more-items');
     await this.page.getByRole('button', { name: '지도 공유' }).click();
+  }
+
+  async openAbout() {
+    await this.openPopover('more-items');
+    await this.page.getByRole('button', { name: '지도 정보' }).click();
   }
 
   /** 휴대폰에서는 '더보기'에, 넓은 화면에서는 검색창 옆에, 낮은 화면에서는 현황판에 있다 */

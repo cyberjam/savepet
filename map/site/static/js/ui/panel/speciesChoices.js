@@ -5,3 +5,9 @@ export const SPECIES_CHOICES = [
   { value: SPECIES.DOG, label: '강아지' },
   { value: SPECIES.CAT, label: '고양이' },
 ];
+
+const TURNS = [null, ...SPECIES_CHOICES.map(({ value }) => value)];
+
+/** 휴대폰의 하단 바에서 버튼을 누를 때마다 바뀌는 순서: 전체, 강아지, 고양이 */
+export const nextSpecies = (species) =>
+  TURNS[(TURNS.indexOf(species) + 1) % TURNS.length];

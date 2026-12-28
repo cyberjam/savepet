@@ -121,23 +121,6 @@ test('링크를 열었다가 되돌린 뒤 같은 링크를 다시 열어도 적
   await expect(map.title).toHaveText(`${CROWDED_TOWN} 반경 5km`);
 });
 
-test('최근 2주 재생 중에 공유 링크를 열면 그 조건의 공고를 모두 보여 준다', async ({
-  map,
-  page,
-}) => {
-  await map.searchPlace(CROWDED_TOWN);
-  const count = await map.readCount();
-  const sharedHash = await page.evaluate(() => window.location.hash);
-  await page.getByRole('button', { name: '실종 위치 초기화' }).click();
-  await map.showFirstDay();
-
-  await page.evaluate((hash) => {
-    window.location.hash = hash;
-  }, sharedHash);
-  await expect(map.title).toContainText(CROWDED_TOWN);
-  await expect(map.clusterPin(CROWDED_TOWN, count)).toBeVisible();
-});
-
 test('다시 방문하면 그사이 등록된 공고를 신규로 먼저 보여 준다', async ({
   page,
 }) => {

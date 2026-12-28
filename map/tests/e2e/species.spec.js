@@ -21,7 +21,7 @@ const countPops = (page) =>
 const readPops = (page) => page.evaluate(() => window.popCount);
 
 test('종류는 강아지와 고양이만 고를 수 있다', async ({ map, page }) => {
-  await map.waitUntilReady();
+  await page.setViewportSize({ width: 1366, height: 768 });
   const chips = page.locator('#filter-chips button');
   await expect(chips).toHaveText([/^전체/, /^강아지/, /^고양이/]);
   const counts = await chips.locator('small').allTextContents();
@@ -29,7 +29,6 @@ test('종류는 강아지와 고양이만 고를 수 있다', async ({ map, page
   expect(all).toBe(dogs + cats);
 
   await map.searchPlace(CROWDED_TOWN);
-  await map.openPopover('species-choices');
   await expect(page.locator('#species-choices button')).toHaveText([
     '강아지',
     '고양이',
@@ -45,13 +44,14 @@ animatedTest(
     await expect(face(page)).toHaveCount(0);
     await map.selectSpecies('고양이');
     await expect(face(page)).toBeVisible();
-    await expect.poll(() => readPops(page)).toBe(1);
+    // 버튼을 누르는 차례대로 강아지를 거쳐 고양이가 된다
+    await expect.poll(() => readPops(page)).toBe(2);
     await expect(rays(page)).toHaveCount(0);
 
-    await map.selectSpecies('강아지');
-    await expect.poll(() => readPops(page)).toBe(2);
-    await map.selectSpecies('강아지');
+    await speciesToggle(page).click();
     await expect(face(page)).toHaveCount(0);
+    await speciesToggle(page).click();
+    await expect.poll(() => readPops(page)).toBe(3);
   },
 );
 
