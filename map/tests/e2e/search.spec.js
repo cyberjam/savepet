@@ -1,4 +1,5 @@
 import { CROWDED_TOWN } from './support/sampleSite.js';
+import { LOW_SCREEN } from './support/screens.js';
 import { expect, test } from './support/test.js';
 import { centerOf, drag } from './support/touch.js';
 
@@ -82,7 +83,7 @@ test('되돌리기 알림은 다른 버튼을 누르면 사라진다', async ({ 
   await map.searchPlace(CROWDED_TOWN);
   await page.getByRole('button', { name: '실종 위치 초기화' }).click();
   await expect(map.toast).toContainText('되돌리기');
-  await map.showFirstDay();
+  await map.openPopover('lost-day-choices');
   await expect(map.toast).toBeHidden();
 });
 
@@ -96,7 +97,9 @@ test('지도를 오른쪽 클릭해 실종 위치를 지정할 수 있다', asyn
 });
 
 test('조건 칩을 옆으로 밀면 가려진 칩이 보인다', async ({ map, page }) => {
-  await map.waitUntilReady();
+  await page.setViewportSize(LOW_SCREEN);
+  // 펼친 현황판은 칩 자리까지 쓴다
+  await map.panelHandle.press('Enter');
   const chips = page.locator('#filter-chips .chip');
   const swipeToEnd = async () => {
     const [x, y] = await centerOf(chips.first());

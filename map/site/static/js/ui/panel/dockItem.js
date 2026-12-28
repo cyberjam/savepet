@@ -1,6 +1,6 @@
 import { element, setChildren } from '../dom.js';
 
-/** 휴대폰의 하단 바에서 조건 하나를 고르는 버튼. 고른 값이 있으면 이름 대신 적는다 */
+/** 휴대폰의 하단 바에서 조건 하나를 고르는 버튼. 지금 값을 아이콘 아래에 적는다 */
 export class DockItem {
   #node;
 
@@ -15,10 +15,19 @@ export class DockItem {
     setChildren(node, iconNode, this.#label);
   }
 
-  /** @param {string} value  고르지 않았으면 '' */
-  render(value) {
-    this.#label.textContent = value || this.#name;
-    this.#node.setAttribute('aria-label', `${this.#name} ${value}`.trim());
-    this.#node.classList.toggle('selected', value !== '');
+  /**
+   * @param {string} value
+   * @param {boolean} isSelected  사용자가 고른 값이라 강조할지
+   * @param {string} [hint]       화면 낭독기로 덧붙여 읽을 안내
+   */
+  render(value, isSelected, hint) {
+    const spokenValue = value === this.#name ? '' : value;
+    this.#label.textContent = value;
+    const spokenName = `${this.#name} ${spokenValue}`.trim();
+    this.#node.setAttribute(
+      'aria-label',
+      hint ? `${spokenName}, ${hint}` : spokenName,
+    );
+    this.#node.classList.toggle('selected', isSelected);
   }
 }

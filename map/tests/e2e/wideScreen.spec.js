@@ -62,13 +62,23 @@ test('검색 결과를 검색창 바로 아래에 맞춘다', async ({ map, page
   expect((await results.boundingBox()).x).toBeCloseTo(form.x, 0);
 });
 
-test('재생을 시작해도 버튼이 같은 자리에 있다', async ({ map, page }) => {
+test('실종 위치를 지정하기 전에는 칩과 지역 핀을 함께 보여 준다', async ({
+  map,
+  page,
+}) => {
   await map.waitUntilReady();
-  const playButton = page.locator('#replay-button');
-  const before = await playButton.boundingBox();
-  await playButton.click();
-  await expect(page.locator('#replay-slider')).toBeVisible();
-  expect(await playButton.boundingBox()).toEqual(before);
+  await expect(page.locator('#filter-chips button')).toHaveText([
+    /^전체/,
+    /^강아지/,
+    /^고양이/,
+  ]);
+  await expect(page.locator('.region-name')).toHaveCount(9);
+  await expect(page.locator('#dock')).toBeHidden();
+
+  const zoomHint = page.locator('#panel-lead');
+  await expect(zoomHint).toBeVisible();
+  await map.regionPin('수도권').click();
+  await expect(zoomHint).toBeHidden();
 });
 
 test('하단 바의 공고 버튼은 태블릿에서도 PC 에서도 마리 수를 보여 준다', async ({

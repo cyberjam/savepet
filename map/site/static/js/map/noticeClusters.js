@@ -43,7 +43,7 @@ class ClusterGrid {
     const key = cellKeyOf(position);
     let nearest = null;
     let nearestDistance = CLUSTER_RADIUS_PX ** 2;
-    // 인트로에서는 50ms 마다 모든 공고에 대해 실행되므로 중간 배열을 만들지 않는다
+    // 지도를 옮길 때마다 모든 공고에 대해 실행되므로 중간 배열을 만들지 않는다
     NEIGHBOR_KEY_OFFSETS.forEach((offset) => {
       this.#cells.get(key + offset)?.forEach((cluster) => {
         const distance = squaredDistance(cluster.position, position);

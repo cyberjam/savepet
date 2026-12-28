@@ -16,18 +16,17 @@ export const isWide = ({ width, height }) => width >= 820 && height > 520;
 
 /**
  * 지도를 맞출 때 현황판, 화면 가장자리와 두는 간격.
- * 핀은 가리키는 위치보다 위에 그려지므로, 휴대폰에서 top 은 칩의 아래쪽 끝(118px)보다 크게 둔다.
- * 실종 위치를 지정한 휴대폰에는 칩이 없어 검색창의 아래쪽 끝(64px)보다 크게 둔다.
+ * 핀은 가리키는 위치보다 위에 그려지므로 top 은 검색창의 아래쪽 끝(64px)이나 칩의 아래쪽 끝(118px)보다 크게 둔다.
  */
 const COUNTRY_MARGIN = {
-  wide: { panel: 50, side: 40, top: 150 },
-  landscape: { panel: 12, top: 150, maxTopRatio: 0.4, right: 70, bottom: 16 },
+  wide: { panel: 70, side: 60, top: 192 },
+  landscape: { panel: 50, top: 178, maxTopRatio: 0.56, right: 70, bottom: 12 },
   phone: {
-    panel: 18,
-    side: 14,
-    top: 150,
+    panel: 28,
+    side: 46,
+    top: 130,
     maxTopRatio: 0.3,
-    maxBottomRatio: 0.3,
+    maxBottomRatio: 0.45,
   },
 };
 const SEARCH_MARGIN = {
@@ -94,7 +93,7 @@ const createPadding = (screen, margin) => {
   return phonePadding(screen, margin.phone);
 };
 
-/** 한국 전체를 맞출 때 Leaflet fitBounds 에 넘기는 여백 */
+/** 지역 핀을 모두 보여 줄 때 Leaflet fitBounds 에 넘기는 여백 */
 export const countryPadding = (screen) => createPadding(screen, COUNTRY_MARGIN);
 
 /** 검색 범위를 맞출 때 Leaflet fitBounds 에 넘기는 여백 */

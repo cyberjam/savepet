@@ -28,6 +28,7 @@ const CITY_SHIFTS = [
  * @typedef {object} Situation
  * @property {boolean} hasPlace     실종 위치를 지정했는지
  * @property {boolean} isSheetOpen  공고 상세가 열려 있는지. 이때는 선택한 핀을 가리지 않는다
+ * @property {boolean} isRegionView  지역 이름이 적힌 핀을 보여 주는지(regionPin.js). 이때는 지명을 적지 않는다
  */
 
 /** 실종 위치를 지정한 뒤에 다른 지역까지 보려고 축소했을 때도 어디인지 알 수 있어야 한다 */
@@ -85,5 +86,8 @@ const PRIORITY = [PROVINCE, LARGE_CITY, CITY, DISTRICT, TOWN, STATION, VILLAGE];
 
 export const priorityOf = (style) => PRIORITY.indexOf(style);
 
-export const isShownAt = (zoom, { minZoom = 0, maxZoom = Infinity }) =>
-  zoom >= minZoom && zoom < maxZoom;
+export const isShownAt = (
+  zoom,
+  { minZoom = 0, maxZoom = Infinity },
+  { isRegionView = false } = {},
+) => !isRegionView && zoom >= minZoom && zoom < maxZoom;

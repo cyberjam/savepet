@@ -1,4 +1,5 @@
 import { formatNumber } from '../domain/korean.js';
+import { usesDock } from './dockLayout.js';
 import { button, element, setChildren } from './dom.js';
 import { drawOnChange } from './drawOnChange.js';
 import { icon } from './icons.js';
@@ -62,7 +63,7 @@ const asFilter = (criterion) => ({
   emptyLabel: `${criterion.label} 전체`,
 });
 
-/** 비슷한 순서를 정하는 특징. 전국 공고 수를 적으면 거르는 조건처럼 보이므로 뺀다 */
+/** 실종 위치를 지정한 뒤에는 공고를 걸러 내지 않고 비슷한 순서를 정한다. 전국 공고 수를 적으면 거르는 조건처럼 보이므로 뺀다 */
 const asFeature = (criterion) => ({
   ...criterion,
   emptyLabel: '선택 안 함',
@@ -86,17 +87,19 @@ export class FilterChips {
     const { state, finder } = this.#app;
     this.#drawChips({
       hasPlace: state.place !== null,
+      hasDock: usesDock(state),
       speciesFilters: listSpeciesFilters(this.#app),
       criteria: listAppearanceCriteria(this.#app),
       rejectedCount: finder.rejected().length,
     });
   }
 
-  #replaceChips({ hasPlace, speciesFilters, criteria, rejectedCount }) {
+  #replaceChips(content) {
+    const { hasPlace, hasDock, criteria, rejectedCount } = content;
     const focusedName = this.#findFocusedName();
-    const chips = hasPlace
-      ? this.#createFeatureChips(criteria)
-      : this.#createFilterChips(speciesFilters, criteria);
+    const chips = hasDock
+      ? this.#createDockChips(criteria.map(hasPlace ? asFeature : asFilter))
+      : this.#createBarChips(content.speciesFilters, criteria.map(asFilter));
     const rejectedChip =
       rejectedCount > 0 && this.#createRejectedChip(rejectedCount);
     setChildren(this.#container, rejectedChip, ...chips);
@@ -120,30 +123,25 @@ export class FilterChips {
     control?.focus({ preventScroll: true });
   }
 
-  /**
-   * 실종 위치를 지정한 뒤. 외형 조건은 공고를 걸러 내지 않고 순서에만 쓴다.
-   * 고른 조건을 앞에 두어 옆으로 넘기지 않아도 보이게 한다(전체 보기도 같다)
-   */
-  #createFeatureChips(criteria) {
-    const features = criteria.map(asFeature);
+  /** 하단 바의 특징 버튼을 누르면 뜨는 칩. 종류 버튼은 하단 바에 따로 있다 */
+  #createDockChips(criteria) {
     return [
       element('span', 'chip-caption', '우리 아이 특징'),
-      ...this.#createAppearanceChips(features.filter(hasValue)),
-      ...this.#createAppearanceChips(features.filter(isEmpty)),
+      ...this.#createAppearanceChips(criteria.filter(hasValue)),
+      ...this.#createAppearanceChips(criteria.filter(isEmpty)),
     ];
   }
 
-  /** 전체 보기 */
-  #createFilterChips(speciesFilters, criteria) {
+  /** 검색창 아래에 늘 보이는 칩. 고른 조건을 앞에 두어 옆으로 넘기지 않아도 보이게 한다 */
+  #createBarChips(speciesFilters, criteria) {
     const speciesChips = speciesFilters.map((filter) =>
       createSpeciesChip(filter, (species) => this.#selectSpecies(species)),
     );
-    const filters = criteria.map(asFilter);
     return [
-      ...this.#createAppearanceChips(filters.filter(hasValue)),
+      ...this.#createAppearanceChips(criteria.filter(hasValue)),
       ...speciesChips,
       element('i', 'chip-gap'),
-      ...this.#createAppearanceChips(filters.filter(isEmpty)),
+      ...this.#createAppearanceChips(criteria.filter(isEmpty)),
     ];
   }
 

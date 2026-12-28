@@ -169,22 +169,3 @@ test('핀을 눌러 연 카드는 그 공고만 보여 주고, 닫으면 보던 
   await map.closeSheet();
   expect(await distanceFrom(page, start)).toBeGreaterThan(ROUNDING);
 });
-
-test('재생 중에 지도를 확대하면 모든 공고를 표시하고, 날짜를 골랐으면 전체 보기로 돌아간다', async ({
-  map,
-  page,
-}) => {
-  const totalCount = await map.readCount();
-  const days = page.getByRole('slider', { name: '날짜 선택' });
-  await page.getByRole('button', { name: '최근 2주 공고 재생' }).click();
-  await expect(days).toBeVisible();
-  await page.getByRole('button', { name: '지도 확대' }).click();
-  await expect(days).toBeHidden();
-  expect(await map.readCount()).toBe(totalCount);
-
-  await map.showFirstDay();
-  expect(await map.readCount()).toBeLessThan(totalCount);
-  await page.getByRole('button', { name: '전체 보기' }).click();
-  await expect(days).toBeHidden();
-  expect(await map.readCount()).toBe(totalCount);
-});

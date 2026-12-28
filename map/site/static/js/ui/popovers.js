@@ -40,6 +40,10 @@ export class Popovers {
     window.addEventListener('resize', () => this.#closeHidden());
   }
 
+  get isOpen() {
+    return this.#openToggle !== null;
+  }
+
   close() {
     if (!this.#openToggle) return;
     const toggle = this.#openToggle;

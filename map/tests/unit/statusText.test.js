@@ -9,10 +9,10 @@ import {
   ACTION,
   candidateLabel,
   heldLabel,
-  leadText,
   missingConditionText,
   nearbyStatus,
   nextActions,
+  overviewActions,
   shortHeldLabel,
   summarizeNearby,
 } from '../../site/static/js/ui/panel/statusText.js';
@@ -289,13 +289,9 @@ test('지도에서 빠진 공고가 있으면 후보와 보류 버튼에 함께 
   );
 });
 
-test('안내문은 갱신이 지연될 때만 바뀐다', () => {
-  const leadAt = (meta) => leadText(new DataCoverage({ ...META, ...meta }, ''));
-  const guidance = '보호소에 있는 동물을 발견 위치에 표시했어요';
-  assert.equal(leadAt({}), guidance);
-  assert.equal(leadAt(LAST_NIGHT), guidance);
-  assert.equal(
-    leadAt(DELAYED),
-    '갱신이 지연되고 있어요. 12월 24일 08:36 기준 데이터예요',
-  );
+test('실종 위치를 지정하기 전의 공고 버튼은 위치부터 정하게 한다', () => {
+  const { primary, secondary } = overviewActions(3596);
+  assert.deepEqual([primary.type, primary.shortLabel], ['find-place', '공고']);
+  assert.equal(primary.count, 3596);
+  assert.equal(secondary, null);
 });

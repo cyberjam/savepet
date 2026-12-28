@@ -70,6 +70,10 @@ export class SearchBox {
     this.#input.focus();
   }
 
+  get isFocused() {
+    return document.activeElement === this.#input;
+  }
+
   /** 실종 위치가 바뀐 경우에만 검색을 끝내고, 그 밖에는 입력 중인 글자를 지우지 않는다 */
   render() {
     if (this.#app.state.place !== this.#renderedPlace) {
@@ -97,7 +101,6 @@ export class SearchBox {
 
   /** 지정된 위치의 이름이 그대로 있으면 새 검색으로 보고 입력 안내를 표시한다 */
   #onFocus() {
-    this.#app.replay.pause();
     const { place } = this.#app.state;
     // 일부만 고쳐도 검색할 수 있게 전체 이름으로 바꾼다
     const isPlaceShown = place && this.#input.value === describePlace(place);

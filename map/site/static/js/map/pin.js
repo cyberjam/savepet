@@ -3,7 +3,6 @@ import {
   element,
   isActivationKey,
   prefersReducedMotion,
-  restartAnimation,
   setChildren,
 } from '../ui/dom.js';
 import { drawOnChange } from '../ui/drawOnChange.js';
@@ -16,11 +15,27 @@ const SELECTED_PIN_Z_OFFSET = 2000;
 const OUTSIDE_PIN_Z_OFFSET = -2000;
 
 /** 크기가 없는 마커에 핀을 얹는다. 핀의 크기와 꼬리 위치는 map.css 가 정한다 */
-const createMarker = (notice, node, options) =>
-  L.marker(notice, {
+const createMarker = (position, node, options) =>
+  L.marker(position, {
     icon: L.divIcon({ className: '', iconSize: [0, 0], html: node }),
     ...options,
   });
+
+/** 버튼처럼 누르거나 키보드로 고를 수 있는 마커 */
+export const createButtonMarker = (position, node, { map, onSelect }) => {
+  const marker = createMarker(position, node, {
+    riseOnHover: true,
+    autoPanOnFocus: false,
+  }).addTo(map);
+  // 핀 위에서는 길게 눌러도 탭과 같다
+  marker.on('click contextmenu', onSelect);
+  marker.on('keypress', ({ originalEvent }) => {
+    if (!isActivationKey(originalEvent)) return;
+    originalEvent.preventDefault();
+    onSelect();
+  });
+  return marker;
+};
 
 const applyClasses = (node, classes) =>
   Object.entries(classes).forEach(([name, isOn]) =>
@@ -48,7 +63,7 @@ export class Pin {
   #drawContent = drawOnChange((content) => this.#draw(content));
 
   /** @param {{ map: L.Map, onSelect: () => void }} options */
-  constructor(notice, { map, onSelect }) {
+  constructor(notice, options) {
     this.#node = element(
       'div',
       'pin',
@@ -56,17 +71,7 @@ export class Pin {
       this.#countBadge,
       this.#deadlineBadge,
     );
-    this.#marker = createMarker(notice, this.#node, {
-      riseOnHover: true,
-      autoPanOnFocus: false,
-    }).addTo(map);
-    // 핀 위에서는 길게 눌러도 탭과 같다
-    this.#marker.on('click contextmenu', onSelect);
-    this.#marker.on('keypress', ({ originalEvent }) => {
-      if (!isActivationKey(originalEvent)) return;
-      originalEvent.preventDefault();
-      onSelect();
-    });
+    this.#marker = createButtonMarker(notice, this.#node, options);
   }
 
   /** 지금 이 핀에 묶인 공고 */
@@ -88,11 +93,6 @@ export class Pin {
   pop(delayMs) {
     this.#node.style.setProperty('animation-delay', `${delayMs}ms`);
     this.#node.classList.add('pop');
-  }
-
-  /** 공고가 늘어났을 때 잠깐 커지는 효과 */
-  bump() {
-    restartAnimation(this.#node, 'bump');
   }
 
   #draw({ classes, sizePx, countLabel, deadlineLabel, ariaLabel }) {
@@ -119,14 +119,4 @@ export const createSelectedMarker = (notice) => {
     keyboard: false,
     interactive: false,
   });
-};
-
-/** 잠깐 떠올랐다 사라지는 핀. 신규 공고 소개와 재생에서 쓴다 */
-export const createBubble = (notice, delayMs) => {
-  const burst = element('i', 'burst');
-  const pin = element('div', 'pin bubble', burst, createNoticeFace(notice));
-  [burst, pin].forEach(({ style }) =>
-    style.setProperty('animation-delay', `${delayMs}ms`),
-  );
-  return element('div', 'leaflet-marker-icon', pin);
 };

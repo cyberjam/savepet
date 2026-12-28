@@ -1,5 +1,6 @@
 /** 지도 화면. 보이는 범위를 맞추고, 사용자가 지도를 조작하면 알린다 */
-import { METERS_PER_KM } from '../domain/geo.js';
+import { mainBounds, METERS_PER_KM } from '../domain/geo.js';
+import { REGIONS } from '../domain/regionGroup.js';
 import { BaseMapLayer, MAX_ZOOM } from './baseMapLayer.js';
 import { DoubleTap } from './doubleTap.js';
 import { DragZoom } from './dragZoom.js';
@@ -10,6 +11,7 @@ import { onMapThemeChange, readMapTheme } from './mapTheme.js';
 import { MapTouches } from './mapTouches.js';
 import { findSplitZoom } from './noticeClusters.js';
 import { PlaceNameLayer } from './placeNameLayer.js';
+import { REGION_VIEW_MAX_ZOOM } from './regionView.js';
 import {
   centerOffset,
   countryPadding,
@@ -22,10 +24,11 @@ import {
 const MAP_OPTIONS = {
   zoomControl: false,
   attributionControl: false,
-  minZoom: 5.5,
+  /** 폭 568px 휴대폰을 가로로 들어도 전국이 보인다 */
+  minZoom: 5.1,
   maxZoom: MAX_ZOOM,
   /** 검색 범위를 남은 자리에 맞춰 크게 보여 준다. 간격이 넓으면 몇 px 만 모자라도 반경 원이 확 작아진다 */
-  zoomSnap: 0.25,
+  zoomSnap: 0.1,
   /** 기본값(4)이면 묶음 핀을 눌러 그보다 많이 확대할 때 움직임 없이 화면이 바로 바뀐다 */
   zoomAnimationThreshold: MAX_ZOOM,
   wheelPxPerZoomLevel: 90,
@@ -37,26 +40,24 @@ const MAP_OPTIONS = {
   /** 한국 주변을 벗어나지 않게 한다. 더 좁히면 현황판을 피해 전국을 맞출 수 없어 제주도가 가려진다 */
   maxBounds: [
     [28, 110],
-    [42.5, 139],
+    [45, 139],
   ],
   maxBoundsViscosity: 0.7,
   /** 길게 누르기는 손을 뗄 때 판단한다(longPress.js) */
   tapHold: false,
 };
 
-/** 남서쪽과 북동쪽 모서리의 [위도, 경도] */
-const COUNTRY_BOUNDS = [
-  [33.15, 126],
-  [38.45, 129.5],
-];
-
 /** 검색 범위가 좁아도 주변 지명이 보이게 이보다 확대하지 않는다 */
 const SEARCH_AREA_MAX_ZOOM = 14;
 
+/** 큰 모니터에서도 지역 핀을 보여 준다 */
+const COUNTRY_MAX_ZOOM = REGION_VIEW_MAX_ZOOM - 0.1;
+
+/** 지역 핀을 눌렀을 때의 줌. 이보다 낮으면 다시 지역별로 모이고, 높으면 어느 지역인지 알기 어렵다 */
+const REGION_ZOOM = { minZoom: REGION_VIEW_MAX_ZOOM, maxZoom: 11 };
+
 /** 버튼을 한 번 누르거나 지도를 더블 탭할 때 바뀌는 줌 */
 const ZOOM_STEP = 1;
-
-const PRESS_EVENTS = ['pointerdown', 'wheel'];
 
 /** 지도를 다시 맞춰 달라고 알리는 이벤트 */
 const REFIT_NEEDED = 'refitneeded';
@@ -130,11 +131,12 @@ export class MapView {
     else this.#moveTo(view);
   }
 
-  /** 한국 전체가 보이게 맞춘다 */
+  /** 지역 핀이 모두 보이게 전국을 맞춘다 */
   showCountry(motion) {
-    const bounds = L.latLngBounds(COUNTRY_BOUNDS);
+    const bounds = L.latLngBounds(REGIONS);
     const padding = countryPadding(this.#screen);
-    this.#fit(bounds, this.#viewFitting(bounds, padding), motion);
+    const limits = { maxZoom: COUNTRY_MAX_ZOOM };
+    this.#fit(bounds, this.#viewFitting(bounds, padding, limits), motion);
   }
 
   /**
@@ -149,6 +151,13 @@ export class MapView {
     const padding = searchAreaPadding(this.#screen);
     const limits = { maxZoom: SEARCH_AREA_MAX_ZOOM };
     this.#fit(place, this.#viewFitting(bounds, padding, limits), motion);
+  }
+
+  /** 키보드로 누른 핀은 확대하면 사라진다. 이어서 다음 핀으로 옮겨 갈 수 있게 지도에 초점을 둔다 */
+  keepKeyboardFocus() {
+    if (document.activeElement.matches(':focus-visible')) {
+      this.leaflet.getContainer().focus({ preventScroll: true });
+    }
   }
 
   #fit(target, view, motion) {
@@ -167,6 +176,13 @@ export class MapView {
     const padding = pinsPadding(this.#screen);
     const limits = { minZoom: this.#findSplitZoom(notices) };
     this.#moveTo(this.#viewFitting(bounds, padding, limits));
+  }
+
+  /** 한 지역의 공고가 모여 있는 범위로 확대한다 */
+  zoomToRegion(notices) {
+    const bounds = L.latLngBounds(mainBounds(notices));
+    const padding = pinsPadding(this.#screen);
+    this.#moveTo(this.#viewFitting(bounds, padding, REGION_ZOOM));
   }
 
   #findSplitZoom(notices) {
@@ -281,14 +297,6 @@ export class MapView {
   /** 핀이 아닌 곳을 눌렀을 때 */
   onBackgroundTap(listener) {
     this.leaflet.on('click', () => listener());
-  }
-
-  /** 손가락이나 마우스가 지도에 닿았을 때. 지도가 아직 움직이지 않았어도 알린다 */
-  onPress(listener) {
-    const container = this.leaflet.getContainer();
-    PRESS_EVENTS.forEach((type) =>
-      container.addEventListener(type, () => listener(), { passive: true }),
-    );
   }
 
   /** 사용자가 지도를 끌거나 확대·축소하기 시작했을 때. 코드로 옮길 때는 알리지 않는다(mapMotion.js) */

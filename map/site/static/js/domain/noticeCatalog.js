@@ -1,4 +1,5 @@
 import { ClosedNotice } from './closedNotice.js';
+import { addDays, dayRange } from './dates.js';
 import { shortenRegion } from './korean.js';
 import { toDistrictName } from './place.js';
 import { ProtectedNotice } from './protectedNotice.js';
@@ -13,6 +14,10 @@ const compareForDisplay = (a, b) =>
   Number(a.isPhotoHidden) - Number(b.isPhotoHidden) ||
   a.noticeStart.localeCompare(b.noticeStart) ||
   a.displayOrder - b.displayOrder;
+
+/** 이른 아침에는 그날 공고가 거의 없으므로, 이만큼 모인 날을 신규 공고의 기준으로 삼는다 */
+const MIN_FEATURED_COUNT = 10;
+const RECENT_DAYS = 14;
 
 /** 한 빌드의 공고 전체. 화면이 떠 있는 동안 바뀌지 않는다 */
 export class NoticeCatalog {
@@ -52,7 +57,15 @@ export class NoticeCatalog {
     return this.#noticesById.get(noticeId);
   }
 
-  countOnDay(day) {
+  /** 신규 공고 수를 보여 줄 날 */
+  get featuredDay() {
+    const { lastDay } = this.meta;
+    const recentDays = dayRange(addDays(lastDay, 1 - RECENT_DAYS), lastDay);
+    const isBusyDay = (day) => this.#countOnDay(day) >= MIN_FEATURED_COUNT;
+    return recentDays.reverse().find(isBusyDay) ?? lastDay;
+  }
+
+  #countOnDay(day) {
     return this.notices.filter(({ noticeStart }) => noticeStart === day).length;
   }
 

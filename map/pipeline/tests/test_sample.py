@@ -83,7 +83,7 @@ def test_notices_are_scattered_nationwide(core):
 
 
 def test_enough_notices_start_today_and_the_rest_are_spread_out(core):
-    """화면은 10건 이상 등록된 최근 날짜를 소개하고, 최근 2주의 등록 과정을 재생한다."""
+    """화면은 10건 이상 등록된 최근 날짜의 신규 공고 수를 보여 준다."""
     starts = Counter(notice["noticeStart"] for notice in core["notices"])
     assert starts[TODAY] >= 10
     assert len(starts) >= 8

@@ -1,6 +1,7 @@
 /*
- * 실종 위치를 지정한 뒤의 화면(#app.has-place). 지도를 넓게 보여 주려고 현황판 대신 하단 바를 띄우고,
- * 조건은 버튼을 누를 때만 펼친다(popovers.js). 낮은 화면은 현황판을 그대로 쓴다.
+ * 휴대폰의 화면과, 넓은 화면에서 실종 위치를 지정한 뒤의 화면(#app.has-dock, dockLayout.js).
+ * 지도를 넓게 보여 주려고 현황판 대신 하단 바를 띄우고, 조건은 버튼을 누를 때만 펼친다(popovers.js).
+ * 낮은 화면은 현황판을 그대로 쓴다.
  * 휴대폰에만 해당하는 모양은 dockPhone.css, 넓은 화면의 모양은 wideScreen.css 에 있다.
  */
 
@@ -9,6 +10,8 @@
 #rejected-button,
 #guide-button,
 .lost-day > svg:first-child,
+#start-search > svg,
+.has-dock #panel-lead,
 .short-label {
   display: none;
 }
@@ -25,18 +28,18 @@
 }
 
 @media (min-height: 521px) {
-  .has-place {
+  .has-dock {
     --dock-height: 54px;
     --dock-width: 480px;
   }
 
   /* ── 하단 바와 그 위의 안내 ── 사이의 빈 자리는 지도로 이어진다 */
 
-  .has-place:not(.sheet-open) #status-panel {
+  .has-dock:not(.sheet-open) #status-panel {
     display: flex;
   }
 
-  .has-place #status-panel {
+  .has-dock #status-panel {
     flex-wrap: wrap;
     justify-content: center;
     max-width: var(--dock-width);
@@ -49,88 +52,118 @@
     pointer-events: none;
   }
 
-  .has-place #status-panel > *,
-  .has-place #marked-notices button,
-  .has-place #nearby-controls > * {
+  .has-dock #status-panel > *,
+  .has-dock #marked-notices button,
+  .has-dock #nearby-controls > * {
     pointer-events: auto;
   }
 
-  .has-place #panel-handle {
+  .has-dock #panel-handle,
+  #app:not(.has-place) #guide-button {
     display: none;
   }
 
-  .has-place #update-button {
+  .has-dock #update-button {
     flex: 1 0 100%;
     order: -2;
     border-radius: var(--radius-pill);
   }
 
-  .has-place #marked-notices,
-  .has-place #nearby-controls {
+  .has-dock #marked-notices,
+  .has-dock #nearby-controls {
     display: contents;
   }
 
-  .has-place #panel-summary,
-  .has-place #secondary-action,
-  .has-place #rejected-button,
-  .has-place #marked-notices button {
+  .has-dock #panel-summary,
+  .has-dock #secondary-action,
+  .has-dock #rejected-button,
+  .has-dock #marked-notices button {
     min-height: var(--touch-target);
     padding: 4px 14px;
     border-radius: var(--radius-pill);
     font-size: var(--text-label);
   }
 
-  .has-place #secondary-action.opens-guide {
+  .has-dock #secondary-action.opens-guide {
     display: none;
   }
 
-  .has-place #marked-notices button,
-  .has-place #rejected-button {
+  .has-dock #marked-notices button,
+  .has-dock #rejected-button {
     flex: none;
     order: -1;
     padding-inline: 12px;
   }
 
   /* 화면 낭독기로는 읽는다 */
-  .has-place .label-prefix {
+  .has-dock .label-prefix {
     position: absolute;
     clip-path: inset(50%);
   }
 
-  .has-place .wide-label {
+  .has-dock .wide-label {
     display: none;
   }
 
-  .has-place .short-label {
+  .has-dock .short-label {
     display: inline;
   }
 
-  .has-place #candidates-button {
+  .has-dock #candidates-button {
     padding-left: 5px;
   }
 
-  .has-place #candidates-button > span {
+  .has-dock #candidates-button > span {
     width: 32px;
     height: 32px;
   }
 
-  /* 누르는 버튼이 아니어서 작게 둔다 */
-  .has-place #panel-summary {
+  /* ── 실종 위치를 지정하기 전의 시작 버튼 ── */
+
+  .has-dock #start-search {
+    position: static;
     display: flex;
+    gap: 5px;
+    align-items: center;
+    min-height: var(--touch-target);
+    margin: 0;
+    padding: 4px 18px 4px 14px;
+    border-radius: var(--radius-pill);
+    box-shadow: 0 6px 22px var(--color-shadow);
+    font-size: var(--text-action);
+  }
+
+  .has-dock #start-search[hidden] {
+    display: none;
+  }
+
+  .has-dock #start-search > svg {
+    display: block;
+  }
+
+  /* 하단 바의 위쪽 끝에 걸친 마리 수가 시작 버튼에 붙지 않게 한다 */
+  .has-dock:not(.has-place) #dock {
+    margin-top: 6px;
+  }
+
+  /* 누르는 버튼이 아니어서 작게 둔다 */
+  .has-dock #panel-summary {
+    display: flex;
+    align-self: center;
     min-height: 30px;
     padding: 3px 12px;
     font-size: 12.5px;
   }
 
-  .has-place #panel-status {
+  .has-dock #panel-status {
     color: var(--color-text);
     font-size: inherit;
   }
 
   /* 제목은 검색창과 반경 버튼에, 마리 수는 확인 버튼에, 물음은 빨간 점으로 보인다. 화면 낭독기로는 읽는다 */
-  .has-place #panel-title,
-  .has-place #panel-count,
-  .has-place #condition-question {
+  .has-dock #panel-title,
+  .has-dock #panel-count,
+  .has-dock #condition-question {
     position: absolute;
     width: 1px;
     height: 1px;
@@ -139,7 +172,7 @@
     white-space: nowrap;
   }
 
-  .has-place #dock {
+  .has-dock #dock {
     position: relative;
     display: flex;
     align-items: center;
@@ -150,22 +183,22 @@
     transition: width 0.22s ease-out;
   }
 
-  .has-place #rejected-button {
+  .has-dock #rejected-button {
     display: block;
     font-weight: 700;
   }
 
-  .has-place #rejected-chip {
+  .has-dock #rejected-chip {
     display: none;
   }
 
-  .has-place .control-row {
+  .has-dock .control-row {
     display: contents;
   }
 
   /* ── 하단 바의 버튼 ── */
 
-  .has-place .dock-item {
+  .has-dock .dock-item {
     position: relative;
     display: flex;
     flex: 1 1 0;
@@ -186,40 +219,39 @@
   }
 
   /* 날짜는 줄이면 뜻이 달라진다 */
-  .has-place #lost-day {
+  .has-dock #lost-day {
     min-width: max-content;
   }
 
-  .has-place .dock-item > svg:first-child {
+  .has-dock .dock-item > svg:first-child {
     display: block;
     flex: none;
     width: 20px;
     height: 20px;
   }
 
-  .has-place .lost-day > svg:not(:first-child) {
+  .has-dock .lost-day > svg:not(:first-child) {
     display: none;
   }
 
-  .has-place .dock-item span {
+  .has-dock .dock-item span {
     max-width: 100%;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
   }
 
-  /* 반경은 늘 값이 있어 강조하지 않는다 */
-  .has-place .dock-item.selected:not(#radius-button) {
+  .has-dock .dock-item.selected {
     color: var(--color-accent-text);
   }
 
-  .has-place .dock-item[aria-expanded='true'] {
+  .has-dock .dock-item[aria-expanded='true'] {
     background: var(--color-accent-wash);
   }
 
   /* 아직 고르지 않은 필수 조건 */
-  .has-place #species-toggle:not(.selected)::after,
-  .has-place #lost-day:not(.selected)::after {
+  .has-dock.has-place #species-toggle:not(.selected)::after,
+  .has-dock.has-place #lost-day:not(.selected)::after {
     content: '';
     position: absolute;
     top: 4px;
@@ -232,7 +264,7 @@
 
   /* ── 다음 행동 ── 조건 버튼과 같은 모양에 마리 수를 배지로 얹는다 */
 
-  .has-place #primary-action {
+  .has-dock #primary-action {
     position: relative;
     display: flex;
     flex: 1 1 0;
@@ -252,17 +284,17 @@
     white-space: nowrap;
   }
 
-  .has-place #primary-action > svg {
+  .has-dock #primary-action > svg {
     display: block;
     flex: none;
   }
 
-  .has-place #primary-action[data-count]::before {
+  .has-dock #primary-action[data-count]::before {
     content: attr(data-count);
     position: absolute;
     top: 3px;
 
-    /* 세 자리 수여도 하단 바 밖으로 나가지 않게 오른쪽을 맞춘다 */
+    /* 두 자리 수여도 하단 바 밖으로 나가지 않게 오른쪽을 맞춘다 */
     right: max(2px, 50% - 27px);
     box-sizing: border-box;
     min-width: 18px;
@@ -276,42 +308,31 @@
     text-align: center;
   }
 
-  .has-place #primary-action::after {
+  /* 세 자리 수부터는 아이콘을 가리므로 하단 바의 위쪽 끝에 걸친다 */
+  .has-dock #primary-action.has-long-count::before {
+    top: -13px;
+    right: 50%;
+    transform: translateX(50%);
+  }
+
+  .has-dock #primary-action::after {
     content: attr(data-short-label);
   }
 
-  .has-place #primary-action span {
+  .has-dock #primary-action span {
     position: absolute;
     clip-path: inset(50%);
   }
 
   /* ── 버튼을 누르면 뜨는 선택지 ── */
 
-  .has-place #species-choices,
-  .has-place #radius-choices,
-  .has-place #filter-chips {
+  .has-dock #species-choices,
+  .has-dock #radius-choices,
+  .has-dock #filter-chips {
     display: none;
   }
 
-  .has-place #species-choices.open {
-    position: absolute;
-    bottom: calc(100% + 8px);
-    left: 0;
-    display: flex;
-    padding: 5px;
-    border-radius: var(--radius-sheet);
-    background: var(--color-surface);
-    box-shadow: 0 6px 22px var(--color-shadow);
-  }
-
-  .has-place .choice-group button {
-    min-width: 58px;
-    padding: 0 14px;
-    border-radius: 17px;
-    font-size: var(--text-body);
-  }
-
-  .has-place:not(.searching) #filter-chips.open {
+  .has-dock:not(.searching) #filter-chips.open {
     position: fixed;
     right: var(--map-right);
     bottom: calc(var(--edge-bottom) + var(--dock-height) + 8px);
@@ -327,16 +348,16 @@
     box-shadow: 0 6px 22px var(--color-shadow);
   }
 
-  .has-place #filter-chips:focus {
+  .has-dock #filter-chips:focus {
     outline: none;
   }
 
-  .has-place #filter-chips .chip:not(.selected) {
+  .has-dock #filter-chips .chip:not(.selected) {
     background: var(--color-surface-soft);
   }
 
   /* 한 줄에 모두 놓는다. 고른 값이 길면 그 칩만 줄인다 */
-  .has-place #filter-chips .chip {
+  .has-dock #filter-chips .chip {
     flex: 1 0 auto;
     justify-content: center;
     gap: 3px;
@@ -344,22 +365,22 @@
     box-shadow: none;
   }
 
-  .has-place #filter-chips .chip.selected {
+  .has-dock #filter-chips .chip.selected {
     flex-shrink: 1;
     min-width: 40px;
     padding: 0 6px;
   }
 
-  .has-place #filter-chips .chip.selected > svg {
+  .has-dock #filter-chips .chip.selected > svg {
     display: none;
   }
 
-  .has-place #filter-chips .chip span {
+  .has-dock #filter-chips .chip span {
     overflow: hidden;
     text-overflow: ellipsis;
   }
 
-  .has-place .chip-caption {
+  .has-dock .chip-caption {
     position: absolute;
     top: 12px;
     left: 14px;
@@ -368,19 +389,20 @@
   }
 
   /* 선택지가 안내와 겹쳐 보이지 않게 한다. 달라진 마리 수는 화면 낭독기로 계속 알린다 */
-  .has-place:has(.open:not(#more-items)) #panel-summary {
+  .has-dock:has(.open:not(#more-items)) #panel-summary {
     opacity: 0;
     pointer-events: none;
   }
 
-  .has-place:has(.open:not(#more-items)) #marked-notices,
-  .has-place:has(.open:not(#more-items)) #rejected-button,
-  .has-place:has(.open:not(#more-items)) #secondary-action {
+  .has-dock:has(.open:not(#more-items)) #start-search,
+  .has-dock:has(.open:not(#more-items)) #marked-notices,
+  .has-dock:has(.open:not(#more-items)) #rejected-button,
+  .has-dock:has(.open:not(#more-items)) #secondary-action {
     visibility: hidden;
   }
 
   /* 특징은 이어서 고르므로 알림이 선택지를 가리지 않게 한다 */
-  .has-place:has(#filter-chips.open) #toast {
+  .has-dock:has(#filter-chips.open) #toast {
     top: calc(var(--edge-top) + var(--search-height) + 12px);
     bottom: auto;
   }

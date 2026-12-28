@@ -1,5 +1,6 @@
 import { LARGEST_RADIUS_KM, RADIUS_STEPS_KM } from '../../config.js';
 import { countAppearance } from '../../domain/appearance.js';
+import { formatNumber } from '../../domain/korean.js';
 import { SPECIES_LABEL } from '../../domain/notice.js';
 import { nextRadius } from '../../domain/searchRadius.js';
 import { ChoiceGroup } from './choiceGroup.js';
@@ -7,14 +8,9 @@ import { DockItem } from './dockItem.js';
 import { element } from '../dom.js';
 import { icon } from '../icons.js';
 import { LostDayPicker } from './lostDayPicker.js';
-import { SPECIES_CHOICES } from './speciesChoices.js';
+import { nextSpecies, SPECIES_CHOICES } from './speciesChoices.js';
 import { SpeciesIcon } from './speciesIcon.js';
-import {
-  ACTION,
-  missingConditionText,
-  nextActions,
-  rejectedLabel,
-} from './statusText.js';
+import { ACTION, rejectedLabel } from './statusText.js';
 
 /** 폭을 아끼려고 단위는 마지막 버튼에만 붙인다 */
 const RADIUS_CHOICES = RADIUS_STEPS_KM.map((radiusKm) => ({
@@ -25,13 +21,17 @@ const RADIUS_CHOICES = RADIUS_STEPS_KM.map((radiusKm) => ({
 
 const ACTION_ICONS = {
   [ACTION.REVIEW]: 'notice',
+  [ACTION.FIND_PLACE]: 'notice',
   [ACTION.WIDEN]: 'range',
   [ACTION.GUIDE]: 'phone',
 };
 
 const ACTION_ICON_SIZE = 20;
 
-/** 실종 위치를 지정한 뒤의 조건 선택과 다음 행동 */
+/** 이만큼부터는 세 자리라 아이콘을 가린다 */
+const LONG_COUNT = 100;
+
+/** 조건 선택과 다음 행동. 휴대폰에서는 실종 위치를 지정하기 전에도 하단 바로 보여 준다(dockLayout.js) */
 export class NearbyControls {
   #app;
 
@@ -46,7 +46,7 @@ export class NearbyControls {
   /** 하단 바가 있는 화면에서만 보인다. 다른 화면에서는 조건 칩 앞에 있다(filterChips.js) */
   #rejectedButton = document.getElementById('rejected-button');
 
-  /** 지금 버튼에 연결된 동작. nextActions 의 결과 */
+  /** 지금 버튼에 연결된 동작. nextActions 나 overviewActions 의 결과 */
   #actions;
 
   #speciesChoices;
@@ -60,7 +60,9 @@ export class NearbyControls {
   /** 넓은 화면의 하단 바는 종류 버튼을 펼쳐 놓아 아이콘이 따로 있다 */
   #wideSpeciesIcon = new SpeciesIcon();
 
-  #speciesItem = new DockItem(document.getElementById('species-toggle'), {
+  #speciesButton = document.getElementById('species-toggle');
+
+  #speciesItem = new DockItem(this.#speciesButton, {
     iconNode: this.#speciesIcon.node,
     name: '종류',
   });
@@ -85,7 +87,7 @@ export class NearbyControls {
       {
         iconNode: this.#wideSpeciesIcon.node,
         choices: SPECIES_CHOICES,
-        onSelect: (species) => app.toggleSpecies(species),
+        onSelect: (species) => this.#toggleSpecies(species),
       },
     );
     this.#radiusChoices = new ChoiceGroup(
@@ -96,36 +98,56 @@ export class NearbyControls {
         onSelect: (radiusKm) => app.setRadius(radiusKm),
       },
     );
-    this.#radiusButton.addEventListener('click', () =>
-      app.setRadius(nextRadius(app.state.radiusKm)),
-    );
     this.#lostDayPicker = new LostDayPicker(app);
-    this.#primaryButton.addEventListener('click', () =>
-      this.#run(this.#actions.primary),
+    this.#connectButtons();
+  }
+
+  #connectButtons() {
+    const onClick = (button, action) =>
+      button.addEventListener('click', () => action());
+    onClick(this.#speciesButton, () =>
+      this.#app.setSpecies(nextSpecies(this.#app.state.species)),
     );
-    this.#secondaryButton.addEventListener('click', () =>
-      this.#run(this.#actions.secondary),
-    );
-    this.#rejectedButton.addEventListener('click', () => app.openRejected());
+    onClick(this.#radiusButton, () => this.#widenRadius());
+    onClick(this.#primaryButton, () => this.#run(this.#actions.primary));
+    onClick(this.#secondaryButton, () => this.#run(this.#actions.secondary));
+    onClick(this.#rejectedButton, () => this.#app.openRejected());
   }
 
   hide() {
     this.#node.hidden = true;
   }
 
-  /** @param {object} nearby  summarizeNearby 의 결과 */
-  render(nearby) {
+  /**
+   * @param {object} options
+   * @param {string} options.question  고르지 않은 조건을 묻는 말. 없으면 ''
+   * @param {object} options.actions   nextActions 나 overviewActions 의 결과
+   */
+  render({ question, actions }) {
     const { state, finder } = this.#app;
     this.#node.hidden = false;
-    this.#renderQuestion(missingConditionText(state));
+    this.#renderQuestion(question);
     this.#speciesChoices.render(state.species);
     this.#speciesIcon.render(state.species);
     this.#wideSpeciesIcon.render(state.species);
     this.#radiusChoices.render(state.radiusKm);
     this.#lostDayPicker.render();
     this.#renderDockItems(state);
-    this.#renderActions(nextActions(nearby));
+    this.#renderActions(actions);
     this.#renderRejected(finder.rejected().length);
+  }
+
+  /** 선택된 종류를 다시 누르면 선택을 해제한다 */
+  #toggleSpecies(selected) {
+    const { species } = this.#app.state;
+    this.#app.setSpecies(species === selected ? null : selected);
+  }
+
+  /** 반경은 실종 위치가 있어야 정할 수 있다 */
+  #widenRadius() {
+    const { place, radiusKm } = this.#app.state;
+    if (place) this.#app.setRadius(nextRadius(radiusKm));
+    else this.#app.searchBox.focus();
   }
 
   #renderRejected(count) {
@@ -133,20 +155,30 @@ export class NearbyControls {
     this.#rejectedButton.textContent = rejectedLabel(count);
   }
 
-  #renderDockItems({ species, radiusKm, appearance }) {
+  #renderDockItems({ place, species, radiusKm, appearance }) {
     const featureCount = countAppearance(appearance);
-    this.#speciesItem.render(SPECIES_LABEL[species] ?? '');
-    this.#radiusItem.render(`${radiusKm}km`);
-    this.#featuresItem.render(featureCount > 0 ? `${featureCount}개` : '');
+    const hasFeatures = featureCount > 0;
+    this.#speciesItem.render(
+      SPECIES_LABEL[species] ?? '전체',
+      species !== null,
+    );
+    if (place) this.#radiusItem.render(`${radiusKm}km`, false);
+    else
+      this.#radiusItem.render('전국', false, '실종 위치를 지정하면 변경 가능');
+    this.#featuresItem.render(
+      hasFeatures ? `${featureCount}개` : '특징',
+      hasFeatures,
+    );
   }
 
   /** 하단 바에서는 아이콘과 마리 수를 함께 보여 준다(dock.css, wideScreen.css) */
   #renderPrimary({ type, label, shortLabel, count }) {
     const { classList, dataset } = this.#primaryButton;
     classList.toggle('opens-guide', type === ACTION.GUIDE);
+    classList.toggle('has-long-count', count >= LONG_COUNT);
     dataset.shortLabel = shortLabel;
     if (count === undefined) delete dataset.count;
-    else dataset.count = count;
+    else dataset.count = formatNumber(count);
     this.#primaryButton.setAttribute(
       'aria-label',
       count === undefined ? label : `${label}, ${count}마리`,
@@ -174,6 +206,7 @@ export class NearbyControls {
 
   #run({ type, radiusKm }) {
     if (type === ACTION.GUIDE) this.#app.openGuide();
+    else if (type === ACTION.FIND_PLACE) this.#app.searchBox.focus();
     else if (type === ACTION.WIDEN) this.#app.setRadius(radiusKm);
     else this.#app.openNearby();
   }

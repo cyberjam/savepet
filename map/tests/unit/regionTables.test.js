@@ -16,6 +16,7 @@ import {
   GWANGJU_METROPOLIS,
   PROVINCE_NAMES,
 } from '../../site/static/js/domain/placeAliases.js';
+import { REGIONS } from '../../site/static/js/domain/regionGroup.js';
 
 const readData = (path) =>
   JSON.parse(readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8'));
@@ -54,4 +55,9 @@ test('옛 광주광역시의 자치구는 자료에서 같은 시·도에 속한
   );
   assert.equal(wards.length, 5);
   assert.deepEqual(districts.filter(isGwangjuDistrict), wards);
+});
+
+test('전국을 볼 때의 지역은 모든 시·도를 한 번씩 나눠 맡는다', () => {
+  const assigned = REGIONS.flatMap((region) => region.provinces);
+  assert.deepEqual(assigned.sort(), provinces);
 });

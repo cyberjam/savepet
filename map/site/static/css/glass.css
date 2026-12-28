@@ -1,5 +1,5 @@
 /*
- * 지도 위에 띄우는 바와 버튼의 유리 바탕. 색과 테두리의 빛은 tokens.css 에 있다.
+ * 지도 위에 띄우는 바와 버튼의 반투명 바탕. 색과 테두리는 tokens.css 에 있다.
  * 지도를 거의 가리는 낮은 화면과, 읽을 글이 많은 카드와 선택지는 불투명하게 둔다.
  * 흐림 값은 iOS 17 이하의 사파리가 변수를 읽지 못해 직접 적는다.
  */
@@ -15,43 +15,42 @@
 }
 
 @media (min-height: 521px) {
-  .has-place #dock,
-  .has-place #panel-summary,
-  .has-place #secondary-action,
-  .has-place #rejected-button,
-  .has-place #marked-notices button {
+  .has-dock #dock,
+  .has-dock #panel-summary,
+  .has-dock #secondary-action,
+  .has-dock #rejected-button,
+  .has-dock #marked-notices button {
     background: var(--glass-fill);
     box-shadow:
       var(--glass-rim),
       0 6px 22px var(--color-shadow);
-    -webkit-backdrop-filter: blur(22px) saturate(1.8);
-    backdrop-filter: blur(22px) saturate(1.8);
+    -webkit-backdrop-filter: blur(22px);
+    backdrop-filter: blur(22px);
   }
 }
 
 @media (max-width: 819px) and (min-height: 521px) {
-  .has-place #search-form {
+  .has-dock #search-form {
     background: var(--glass-fill);
     box-shadow:
       var(--glass-rim),
       0 6px 22px var(--color-shadow);
-    -webkit-backdrop-filter: blur(22px) saturate(1.8);
-    backdrop-filter: blur(22px) saturate(1.8);
+    -webkit-backdrop-filter: blur(22px);
+    backdrop-filter: blur(22px);
   }
 }
 
 @media (min-width: 820px) and (min-height: 521px) {
   #search-form::before,
   #more-items,
-  #app:not(.has-place) #status-panel::before,
+  #app:not(.has-dock) #status-panel::before,
   #panel-lead,
-  #replay-slider,
   #zoom-controls {
     background: var(--glass-fill);
     box-shadow:
       var(--glass-rim),
       0 6px 22px var(--color-shadow);
-    -webkit-backdrop-filter: blur(22px) saturate(1.8);
-    backdrop-filter: blur(22px) saturate(1.8);
+    -webkit-backdrop-filter: blur(22px);
+    backdrop-filter: blur(22px);
   }
 }

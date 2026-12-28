@@ -46,8 +46,11 @@ export class AboutDialog {
     });
   }
 
+  get isOpen() {
+    return this.#dialog.open;
+  }
+
   #open() {
-    this.#app.replay.pause();
     setChildren(this.#dialog, this.#createContent());
     this.#dialog.showModal();
     this.#dialog.scrollTop = 0;

@@ -41,8 +41,8 @@ const DESKTOP = {
 
 test('세로 화면에서는 위쪽 검색창과 아래쪽 현황판을 피한다', () => {
   assert.deepEqual(countryPadding(PHONE), {
-    paddingTopLeft: [14, 150],
-    paddingBottomRight: [14, 180],
+    paddingTopLeft: [46, 130],
+    paddingBottomRight: [46, 190],
   });
   assert.deepEqual(searchAreaPadding(PHONE), {
     paddingTopLeft: [22, 78],
@@ -99,8 +99,8 @@ test('넓은 화면에서는 위쪽 검색창과 아래쪽 하단 바, 오른쪽
 
 test('가로 휴대폰에서는 왼쪽 현황판을 피한다', () => {
   assert.deepEqual(countryPadding(LANDSCAPE_PHONE), {
-    paddingTopLeft: [376, 144],
-    paddingBottomRight: [70, 16],
+    paddingTopLeft: [414, 178],
+    paddingBottomRight: [70, 12],
   });
 });
 

@@ -74,8 +74,6 @@ const ICONS = {
     path: 'M17.5 9a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0ZM12 14.5V22M8.5 18.5h7',
     style: OUTLINED,
   },
-  play: { path: 'M8 5.2v13.6L19 12 8 5.2Z', style: FILLED },
-  pause: { path: 'M7 5h3.5v14H7zM13.5 5H17v14h-3.5z', style: FILLED },
   close: { path: 'M6 6l12 12M18 6 6 18', style: OUTLINED },
   share: {
     path:

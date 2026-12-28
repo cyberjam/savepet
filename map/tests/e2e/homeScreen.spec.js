@@ -37,7 +37,7 @@ test('iOS 에서는 실종 조건이 담긴 주소로 추가되도록 매니페�
   await map.open();
   expect(await countManifestLinks(page)).toBe(0);
   await expect(page.locator('link[rel="canonical"]')).toHaveCount(0);
-  await page.getByRole('button', { name: '지도 정보' }).click();
+  await map.openAbout();
   await expect(page.getByRole('dialog')).toContainText(
     '브라우저의 공유 버튼을 누르고 ‘홈 화면에 추가’를 선택하세요',
   );
