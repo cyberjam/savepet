@@ -4,5 +4,4 @@ import { SPECIES } from '../../domain/notice.js';
 export const SPECIES_CHOICES = [
   { value: SPECIES.DOG, label: '강아지' },
   { value: SPECIES.CAT, label: '고양이' },
-  { value: SPECIES.OTHER, label: '그 외' },
 ];

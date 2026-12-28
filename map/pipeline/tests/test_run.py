@@ -155,6 +155,22 @@ def test_geocoding_sees_only_the_screened_place(workspace, monkeypatch):
     assert geocoded_places == {"예시로"}
 
 
+def test_only_dogs_and_cats_are_collected(workspace, monkeypatch):
+    rabbit = replace(SAMPLES[0], row={**SAMPLES[0].row, "upKindNm": "기타"})
+    monkeypatch.setattr(FakeClient, "collected", [rabbit, *SAMPLES[1:]])
+    run.main()
+    core = read_core(workspace)
+    assert core["meta"]["totalCount"] == len(SAMPLES) - 1
+    assert {notice["species"] for notice in core["notices"]} == {"dog", "cat"}
+    data_files = list((workspace / "dist").rglob("*.*"))
+    assert all(rabbit.id not in path.name for path in data_files)
+    assert all(
+        rabbit.id not in path.read_text("utf-8")
+        for path in data_files
+        if path.suffix == ".json"
+    )
+
+
 def test_requested_notices_are_hidden(workspace):
     by_number, by_id = SAMPLES[0], SAMPLES[1]
     (workspace / "hidden_notices.txt").write_text(

@@ -180,6 +180,10 @@
     min-width: 60px;
     padding: 0 6px;
   }
+
+  .has-place #filter-chips .chip > svg {
+    display: none;
+  }
 }
 
 /* 버튼에 두 줄이 들어가지 않아 마리 수만 적는다 */

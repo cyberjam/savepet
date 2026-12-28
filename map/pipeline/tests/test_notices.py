@@ -68,13 +68,12 @@ def make_record(row: dict | None = None, **screening_changes) -> dict:
     [
         ("진도견", "[개] 진도견", "진도견"),
         ("기타", "[개] 말티푸", "말티푸"),
-        ("기타축종", "[기타축종] 토끼", "토끼"),
         ("기타", "[개] 웰시코기", "웰시 코기 펨브로크"),
         ("기타", "[개] 엄마는 소형견", "기타"),
         ("기타", "[개] 엄마가 진도견", "기타"),
         ("기타", "[고양이] .", "기타"),
-        ("기타축종", "[기타축종] 기타축종", "기타"),
-        ("기타축종", None, "기타"),
+        ("기타", "[개] 기타", "기타"),
+        ("기타", None, "기타"),
     ],
 )
 def test_breed_uses_the_name_written_by_the_shelter(breed, written_name, expected):
@@ -185,7 +184,7 @@ def test_notice_record_has_all_fields():
     ("changes", "field", "expected"),
     [
         ({"upKindNm": "고양이"}, "species", "cat"),
-        ({"upKindNm": "기타"}, "species", "other"),
+        ({"upKindNm": "개"}, "species", "dog"),
         ({"sexCd": "M"}, "sex", "male"),
         ({"sexCd": "Q"}, "sex", "unknown"),
         ({"neuterYn": "Y"}, "neutered", True),
