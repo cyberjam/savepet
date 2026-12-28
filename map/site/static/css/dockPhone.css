@@ -22,9 +22,6 @@
     max-width: var(--dock-width);
     margin-inline: auto;
     border-radius: calc(var(--search-height) / 2);
-    background: var(--color-glass);
-    -webkit-backdrop-filter: blur(16px);
-    backdrop-filter: blur(16px);
     transition: width 0.22s ease-out;
   }
 
@@ -127,23 +124,17 @@
     min-width: 40px;
   }
 
-  .has-place .folded .dock-item span,
-  .has-place .folded #primary-action span {
+  .has-place .folded .dock-item span {
     position: absolute;
     clip-path: inset(50%);
   }
 
-
   .has-place .folded #primary-action {
-    min-width: 56px;
+    min-width: 40px;
   }
 
-  .has-place .folded #primary-action[data-count] {
-    font-size: 0;
-  }
-
-  .has-place .folded #primary-action[data-count]::before {
-    content: attr(data-count);
+  .has-place .folded #primary-action::after {
+    content: none;
   }
 
   .has-place:not(.sheet-open):has(.folded)
@@ -175,20 +166,7 @@
     min-width: 40px;
   }
 
-  .has-place #primary-action {
-    flex: 0 1 auto;
-    min-width: 60px;
-    padding: 0 6px;
-  }
-
   .has-place #filter-chips .chip > svg {
     display: none;
-  }
-}
-
-/* 버튼에 두 줄이 들어가지 않아 마리 수만 적는다 */
-@media (max-width: 309px) and (min-height: 521px) {
-  .has-place #primary-action[data-count] {
-    font-size: 0;
   }
 }

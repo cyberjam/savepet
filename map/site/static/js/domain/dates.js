@@ -6,14 +6,19 @@ const HOUR_MS = 60 * 60 * 1000;
 const DAY_MS = 24 * HOUR_MS;
 const KST_OFFSET_MS = 9 * HOUR_MS;
 
-const monthOf = (day) => Number(day.slice(4, 6));
-const dateOf = (day) => Number(day.slice(6, 8));
+export const monthOf = (day) => Number(day.slice(4, 6));
+export const dateOf = (day) => Number(day.slice(6, 8));
 
 const toEpoch = (day) =>
   Date.UTC(Number(day.slice(0, 4)), monthOf(day) - 1, dateOf(day));
 
 const fromEpoch = (epoch) =>
   new Date(epoch).toISOString().slice(0, 10).replaceAll('-', '');
+
+export const WEEKDAYS = ['일', '월', '화', '수', '목', '금', '토'];
+
+/** '금' */
+export const weekdayOf = (day) => WEEKDAYS[new Date(toEpoch(day)).getUTCDay()];
 
 export const today = () => fromEpoch(Date.now() + KST_OFFSET_MS);
 

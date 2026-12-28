@@ -9,6 +9,7 @@ import {
   formatShortDay,
   hoursSince,
   today,
+  weekdayOf,
 } from '../../site/static/js/domain/dates.js';
 
 afterEach(() => mock.timers.reset());
@@ -39,6 +40,11 @@ test('날짜 계산은 월과 연도를 넘어간다', () => {
 test('날짜 표기에는 앞자리 0을 붙이지 않는다', () => {
   assert.equal(formatMonthDay('20260105'), '1월 5일');
   assert.equal(formatShortDay('20260105'), '1/5');
+});
+
+test('요일은 한국 날짜를 기준으로 구한다', () => {
+  assert.equal(weekdayOf('20261225'), '금');
+  assert.equal(weekdayOf('20270103'), '일');
 });
 
 test('수집 시각은 한국 시간으로 해석한다', () => {

@@ -12,7 +12,7 @@ const selectLossConditions = async (map) => {
 
 const readLossConditions = async (map) => ({
   title: await map.title.innerText(),
-  lostDay: await map.lostDaySelect.inputValue(),
+  lostDay: await map.page.locator('#lost-day').textContent(),
   isDog: await map.speciesButton('강아지').getAttribute('aria-pressed'),
 });
 

@@ -362,7 +362,9 @@ export class App {
     this.searchBox = new SearchBox(this);
     this.filterChips = new FilterChips(this);
     this.statusPanel = new StatusPanel(this);
-    this.popovers = new Popovers(() => this.statusPanel.unfold());
+    this.popovers = new Popovers(this.doubleTapGuard, () =>
+      this.statusPanel.unfold(),
+    );
     this.sheet = new Sheet(this, sheetNode);
     // 돌아온 주소에는 화면을 열 때의 실종 조건이 담겨 있다
     this.backButton = new BackButton(() => this.#addressBar.write());
@@ -387,7 +389,10 @@ export class App {
     this.mapView.onUserMove(() => {
       if (this.replay.isRunning) this.replay.end();
     });
-    this.mapView.onDragStart(() => this.statusPanel.fold());
+    this.mapView.onDragStart(() => {
+      this.popovers.close();
+      this.statusPanel.fold();
+    });
     this.mapView.onLongPress((point) => this.#onLongPress(point));
   }
 

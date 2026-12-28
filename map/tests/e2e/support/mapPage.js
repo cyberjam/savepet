@@ -1,6 +1,10 @@
 import { expect } from '@playwright/test';
 
-import { addDays, today } from '../../../site/static/js/domain/dates.js';
+import {
+  addDays,
+  formatMonthDay,
+  today,
+} from '../../../site/static/js/domain/dates.js';
 
 /** 렌더링이 끝난 뒤부터 0.8초를 재므로, 느린 컴퓨터에서도 지나가게 여유를 둔다 */
 const DOUBLE_TAP_GUARD_MS = 1200;
@@ -19,7 +23,7 @@ export class MapPage {
     this.status = page.locator('#panel-status');
     this.count = page.locator('#panel-count');
     this.panelHandle = page.getByRole('button', { name: '안내 패널' });
-    this.lostDaySelect = page.getByLabel('실종일', { exact: true });
+    this.lostDayChoices = page.getByRole('group', { name: '실종일' });
     /** 상황에 따라 '공고 확인하기', '비슷한 순 보기', '신규 3마리 확인', '보호소 연락처' 로 바뀐다 */
     this.nextButton = page.locator('#primary-action');
     this.toast = page.locator('#toast');
@@ -91,9 +95,16 @@ export class MapPage {
     await this.speciesButton(label).click();
   }
 
+  /** 휴대폰의 하단 바에서는 원하는 반경이 나올 때까지 버튼을 누른다 */
   async selectRadius(radiusKm) {
-    await this.openPopover('radius-choices');
-    await this.radiusButton(radiusKm).click();
+    const cycleButton = this.page.locator('#radius-button');
+    if (!(await cycleButton.isVisible())) {
+      await this.radiusButton(radiusKm).click();
+      return;
+    }
+    if ((await cycleButton.innerText()) === `${radiusKm}km`) return;
+    await cycleButton.click();
+    await this.selectRadius(radiusKm);
   }
 
   async shareMap() {
@@ -119,7 +130,16 @@ export class MapPage {
 
   /** @param {number} daysAgo  오늘은 0 */
   async selectLostDay(daysAgo) {
-    await this.lostDaySelect.selectOption(addDays(today(), -daysAgo));
+    await this.openPopover('lost-day-choices');
+    await this.selectLostDayInOpenChoices(daysAgo);
+  }
+
+  /** 이미 띄운 날짜 띠나 달력에서 고른다 */
+  async selectLostDayInOpenChoices(daysAgo) {
+    const label = formatMonthDay(addDays(today(), -daysAgo));
+    await this.lostDayChoices
+      .getByRole('button', { name: new RegExp(`^${label} `) })
+      .click();
   }
 
   /** 검색 반경을 나타내는 원의 너비. 지도를 확대하면 커진다 */

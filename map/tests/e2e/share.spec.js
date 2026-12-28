@@ -37,16 +37,19 @@ test('실종일을 이전으로만 지정하면 공유하는 글에도 그렇게
   page,
 }) => {
   const { map, sharedTexts } = await openNearbyMap(page);
-  const earlier = map.lostDaySelect.locator('option').last();
+  const earlier = map.lostDayChoices.getByRole('button', { name: /이전$/ });
+  await map.openPopover('lost-day-choices');
   const label = await earlier.textContent();
   expect(label).toMatch(/^\d+월 \d+일 이전$/);
-  await map.lostDaySelect.selectOption(label);
+  await earlier.click();
   await map.shareMap();
   await expect.poll(() => sharedTexts).toHaveLength(1);
   expect(sharedTexts[0]).toContain(`연남동에서 ${label}에 실종된`);
 
   await map.reload();
-  await expect(map.lostDaySelect.locator('option:checked')).toHaveText(label);
+  await map.openPopover('lost-day-choices');
+  await expect(earlier).toHaveText(label);
+  await expect(earlier).toHaveAttribute('aria-pressed', 'true');
   await expect(page.locator('#lost-day')).toHaveText(/\d+\/\d+ 이전 실종/);
 });
 

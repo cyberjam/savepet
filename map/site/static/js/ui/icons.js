@@ -31,6 +31,12 @@ const ICONS = {
       'a3 3 0 0 1 3-3ZM4 10.5h16M8.5 3.5v3.5M15.5 3.5v3.5',
     style: OUTLINED,
   },
+  notice: {
+    path:
+      'M7 4h10a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3V7' +
+      'a3 3 0 0 1 3-3ZM8 8.3h2.5M8 12.5h8M8 16h5',
+    style: OUTLINED,
+  },
   range: {
     path:
       'M20.5 12a8.5 8.5 0 1 1-17 0 8.5 8.5 0 0 1 17 0Z' +

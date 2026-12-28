@@ -195,11 +195,20 @@ const buttonsFor = (facts) => {
   }));
 };
 
-const GUIDE = { type: ACTION.GUIDE, label: '보호소 연락처' };
+const GUIDE = {
+  type: ACTION.GUIDE,
+  label: '보호소 연락처',
+  shortLabel: '보호소',
+};
 
 test('확인할 공고가 있으면 공고 확인을 먼저 권한다', () => {
   assert.deepEqual(buttonsFor(), [
-    { type: ACTION.REVIEW, label: '공고 확인하기', count: 12 },
+    {
+      type: ACTION.REVIEW,
+      label: '공고 확인하기',
+      shortLabel: '공고',
+      count: 12,
+    },
     { ...GUIDE, label: '관할 보호소 연락처·대응 방법' },
   ]);
 });
@@ -207,7 +216,12 @@ test('확인할 공고가 있으면 공고 확인을 먼저 권한다', () => {
 test('실종 직후면 보호소 연락처를 먼저 권한다', () => {
   assert.deepEqual(buttonsFor({ isTooEarly: true }), [
     GUIDE,
-    { type: ACTION.REVIEW, label: '공고 12건 확인', count: 12 },
+    {
+      type: ACTION.REVIEW,
+      label: '공고 12건 확인',
+      shortLabel: '공고',
+      count: 12,
+    },
   ]);
 });
 
@@ -216,7 +230,13 @@ test('확인할 공고가 없으면 반경을 넓히고, 넓혀도 없으면 보
   const buttonsWithoutNotices = (facts) =>
     buttonsFor({ unansweredCount: 0, widerSearch, ...facts });
   assert.deepEqual(buttonsWithoutNotices(), [
-    { type: ACTION.WIDEN, label: '30km로 넓히기', count: 3, radiusKm: 30 },
+    {
+      type: ACTION.WIDEN,
+      label: '30km로 넓히기',
+      shortLabel: '30km로',
+      count: 3,
+      radiusKm: 30,
+    },
   ]);
   assert.deepEqual(buttonsWithoutNotices({ widerSearch: null }), [GUIDE]);
   assert.deepEqual(buttonsWithoutNotices({ candidateCount: 1 }), [GUIDE]);

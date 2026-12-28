@@ -1,0 +1,227 @@
+/* 실종일 버튼을 누르면 뜨는 선택지(lostDayPicker.js) */
+
+#lost-day-choices {
+  position: fixed;
+  z-index: var(--layer-search);
+  right: var(--map-right);
+  bottom: var(--edge-bottom);
+  left: var(--edge-left);
+  display: none;
+  max-width: 480px;
+  max-height: calc(100% - var(--edge-top) - var(--edge-bottom));
+  margin-inline: auto;
+  padding: 4px 12px 12px;
+  overflow: hidden auto;
+  border-radius: var(--radius-sheet);
+  background: var(--color-surface);
+  box-shadow: 0 6px 22px var(--color-shadow);
+  font-size: var(--text-label);
+  font-weight: 600;
+}
+
+#lost-day-choices.open {
+  display: block;
+}
+
+.lost-day-heading {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-left: 4px;
+  white-space: nowrap;
+}
+
+#lost-day-elapsed {
+  flex: 1;
+  overflow: hidden;
+  color: var(--color-text-soft);
+  text-align: right;
+  text-overflow: ellipsis;
+}
+
+#calendar-toggle[aria-pressed='true'] {
+  color: var(--color-accent-text);
+}
+
+.day-strip small,
+.calendar small {
+  color: var(--color-text-soft);
+  font-size: var(--text-badge);
+}
+
+#lost-day-view button[aria-pressed='true'],
+.day-strip button[aria-pressed='true'] small {
+  color: var(--color-on-accent);
+}
+
+/* ── 날짜 띠 ── 팝업의 양쪽 끝까지 이어, 옆으로 넘길 수 있음을 드러낸다 */
+
+.day-strip {
+  position: relative;
+  display: flex;
+  gap: 6px;
+  /* 초점 표시가 잘리지 않게 위아래로 5px 넓힌다 */
+  margin: -5px -12px;
+  padding: 5px 12px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+
+.day-strip::-webkit-scrollbar {
+  display: none;
+}
+
+.day-strip button {
+  display: grid;
+  flex: none;
+  place-content: center;
+  justify-items: center;
+  min-width: 50px;
+  height: 64px;
+  border-radius: var(--radius-panel);
+  background: var(--color-surface-soft);
+  font-size: var(--text-strong);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.3;
+}
+
+/* '11월 21일 이전', '날짜 모름' */
+.day-strip button:not(:has(small)) {
+  padding: 0 14px;
+  font-size: var(--text-label);
+}
+
+.day-strip button[aria-pressed='true'],
+.other-days button[aria-pressed='true'] {
+  background: var(--color-accent);
+}
+
+.day-strip .month {
+  flex: none;
+  align-self: center;
+  padding: 0 2px;
+  color: var(--color-accent-text);
+}
+
+/* ── 달력 ── */
+
+.calendar {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  text-align: center;
+}
+
+.calendar .weekday {
+  padding-bottom: 4px;
+}
+
+.calendar button {
+  position: relative;
+  height: 38px;
+  margin-bottom: 2px;
+  font-size: var(--text-body);
+  font-variant-numeric: tabular-nums;
+}
+
+/* 날짜의 줄이 흐트러지지 않게 위에 겹쳐 적는다 */
+.calendar button small {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  font-size: 10px;
+  line-height: 1;
+}
+
+/* 동그라미에 가려 읽기 어렵다. 고른 날짜는 제목 옆에도 적는다 */
+.calendar button[aria-pressed='true'] small {
+  display: none;
+}
+
+.calendar button span {
+  display: grid;
+  place-content: center;
+  width: min(38px, 100%);
+  height: 38px;
+  margin: auto;
+  border-radius: 19px;
+}
+
+.calendar button[aria-pressed='true'] span {
+  background: var(--color-accent);
+}
+
+/* 실종일부터 오늘까지. 공고를 찾는 기간이다 */
+.calendar .since-lost {
+  background: var(--color-accent-wash);
+}
+
+.calendar .since-lost:is(:nth-child(7n + 1), [aria-pressed='true']),
+.calendar > span + .since-lost {
+  border-radius: 19px 0 0 19px;
+}
+
+.calendar .since-lost:is(:nth-child(7n), :last-child) {
+  border-radius: 0 19px 19px 0;
+}
+
+.calendar
+  .since-lost:is(:nth-child(7n + 1), [aria-pressed='true']):is(
+    :nth-child(7n),
+    :last-child
+  ) {
+  border-radius: 19px;
+}
+
+.other-days {
+  display: flex;
+  gap: 6px;
+  padding-top: 8px;
+}
+
+.other-days button {
+  flex: 1;
+  min-height: 40px;
+  border-radius: var(--radius-pill);
+  background: var(--color-surface-soft);
+}
+
+@media (min-height: 521px) {
+  .has-place #lost-day-choices {
+    bottom: calc(var(--edge-bottom) + var(--dock-height) + 8px);
+  }
+}
+
+/* 고른 날짜가 잘리지 않게 한다 */
+@media (max-width: 374px) {
+  .lost-day-heading strong:not(:has(+ :empty)) {
+    display: none;
+  }
+
+  #lost-day-elapsed {
+    text-align: left;
+  }
+}
+
+@media (max-width: 819px) {
+  .sheet-open #lost-day-choices {
+    display: none;
+  }
+}
+
+/* 가로로 든 휴대폰에서는 현황판 위에 겹쳐 띄운다 */
+@media (min-width: 560px) and (max-height: 520px) {
+  #lost-day-choices {
+    right: auto;
+    width: var(--panel-width);
+  }
+}
+
+/* 마우스로는 옆으로 밀 수 없으므로 스크롤 막대를 보여 준다 */
+@media (hover: hover) and (pointer: fine) {
+  .day-strip {
+    padding-bottom: 8px;
+    scrollbar-width: thin;
+  }
+}

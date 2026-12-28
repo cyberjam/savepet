@@ -15,7 +15,7 @@ test.use({ viewport: PC_SIZE, isMobile: false, hasTouch: false });
 test('하단 바에 종류와 반경의 선택지를 펼쳐 둔다', async ({ map, page }) => {
   await map.searchPlace(CROWDED_TOWN);
   await expect(page.locator('#species-toggle')).toBeHidden();
-  await expect(page.locator('#radius-toggle')).toBeHidden();
+  await expect(page.locator('#radius-button')).toBeHidden();
   await map.speciesButton('강아지').click();
   await expect(map.speciesButton('강아지')).toHaveAttribute(
     'aria-pressed',
@@ -69,6 +69,21 @@ test('재생을 시작해도 버튼이 같은 자리에 있다', async ({ map, p
   await playButton.click();
   await expect(page.locator('#replay-slider')).toBeVisible();
   expect(await playButton.boundingBox()).toEqual(before);
+});
+
+test('하단 바의 공고 버튼은 태블릿에서도 PC 에서도 마리 수를 보여 준다', async ({
+  map,
+  page,
+}) => {
+  await map.searchPlace(CROWDED_TOWN);
+  const count = await map.readCount();
+  const readCountLabel = () =>
+    map.nextButton.evaluate(
+      (button) => getComputedStyle(button, '::before').content,
+    );
+  expect(await readCountLabel()).toBe(`"${count}마리"`);
+  await page.setViewportSize(TABLET_SIZE);
+  expect(await readCountLabel()).toBe(`"${count}"`);
 });
 
 /** 하단 바가 선택지를 펼치는 폭과 그보다 좁은 폭 */

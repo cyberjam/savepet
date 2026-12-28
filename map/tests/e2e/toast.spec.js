@@ -8,15 +8,17 @@ test.beforeEach(async ({ map }) => {
   await map.searchPlace(CROWDED_TOWN);
 });
 
-test('선택 목록을 고른 클릭으로는 알림이 사라지지 않고, 다른 곳을 누르면 바로 사라진다', async ({
+/** PC 에서 마우스로 고르면 change 에 이어 click 도 온다 */
+test('특징을 고른 클릭으로는 알림이 사라지지 않고, 다른 곳을 누르면 바로 사라진다', async ({
   map,
   page,
 }) => {
-  // PC 에서는 목록에서 고르면 change 에 이어 click 도 온다
-  await map.lostDaySelect.click();
-  await page.keyboard.press('End');
-  await page.keyboard.press('Enter');
+  await map.openPopover('filter-chips');
+  const color = page.getByLabel('색상');
+  await color.selectOption({ label: '흰색' });
+  await color.dispatchEvent('click');
   await expect(map.toast).toBeVisible();
+  await page.keyboard.press('Escape');
   await map.dismissToast();
 });
 
