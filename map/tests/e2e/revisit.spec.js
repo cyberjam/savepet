@@ -132,8 +132,9 @@ test('다시 방문하면 그사이 등록된 공고를 신규로 먼저 보여 
   await page.unroute('**/core.json');
   await map.reload();
   await expect(map.status).toContainText(/신규 \d+마리/);
-  await expect(map.nextButton).toHaveText(/^신규 \d+마리 확인$/);
-  await map.startReview();
+  await map.openList();
+  await expect(map.reviewButton).toHaveText(/^신규 \d+마리 확인$/);
+  await map.reviewButton.click();
   await expect(map.sheetTitle).toContainText('신규');
 });
 

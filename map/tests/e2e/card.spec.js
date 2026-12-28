@@ -55,7 +55,9 @@ test('버튼을 두 번 눌러도 보지 않은 공고에는 응답하지 않는
   map,
   page,
 }) => {
-  await tapTwice(page, map.nextButton);
+  await map.openList();
+  await map.waitForDoubleTapGuard();
+  await tapTwice(page, map.reviewButton);
   await expect(map.sheetTitle).toContainText('1 /');
   await expect(answerButton(map, '우리 아이 같아요')).toBeVisible();
 
@@ -217,6 +219,7 @@ test.describe('화면을 200% 로 확대했을 때', () => {
 
   test('사진을 크게 보고 보호소에 전화할 수 있다', async ({ map, page }) => {
     await map.startReview();
+    await map.waitForDoubleTapGuard();
     await page.locator('.photo-viewer').tap();
     await page.keyboard.press('Escape');
     await map.answer('우리 아이 같아요');

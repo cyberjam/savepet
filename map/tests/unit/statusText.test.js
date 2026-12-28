@@ -206,7 +206,7 @@ test('확인할 공고가 있으면 공고 확인을 먼저 권한다', () => {
   assert.deepEqual(buttonsFor(), [
     {
       type: ACTION.REVIEW,
-      label: '공고 확인하기',
+      label: '공고 목록 보기',
       shortLabel: '공고',
       count: 12,
     },
@@ -219,7 +219,7 @@ test('실종 직후면 보호소 연락처를 먼저 권한다', () => {
     GUIDE,
     {
       type: ACTION.REVIEW,
-      label: '공고 12건 확인',
+      label: '공고 12건 보기',
       shortLabel: '공고',
       count: 12,
     },
@@ -246,28 +246,6 @@ test('확인할 공고가 없으면 반경을 넓히고, 넓혀도 없으면 보
   assert.deepEqual(buttonsWithoutNotices({ coverage }), [GUIDE]);
 });
 
-test('공고 확인 버튼은 어떤 공고부터 보여 주는지 알린다', () => {
-  const reviewLabel = (facts) => buttonsFor(facts)[0].label;
-  assert.equal(reviewLabel({ newCount: 3 }), '신규 3마리 확인');
-  assert.equal(reviewLabel({ isSimilarFirst: true }), '비슷한 순 보기');
-  assert.equal(reviewLabel({ resumeIndex: 9 }), '이어서 확인 (10 / 12)');
-  assert.equal(
-    reviewLabel({ isSimilarFirst: true, resumeIndex: 9 }),
-    '이어서 확인 (10 / 12)',
-  );
-  assert.equal(
-    reviewLabel({ isSimilarFirst: true, resumeIndex: 9, newCount: 3 }),
-    '신규 3마리 확인',
-  );
-});
-
-test('실종 직후에도 신규 공고와 보던 공고가 있으면 버튼에 알린다', () => {
-  const secondLabel = (facts) =>
-    buttonsFor({ isTooEarly: true, ...facts })[1].label;
-  assert.equal(secondLabel({ newCount: 3 }), '신규 3마리 확인');
-  assert.equal(secondLabel({ resumeIndex: 9 }), '이어서 확인 (10 / 12)');
-});
-
 test('지도에서 빠진 공고가 있으면 후보와 보류 버튼에 함께 알린다', () => {
   const noVanished = { totalCount: 3, vanishedCount: 0 };
   const oneVanished = { totalCount: 3, vanishedCount: 1 };
@@ -290,9 +268,9 @@ test('지도에서 빠진 공고가 있으면 후보와 보류 버튼에 함께 
   );
 });
 
-test('실종 위치를 지정하기 전의 공고 버튼은 위치부터 정하게 한다', () => {
+test('실종 위치를 지정하기 전에도 공고 목록을 연다', () => {
   const { primary, secondary } = overviewActions(3596);
-  assert.deepEqual([primary.type, primary.shortLabel], ['find-place', '공고']);
+  assert.equal(primary.type, ACTION.REVIEW);
   assert.equal(primary.count, 3596);
   assert.equal(secondary, null);
 });

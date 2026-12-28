@@ -48,7 +48,8 @@ test('카드의 제목을 잡고 빠르게 쓸어내리면 닫히고, 다시 열
   await expect(map.sheet).toBeHidden();
 
   await map.waitForDoubleTapGuard();
-  await map.startReview();
+  await map.reviewButton.click();
+  await expect(map.sheet).toBeVisible();
   expect(await topOf(map.sheet)).toBe(top);
 });
 
@@ -143,7 +144,7 @@ test('쓸어내리는 사이에 뒤로 가서 닫고 다시 열어도 제자리�
     await page.goBack();
     await expect(map.sheet).toBeHidden();
     // 두 번 탭 방지와 관계없이 바로 연다
-    await map.nextButton.dispatchEvent('click');
+    await map.reviewButton.dispatchEvent('click');
     await expect(map.sheet).toBeVisible();
   };
   await pullSlowly(page, map.sheetTitle, { onMoved });

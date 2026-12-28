@@ -48,7 +48,7 @@ test('하단 바의 공고 버튼은 마리 수를 배지로 보여 준다', asy
   const count = await map.readCount();
   expect(await readDockLabel(map.nextButton)).toEqual([`"${count}"`, '"공고"']);
   await expect(map.nextButton).toHaveAccessibleName(
-    `공고 확인하기, ${count}마리`,
+    `공고 목록 보기, ${count}마리`,
   );
 });
 
@@ -207,7 +207,7 @@ test('고양이가 10km 안에 없으면 버튼으로 반경을 넓힌다', asyn
   await expect(map.status).toContainText('10km 안에 공고 없음');
   await map.nextButton.click();
   await expect(map.title).toHaveText(`${CROWDED_TOWN} 반경 30km`);
-  await expect(map.nextButton).toHaveText('공고 확인하기');
+  await expect(map.nextButton).toHaveText('공고 목록 보기');
 });
 
 test('버튼의 글자는 선택되지 않고, 공고 내용은 선택할 수 있다', async ({

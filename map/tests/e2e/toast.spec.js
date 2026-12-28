@@ -52,6 +52,7 @@ test('카드가 오른쪽에 뜨는 넓은 화면에서는 알림이 카드를 �
 }) => {
   await page.setViewportSize(TABLET_SIZE);
   await map.startReview();
+  await map.waitForDoubleTapGuard();
   await page.locator('.thumb').last().click();
   await page.keyboard.press('ArrowRight');
   await expect(map.toast).toContainText('마지막 공고예요');

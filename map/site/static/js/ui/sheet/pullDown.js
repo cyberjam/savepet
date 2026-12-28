@@ -61,8 +61,9 @@ class Pull {
 
   /** 충분히 내렸으면 화면 아래로 내보낸 뒤 onClose 를 호출하고, 아니거나 위로 되돌리는 중이면 제자리에 둔다 */
   release({ type, timeStamp }, onClose) {
-    if (this.#phase !== PHASE.PULLING) return;
+    const wasPulling = this.#phase === PHASE.PULLING;
     this.#phase = PHASE.IGNORED;
+    if (!wasPulling) return;
     const isClosing = type === 'touchend' && this.#isEnough(timeStamp);
     if (isClosing) this.#slideTo('100%', () => onClose(this.#surface));
     else this.#slideTo('0');

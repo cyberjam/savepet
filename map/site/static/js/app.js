@@ -1,5 +1,4 @@
 import { UpdateChecker } from './data/updateChecker.js';
-import { hasAppearance } from './domain/appearance.js';
 import { DataCoverage } from './domain/dataCoverage.js';
 import { formatMonthDay, today } from './domain/dates.js';
 import { NoticeFinder } from './domain/noticeFinder.js';
@@ -32,6 +31,8 @@ import { DoubleTapGuard } from './ui/doubleTapGuard.js';
 import { FilterChips } from './ui/filterChips.js';
 import { isHomeScreenApp } from './ui/homeScreen.js';
 import { MARKED_TEXT } from './ui/markedText.js';
+import { describeOrder } from './ui/noticeList/listText.js';
+import { NoticeList } from './ui/noticeList/noticeList.js';
 import { Popovers } from './ui/popovers.js';
 import { SearchBox } from './ui/searchBox.js';
 import { ShareButton } from './ui/shareButton.js';
@@ -102,6 +103,7 @@ export class App {
     return (
       document.hidden ||
       this.sheet.isOpen ||
+      this.noticeList.isOpen ||
       this.searchBox.isFocused ||
       this.popovers.isOpen ||
       this.aboutDialog.isOpen
@@ -192,15 +194,39 @@ export class App {
 
   /** 범위 안의 공고를 순서대로 확인하고, 다 보면 대응 방법으로 이어간다. 신규 공고나 보던 공고부터 연다 */
   openNearby() {
-    const title = hasAppearance(this.state.appearance) ? '비슷한 순' : '거리순';
-    const { newCount, startIndex, firstRecordedIndex } =
-      this.finder.reviewStart();
-    this.sheet.openReview(this.finder.unanswered(), title, {
+    const { firstRecordedIndex, ...start } = this.finder.reviewStart();
+    this.#openInOrder(this.finder.unanswered(), {
+      ...start,
       endsWithGuide: true,
-      newCount,
-      startIndex,
       onView: ({ current, index }) => {
+        this.#followInList(current);
         if (index >= firstRecordedIndex) this.#recordLastViewed(current);
+      },
+    });
+  }
+
+  /** 조건에 맞는 공고의 사진 목록을 열거나 닫는다. 넓은 화면에서 카드에 가려져 있으면 카드를 닫고 보여 준다 */
+  toggleList() {
+    const isShown = this.noticeList.isOpen && !this.sheet.isOpen;
+    this.closeSheet();
+    if (isShown) this.noticeList.close();
+    else this.noticeList.open();
+  }
+
+  /**
+   * 사진 목록에서 누른 공고부터 이어서 확인한다.
+   * 신규만 보고 닫으면 전에 보던 순번이 남도록, 맨 앞의 신규 공고는 '마지막으로 본 공고'로 기록하지 않는다
+   * @param {ProtectedNotice[]} notices
+   * @param {{ startIndex: number, newCount: number }} options
+   */
+  openListed(notices, { startIndex, newCount }) {
+    const hasPlace = this.state.place !== null;
+    this.#openInOrder(notices, {
+      startIndex,
+      endsWithGuide: hasPlace,
+      onView: ({ current, index }) => {
+        this.#followInList(current);
+        if (hasPlace && index >= newCount) this.#recordLastViewed(current);
       },
     });
   }
@@ -364,6 +390,7 @@ export class App {
       container: byId('map'),
       panel: byId('status-panel'),
       sheet: sheetNode,
+      noticeList: byId('notice-list'),
       baseMap,
     });
     this.lostMarker = new LostMarker(this.mapView);
@@ -374,6 +401,7 @@ export class App {
     this.popovers = new Popovers(this.doubleTapGuard, () =>
       this.statusPanel.unfold(),
     );
+    this.noticeList = new NoticeList(this);
     this.sheet = new Sheet(this, sheetNode);
     // 돌아온 주소에는 화면을 열 때의 실종 조건이 담겨 있다
     this.backButton = new BackButton(() => this.#addressBar.write());
@@ -424,6 +452,7 @@ export class App {
     this.searchBox.render();
     this.filterChips.render();
     this.statusPanel.render();
+    this.noticeList.render();
     this.renderPins(pinAnimation);
     this.#addressBar.write();
   }
@@ -434,6 +463,17 @@ export class App {
     this.#store.record({ lastViewed: { noticeId: id, searchKey } });
     this.#updateQueries();
     this.statusPanel.render();
+    this.noticeList.render();
+  }
+
+  /** 카드를 닫으면 목록에서 마지막으로 본 사진으로 돌아가게 한다 */
+  #followInList(notice) {
+    const tile = this.noticeList.reveal(notice);
+    if (tile) this.sheet.returnFocusTo(tile);
+  }
+
+  #openInOrder(notices, options) {
+    this.sheet.openReview(notices, describeOrder(this.state), options);
   }
 
   /** 현황판의 높이가 정해져야 그만큼 여백을 두고 지도를 맞출 수 있다 */
@@ -546,8 +586,7 @@ export class App {
   /** 홈 화면 앱은 닫아도 이전 화면이 남아 있고 새로고침 버튼도 없어, 하던 일이 없으면 새 빌드로 바꾼다 */
   get #canReload() {
     const isTyping = document.activeElement !== document.body;
-    return (
-      this.hasUpdate && isHomeScreenApp() && !this.sheet.isOpen && !isTyping
-    );
+    const isViewing = this.sheet.isOpen || this.noticeList.isOpen;
+    return this.hasUpdate && isHomeScreenApp() && !isViewing && !isTyping;
   }
 }

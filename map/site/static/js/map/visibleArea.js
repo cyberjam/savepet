@@ -6,7 +6,7 @@
  * @property {number} height
  * @property {number} panelTop     현황판의 위쪽 끝
  * @property {number} panelRight   현황판의 오른쪽 끝
- * @property {number} sheetWidth   공고 상세의 크기. 닫혀 있으면 0
+ * @property {number} sheetWidth   공고 상세나 공고 목록의 크기. 닫혀 있으면 0
  * @property {number} sheetHeight
  */
 
@@ -53,7 +53,7 @@ const PINS_MARGIN = {
   },
 };
 
-/** 공고 상세를 연 채로 반경을 바꿀 수 있어 그 폭도 비운다 */
+/** 공고 목록을 연 채로 반경을 바꿀 수 있어 그 폭도 비운다 */
 const widePadding = ({ height, panelTop, sheetWidth }, margin) => ({
   paddingTopLeft: [margin.side, margin.top],
   paddingBottomRight: [

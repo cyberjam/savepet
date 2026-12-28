@@ -164,15 +164,17 @@ test('카드를 닫았다가 다시 열면 보던 공고부터 이어서 본다'
   await expect(map.sheetTitle).toContainText(`거리순 3 / ${count}`);
   await map.reload();
 
-  await expect(map.nextButton).toHaveText(`이어서 확인 (3 / ${count})`);
-  await map.startReview();
+  await map.openList();
+  await expect(map.reviewButton).toHaveText(`이어서 확인 (3 / ${count})`);
+  await map.reviewButton.click();
   await expect(map.sheetTitle).toContainText(`거리순 3 / ${count}`);
   await map.sheet.getByRole('button', { name: '이전 공고' }).click();
   await expect(map.sheetTitle).toContainText(`거리순 2 / ${count}`);
   await map.closeSheet();
 
   await map.selectSpecies('강아지');
-  await expect(map.nextButton).toHaveText('공고 확인하기');
+  await map.openList();
+  await expect(map.reviewButton).toHaveText('차례로 확인');
 });
 
 test('다른 지역을 보고 돌아와도 신규 공고부터 보여 준다', async ({ page }) => {
@@ -182,13 +184,15 @@ test('다른 지역을 보고 돌아와도 신규 공고부터 보여 준다', a
   await map.searchPlace(CROWDED_TOWN);
   await page.unroute('**/core.json');
   await map.reload();
-  const label = await map.nextButton.innerText();
+  await map.openList();
+  const label = await map.reviewButton.innerText();
   const newCount = Number(label.match(/^신규 (\d+)마리 확인$/)[1]);
 
+  await map.waitForDoubleTapGuard();
   await map.searchPlace(TOWN_WITH_CLOSED_NOTICE);
   await map.searchPlace(CROWDED_TOWN);
-  await expect(map.nextButton).toHaveText(label);
-  await map.startReview();
+  await expect(map.reviewButton).toHaveText(label);
+  await map.reviewButton.click();
   await expect(map.sheetTitle).toContainText(`신규 1 / ${newCount}`);
   await map.sheet.locator('.thumbs button').nth(newCount).click();
   await expect(map.sheetTitle).toContainText(`거리순 ${newCount + 1} /`);

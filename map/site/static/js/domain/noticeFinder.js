@@ -25,6 +25,10 @@ const compareReviewItems = (a, b) =>
   b.likeness - a.likeness ||
   a.reachKm - b.reachKm;
 
+const compareNewest = (a, b) =>
+  b.noticeStart.localeCompare(a.noticeStart) ||
+  b.foundDay.localeCompare(a.foundDay);
+
 /** 실종 조건 하나에 대한 공고 조회. 상태가 바뀌면 새로 만든다 */
 export class NoticeFinder {
   #catalog;
@@ -95,6 +99,23 @@ export class NoticeFinder {
     return this.#sortForReview(
       this.nearby(radiusKm).filter((notice) => !this.verdictOf(notice)),
     );
+  }
+
+  /**
+   * 사진 목록에 보여 줄 공고. 응답을 바꿀 수 있게 이미 응답한 공고도 모두 넣는다.
+   * 실종 위치를 지정하기 전에는 전국의 공고를 최신순으로 보여 준다
+   */
+  browsable() {
+    const { place, appearance } = this.#state;
+    const { notices } = this.#catalog;
+    if (place) {
+      return this.#sortForReview(notices.filter((it) => this.isRelevant(it)));
+    }
+    return notices
+      .filter(
+        (it) => this.matchesSearch(it) && matchesAppearance(it, appearance),
+      )
+      .sort(compareNewest);
   }
 
   /** 공고의 순서를 정하는 실종 조건의 지문. 조건을 구별할 수만 있으면 되므로 원문은 저장하지 않는다 */
@@ -191,7 +212,7 @@ export class NoticeFinder {
   }
 
   /**
-   * '공고 확인하기'로 unanswered() 를 열 때의 순번. 신규 공고나 보던 공고부터 본다.
+   * unanswered() 를 한 마리씩 확인할 때 처음 볼 순번. 신규 공고나 보던 공고부터 본다.
    * @returns {{ newCount: number, startIndex: number, firstRecordedIndex: number }}
    *   firstRecordedIndex 는 '마지막으로 본 공고'로 기록하기 시작할 순번
    */

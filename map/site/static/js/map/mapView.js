@@ -59,6 +59,9 @@ const REGION_ZOOM = { minZoom: REGION_VIEW_MAX_ZOOM, maxZoom: 11 };
 /** 버튼을 한 번 누르거나 지도를 더블 탭할 때 바뀌는 줌 */
 const ZOOM_STEP = 1;
 
+/** 지도를 맞춘 뒤 중심이 반올림으로만 달라진 거리 */
+const UNMOVED_PX = 2;
+
 /** 지도를 다시 맞춰 달라고 알리는 이벤트 */
 const REFIT_NEEDED = 'refitneeded';
 
@@ -67,13 +70,15 @@ export class MapView {
 
   #sheet;
 
+  #noticeList;
+
   #placeNames;
 
   #motion;
 
   #touches;
 
-  /** 마지막으로 맞춘 범위나 위치와 그때의 화면 크기, 줌 */
+  /** 마지막으로 맞춘 범위나 위치와 그때의 화면 크기, 중심, 줌 */
   #fitted = null;
 
   /** 공고 상세가 열려 있는 동안 가리지 않게 유지할 위치. 그 뒤에 지도를 옮기면 null */
@@ -84,11 +89,13 @@ export class MapView {
    * @param {HTMLElement} options.container
    * @param {HTMLElement} options.panel  지도를 가리는 현황판
    * @param {HTMLElement} options.sheet  지도를 가리는 공고 상세
+   * @param {HTMLElement} options.noticeList  지도를 가리는 공고 목록
    * @param {object} options.baseMap     { labels, far, regions, loadNear }
    */
-  constructor({ container, panel, sheet, baseMap }) {
+  constructor({ container, panel, sheet, noticeList, baseMap }) {
     this.#panel = panel;
     this.#sheet = sheet;
+    this.#noticeList = noticeList;
     this.leaflet = L.map(container, MAP_OPTIONS);
     this.#motion = new MapMotion(this.leaflet);
     this.#touches = new MapTouches(container);
@@ -131,6 +138,16 @@ export class MapView {
     else this.#moveTo(view);
   }
 
+  /** 지도를 가리는 자리가 바뀌었을 때, 맞춘 뒤로 지도가 움직이지 않았으면 다시 맞춘다 */
+  refitUnmoved() {
+    const { center, zoom } = this.#fitted;
+    if (zoom !== this.view.zoom) return;
+    const moved = this.leaflet
+      .project(center, zoom)
+      .distanceTo(this.leaflet.project(this.view.center, zoom));
+    if (moved < UNMOVED_PX) this.#requestRefit();
+  }
+
   /** 지역 핀이 모두 보이게 전국을 맞춘다 */
   showCountry(motion) {
     const bounds = L.latLngBounds(REGIONS);
@@ -161,7 +178,7 @@ export class MapView {
   }
 
   #fit(target, view, motion) {
-    this.#fitted = { target, size: this.leaflet.getSize(), zoom: view.zoom };
+    this.#fitted = { target, size: this.leaflet.getSize(), ...view };
     this.#moveTo(view, motion);
   }
 
@@ -371,7 +388,10 @@ export class MapView {
       height,
       panelTop: this.#panel.offsetTop,
       panelRight: this.#panel.offsetLeft + this.#panel.offsetWidth,
-      sheetWidth: this.#sheet.offsetWidth,
+      sheetWidth: Math.max(
+        this.#sheet.offsetWidth,
+        this.#noticeList.offsetWidth,
+      ),
       sheetHeight: this.#sheet.offsetHeight,
     };
   }
