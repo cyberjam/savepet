@@ -2,7 +2,7 @@
 
 import re
 from collections.abc import Callable, Iterable, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 from .api_rows import NoticeRow, ShelterRow
 from .geocoding.location import Location
@@ -23,14 +23,13 @@ OUTCOMES = {
     "종료(안락사)": "died",
 }
 
+# 지도에 표시하는 종류
 SPECIES = {"개": "dog", "고양이": "cat"}
-OTHER_SPECIES = "other"
 SEXES = {"M": "male", "F": "female"}
 UNKNOWN_SEX = "unknown"
 NEUTERED = {"Y": True, "N": False}
 
 UNKNOWN_BREED = "기타"
-UNSPECIFIED_BREEDS = frozenset({UNKNOWN_BREED, "기타축종"})
 # 보호소가 직접 적은 이름 → 공공데이터의 공식 품종 이름
 OFFICIAL_BREED_NAMES = {"웰시코기": "웰시 코기 펨브로크"}
 SPECIES_PREFIX = re.compile(r"^\[[^\]]*\]\s*")
@@ -58,8 +57,7 @@ MISSING_DECIMAL_POINT = re.compile(r"^0(\d\d)$")
 
 WRITTEN_AGE = re.compile(r"(?P<birth_year>\d{4})(?P<newborn>\(\d+일미만\))?")
 # 이 체중부터는 생후 60일 미만으로 보지 않는다
-NEWBORN_WEIGHT_LIMITS_KG = {"dog": 7}
-OTHER_NEWBORN_WEIGHT_LIMIT_KG = 2
+NEWBORN_WEIGHT_LIMITS_KG = {"dog": 7, "cat": 2}
 # '3살', '2y', '2~3개월'. '1.5개월'과 '2개월 미만'은 60일 미만과 모순되지 않는다
 OLDER_THAN_NEWBORN = re.compile(
     r"\d\s*[yY살세]"
@@ -110,6 +108,12 @@ class ShelterTable:
     def index_of(self, row: NoticeRow) -> int:
         """공고를 올린 보호소의 순번."""
         return self._indexes[_shelter_key(row)]
+
+
+def select_dogs_and_cats(snapshot: Snapshot) -> Snapshot:
+    """토끼나 닭 같은 다른 동물의 공고를 처음부터 수집하지 않은 것으로 다룬다."""
+    rows = [row for row in snapshot.rows if _text(row, "upKindNm") in SPECIES]
+    return replace(snapshot, rows=rows)
 
 
 class NoticeCatalog:
@@ -244,7 +248,7 @@ def to_official_shelters(rows: Iterable[ShelterRow]) -> list[dict]:
 def clean_breed_name(row: NoticeRow) -> str:
     """품종이 '기타'로 분류된 공고는 보호소가 직접 적은 이름을 쓴다."""
     breed = _text(row, "kindNm")
-    if breed not in UNSPECIFIED_BREEDS:
+    if breed != UNKNOWN_BREED:
         return breed
     written_name = SPECIES_PREFIX.sub("", _text(row, "kindFullNm"))
     if not _is_breed_name(written_name):
@@ -278,14 +282,14 @@ def read_age(row: NoticeRow) -> Age:
 
 
 def _looks_older_than_newborn(row: NoticeRow) -> bool:
-    limit = NEWBORN_WEIGHT_LIMITS_KG.get(_species(row), OTHER_NEWBORN_WEIGHT_LIMIT_KG)
+    limit = NEWBORN_WEIGHT_LIMITS_KG[_species(row)]
     weight = parse_weight(_text(row, "weight")) or 0
     return weight >= limit or bool(OLDER_THAN_NEWBORN.search(_text(row, "specialMark")))
 
 
 def _is_breed_name(name: str) -> bool:
     return (
-        name not in UNSPECIFIED_BREEDS
+        name != UNKNOWN_BREED
         and HANGUL.search(name) is not None
         and MOTHER_DESCRIPTION.match(name) is None
     )
@@ -317,7 +321,7 @@ def _common_fields(notice: PlacedNotice) -> dict:
 
 
 def _species(row: NoticeRow) -> str:
-    return SPECIES.get(_text(row, "upKindNm"), OTHER_SPECIES)
+    return SPECIES[_text(row, "upKindNm")]
 
 
 def _shelter_key(row: NoticeRow) -> tuple[str, str]:

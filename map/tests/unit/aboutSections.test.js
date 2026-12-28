@@ -55,7 +55,10 @@ test('갱신 주기와 수집 시각을 알리고 지연 여부는 지연됐을 
 
 test('수집한 공고 가운데 표시하는 공고 수를 설명한다', () => {
   const [, selection] = createSections().get('데이터 기준');
-  assert.match(selection, /^11월 25일 이후 발견된 공고 5,801건 중/);
+  assert.match(
+    selection,
+    /^11월 25일 이후 발견된 강아지·고양이 공고 5,801건 중/,
+  );
   assert.match(selection, /보호 중인 동물은 4,012마리예요/);
   assert.match(selection, /공고 등 83건을 제외하고 3,929마리를 표시해요/);
 });

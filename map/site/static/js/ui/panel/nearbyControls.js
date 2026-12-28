@@ -7,6 +7,7 @@ import { element } from '../dom.js';
 import { icon } from '../icons.js';
 import { LostDaySelect } from './lostDaySelect.js';
 import { SPECIES_CHOICES } from './speciesChoices.js';
+import { SpeciesIcon } from './speciesIcon.js';
 import {
   ACTION,
   missingConditionText,
@@ -47,18 +48,23 @@ export class NearbyControls {
 
   #lostDaySelect;
 
+  #speciesIcon = new SpeciesIcon();
+
+  /** 넓은 화면의 하단 바는 종류 버튼을 펼쳐 놓아 아이콘이 따로 있다 */
+  #wideSpeciesIcon = new SpeciesIcon();
+
   #speciesItem = new DockItem(document.getElementById('species-toggle'), {
-    iconName: 'paw',
+    iconNode: this.#speciesIcon.node,
     name: '종류',
   });
 
   #radiusItem = new DockItem(document.getElementById('radius-toggle'), {
-    iconName: 'range',
+    iconNode: icon('range'),
     name: '반경',
   });
 
   #featuresItem = new DockItem(document.getElementById('features-toggle'), {
-    iconName: 'features',
+    iconNode: icon('features'),
     name: '특징',
   });
 
@@ -67,7 +73,7 @@ export class NearbyControls {
     this.#speciesChoices = new ChoiceGroup(
       document.getElementById('species-choices'),
       {
-        iconName: 'paw',
+        iconNode: this.#wideSpeciesIcon.node,
         choices: SPECIES_CHOICES,
         onSelect: (species) => app.toggleSpecies(species),
       },
@@ -75,7 +81,7 @@ export class NearbyControls {
     this.#radiusChoices = new ChoiceGroup(
       document.getElementById('radius-choices'),
       {
-        iconName: 'range',
+        iconNode: icon('range'),
         choices: RADIUS_CHOICES,
         onSelect: (radiusKm) => app.setRadius(radiusKm),
       },
@@ -100,6 +106,8 @@ export class NearbyControls {
     this.#node.hidden = false;
     this.#renderQuestion(missingConditionText(state));
     this.#speciesChoices.render(state.species);
+    this.#speciesIcon.render(state.species);
+    this.#wideSpeciesIcon.render(state.species);
     this.#radiusChoices.render(state.radiusKm);
     this.#lostDaySelect.render();
     this.#renderDockItems(state);

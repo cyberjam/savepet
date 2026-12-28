@@ -21,7 +21,7 @@ from .hidden_notices import (
     find_requested_ids,
     read_requests,
 )
-from .notices import NoticeCatalog, NoticeCounts
+from .notices import NoticeCatalog, NoticeCounts, select_dogs_and_cats
 from .photos import PhotoCache, PhotoReport
 from .public_api import PublicDataClient, PublicDataError, Snapshot
 from .rules import judge_all
@@ -87,8 +87,9 @@ def main() -> None:
 
 
 def collect(settings: Settings) -> Snapshot:
-    """공공데이터 API에서 공고와 보호소를 받는다."""
-    return PublicDataClient(settings.api_key).fetch_snapshot(settings.window_days)
+    """공공데이터 API에서 개와 고양이의 공고와 보호소를 받는다."""
+    snapshot = PublicDataClient(settings.api_key).fetch_snapshot(settings.window_days)
+    return select_dogs_and_cats(snapshot)
 
 
 def classify(snapshot: Snapshot, timer: StepTimer) -> NoticeCatalog:

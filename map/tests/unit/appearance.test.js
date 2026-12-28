@@ -95,9 +95,7 @@ test('보호 종료 공고에는 출생 연도가 없어 나이를 모르는 것
 test('고양이에게만 크기를 묻지 않는다', () => {
   const namesFor = (species) => criteriaFor(species).map(({ name }) => name);
   const all = ['color', 'size', 'age', 'sex', 'breed'];
-  [null, 'dog', 'other'].forEach((species) =>
-    assert.deepEqual(namesFor(species), all),
-  );
+  [null, 'dog'].forEach((species) => assert.deepEqual(namesFor(species), all));
   assert.deepEqual(namesFor('cat'), ['color', 'age', 'sex', 'breed']);
 });
 

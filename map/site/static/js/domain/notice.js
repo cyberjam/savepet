@@ -48,12 +48,11 @@
  *   'released'(방사), 'died'(보호 중 사망)
  */
 
-export const SPECIES = { DOG: 'dog', CAT: 'cat', OTHER: 'other' };
+export const SPECIES = { DOG: 'dog', CAT: 'cat' };
 
 export const SPECIES_LABEL = {
   dog: '강아지',
   cat: '고양이',
-  other: '그 외 동물',
 };
 
 export const SEX_LABEL = {

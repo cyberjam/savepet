@@ -1,6 +1,6 @@
 /** 지도를 공유할 때 주소 앞에 붙이는 글 */
 import { withParticle } from '../domain/korean.js';
-import { SPECIES, SPECIES_LABEL } from '../domain/notice.js';
+import { SPECIES_LABEL } from '../domain/notice.js';
 import { PLACE_TYPE } from '../domain/place.js';
 import { describeLostDay } from './lostDayText.js';
 
@@ -11,9 +11,8 @@ const INTRODUCTION =
 const describeLostPlace = ({ type, district, name }) =>
   type === PLACE_TYPE.POINT && district ? `${district} ${name}` : name;
 
-/** 종류를 선택하지 않았거나 '그 외 동물'이면 '반려동물'로 부른다 */
-const describePet = (species) =>
-  species && species !== SPECIES.OTHER ? SPECIES_LABEL[species] : '반려동물';
+/** 종류를 선택하지 않았으면 '반려동물'로 부른다 */
+const describePet = (species) => SPECIES_LABEL[species] ?? '반려동물';
 
 /** '12월 26일 실종된', '11월 18일 이전에 실종된'. 실종일을 모르면 '실종된' */
 const describeLoss = (state) => {

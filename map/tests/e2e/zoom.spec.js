@@ -50,6 +50,13 @@ const findEmptyPoint = (page) =>
     return rows.flatMap((y) => columns.map((x) => [x, y])).find(isMap);
   });
 
+/** 어느 핀에 손가락을 댔든 그 핀이 지워지게, 맞는 공고가 없는 품종을 고른다 */
+const removeAllPins = (page) =>
+  page.getByLabel('품종').evaluate((select) => {
+    select.add(new Option('없는 품종', undefined, false, true));
+    select.dispatchEvent(new Event('change'));
+  });
+
 test.beforeEach(({ map }) => map.waitUntilReady());
 
 test('첫 화면에서 천천히 벌려도 확대가 끝까지 이어진다', async ({ page }) => {
@@ -223,14 +230,13 @@ test('두 손가락을 댄 핀이 바뀌어도 다음 확대가 된다', async (
     await centerOf(map.pins.first()),
     await centerOf(map.pins.last()),
   ];
-  // 강아지와 고양이 핀이 모두 지워진다
-  const otherChip = page.getByRole('button', { name: /^그 외 \d+$/ });
   await moveFingers(page, {
     from: fingers,
     to: fingers,
     durationMs: QUICK_MOVE_MS,
-    onTouched: () => otherChip.dispatchEvent('click'),
+    onTouched: () => removeAllPins(page),
   });
+  await expect(map.pins).toHaveCount(0);
 
   await map.searchPlace(CROWDED_TOWN);
   const initialWidth = await map.readSearchAreaWidth();

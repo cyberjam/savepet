@@ -45,7 +45,7 @@ const createSelectChip = (
   return element(
     'label',
     selected ? 'chip selected' : 'chip',
-    selected ? selected.label : label,
+    element('span', '', selected ? selected.label : label),
     icon('down', ARROW_SIZE),
     select,
   );

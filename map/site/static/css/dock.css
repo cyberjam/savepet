@@ -307,10 +307,11 @@
     bottom: calc(var(--edge-bottom) + var(--dock-height) + 8px);
     left: var(--edge-left);
     display: flex;
-    flex-wrap: wrap;
+    justify-self: stretch;
+    gap: 4px;
     max-width: var(--dock-width);
     margin: 0 auto;
-    padding: 12px;
+    padding: 38px 10px 10px;
     border-radius: var(--radius-sheet);
     background: var(--color-surface);
     box-shadow: 0 6px 22px var(--color-shadow);
@@ -324,13 +325,35 @@
     background: var(--color-surface-soft);
   }
 
+  /* 한 줄에 모두 놓는다. 고른 값이 길면 그 칩만 줄인다 */
   .has-place #filter-chips .chip {
+    flex: 1 0 auto;
+    justify-content: center;
+    gap: 3px;
+    padding: 0 4px;
     box-shadow: none;
   }
 
+  .has-place #filter-chips .chip.selected {
+    flex-shrink: 1;
+    min-width: 40px;
+    padding: 0 6px;
+  }
+
+  .has-place #filter-chips .chip.selected > svg {
+    display: none;
+  }
+
+  .has-place #filter-chips .chip span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
   .has-place .chip-caption {
-    flex: 1 0 100%;
-    padding: 0 4px;
+    position: absolute;
+    top: 12px;
+    left: 14px;
+    padding: 0;
     background: none;
   }
 

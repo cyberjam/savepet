@@ -88,7 +88,7 @@ const ICONS = {
   },
 };
 
-const createSvgNode = (tag, attributes) => {
+export const createSvgNode = (tag, attributes) => {
   const node = document.createElementNS(SVG_NAMESPACE, tag);
   Object.entries(attributes).forEach(([name, value]) =>
     node.setAttribute(name, value),
