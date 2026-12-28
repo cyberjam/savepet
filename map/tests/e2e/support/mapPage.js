@@ -199,7 +199,7 @@ export class MapPage {
   /** 다른 곳을 눌러 알림을 지운다. 5초 뒤에 저절로 사라진 것과 구분한다 */
   async dismissToast() {
     await this.page.waitForTimeout(SAME_PRESS_MS);
-    await this.status.click();
+    await this.page.locator('#map').click({ position: { x: 4, y: 200 } });
     await expect(this.toast).toBeHidden({ timeout: 1000 });
   }
 

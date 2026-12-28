@@ -88,7 +88,7 @@ const isOverlapping = (a, b) =>
     const counts = await boxesOf(badges(page));
     const controls = await boxesOf(
       page.locator(
-        '#search-form, .chip:visible, #dock:visible, #start-search, #zoom-controls',
+        '#search-form, .chip:visible, #dock:visible, #panel-summary, #start-search, #zoom-controls',
       ),
     );
     const texts = [...names, ...counts];

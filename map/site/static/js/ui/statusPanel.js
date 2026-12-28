@@ -3,7 +3,6 @@ import { isMarked } from '../domain/verdict.js';
 import { usesDock } from './dockLayout.js';
 import { element, setChildren } from './dom.js';
 import { drawOnChange } from './drawOnChange.js';
-import { icon } from './icons.js';
 import { describeNearby, describeOverview } from './panel/headline.js';
 import { MarkedNotices } from './panel/markedNotices.js';
 import { NearbyControls } from './panel/nearbyControls.js';
@@ -14,8 +13,6 @@ import {
   overviewActions,
   summarizeNearby,
 } from './panel/statusText.js';
-
-const START_ICON_SIZE = 16;
 
 /**
  * 화면 아래 현황판.
@@ -38,7 +35,7 @@ export class StatusPanel {
 
   #lead = document.getElementById('panel-lead');
 
-  /** 실종 위치를 지정하기 전에만 보인다 */
+  /** 하단 바가 없는 첫 화면에만 보인다. 하단 바에는 위치 버튼이 있다(nearbyControls.js) */
   #startButton = document.getElementById('start-search');
 
   #drawHeadline = drawOnChange((headline) => {
@@ -70,7 +67,6 @@ export class StatusPanel {
     this.#updateButton.addEventListener('click', () =>
       window.location.reload(),
     );
-    this.#startButton.prepend(icon('pin', START_ICON_SIZE));
     this.#startButton.addEventListener('click', () => app.searchBox.focus());
     this.#publishHeight();
   }
@@ -106,7 +102,7 @@ export class StatusPanel {
     this.#unfoldForNews();
     this.#updateButton.hidden = !this.#app.hasUpdate;
     this.#markedNotices.render();
-    this.#startButton.hidden = hasPlace;
+    this.#startButton.hidden = usesDock(state);
     if (hasPlace) this.#renderNearby();
     else this.#renderOverview();
   }

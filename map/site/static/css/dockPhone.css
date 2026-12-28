@@ -78,10 +78,6 @@
     pointer-events: none;
   }
 
-  #app.has-dock:not(.sheet-open) #toast {
-    --zoom-height: 0px;
-  }
-
   /* 화면의 둥근 모서리에 잘리지 않게 왼쪽 끝에서 띄운다 */
   .has-dock #map-credit {
     --credit-size: 16px;
@@ -100,7 +96,6 @@
 
   /* ── 지도를 움직이는 동안 ── 아이콘과 마리 수만 남긴다 */
 
-  .has-dock .folded #start-search,
   .has-dock .folded #panel-summary,
   .has-dock .folded #marked-notices,
   .has-dock .folded #rejected-button,
@@ -131,6 +126,8 @@
   }
 
   .has-dock .folded #primary-action {
+    --badge-shift: -3px;
+
     min-width: 40px;
   }
 
@@ -154,7 +151,18 @@
   }
 }
 
+/* 버튼이 좁아 네 글자 배지가 하단 바를 넘지 않게 당긴다 */
+@media (max-width: 389px) and (min-height: 521px) {
+  .has-dock {
+    --badge-shift: -3px;
+  }
+}
+
 @media (max-width: 339px) and (min-height: 521px) {
+  .has-dock #panel-summary {
+    padding-inline: 8px;
+  }
+
   .has-dock #dock {
     width: 100%;
   }

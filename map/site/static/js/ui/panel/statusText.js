@@ -206,5 +206,11 @@ export const shortHeldLabel = ({ totalCount, vanishedCount }) => ({
   note: vanishedCount > 0 ? '상태 확인' : '',
 });
 
+/** 배지가 하단 바를 넘지 않게 이보다 큰 수는 줄여 적는다 */
+const MAX_BADGE_COUNT = 999;
+
+export const badgeText = (count) =>
+  count > MAX_BADGE_COUNT ? `${MAX_BADGE_COUNT}+` : `${count}`;
+
 /** 제외한 공고를 다시 여는 버튼의 문구 */
 export const rejectedLabel = (count) => `제외 ${count}마리`;
