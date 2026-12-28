@@ -24,9 +24,11 @@ export class Popovers {
     window.addEventListener('pointerdown', ({ target }) =>
       this.#closeOutside(target),
     );
-    window.addEventListener('keydown', ({ key }) => {
-      if (key === 'Escape') this.close();
+    // 함께 열려 있는 공고 카드까지 닫히지 않게 먼저 받는다
+    window.addEventListener('keydown', (event) => this.#onKeydown(event), {
+      capture: true,
     });
+    window.addEventListener('resize', () => this.#closeHidden());
   }
 
   close() {
@@ -65,6 +67,17 @@ export class Popovers {
       popover.focus({ preventScroll: true });
     }
     this.#onOpen();
+  }
+
+  #onKeydown(event) {
+    if (event.key !== 'Escape' || !this.#openToggle) return;
+    event.stopPropagation();
+    this.close();
+  }
+
+  /** 창을 넓혀 버튼이 사라지면 선택지는 하단 바에 펼쳐진다 */
+  #closeHidden() {
+    if (this.#openToggle?.offsetWidth === 0) this.close();
   }
 
   #closeOutside(target) {

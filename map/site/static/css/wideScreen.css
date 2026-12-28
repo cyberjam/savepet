@@ -7,10 +7,14 @@
   /* 바 아래에 지도 출처를 적을 자리를 남긴다 */
   #app {
     --edge-bottom: 30px;
+
+    /* 바가 오른쪽 아래의 확대·축소 버튼을 가리지 않게 양옆에 비우는 폭 */
+    --zoom-space: calc(var(--touch-target) + 8px);
   }
 
   #app.sheet-open {
     --map-right: var(--sheet-space);
+    --zoom-space: 0px;
   }
 
   /* ── 검색창과 도구 버튼 ── */
@@ -144,10 +148,11 @@
     display: none;
   }
 
-  /* ── 실종 위치를 지정하기 전의 현황판 ── 공고 수, 재생 막대, 시작 버튼을 한 줄에 놓는다 */
+  /* ── 실종 위치를 지정하기 전의 현황판 ── 공고 수와 버튼을 한 줄에 놓고, 안내문이나 날짜 막대는 그 위에 띄운다 */
 
   #status-panel {
-    right: var(--map-right);
+    right: calc(var(--map-right) + var(--zoom-space));
+    left: calc(var(--edge-left) + var(--zoom-space));
     margin-inline: auto;
   }
 
@@ -162,7 +167,9 @@
     justify-content: center;
     gap: 8px 16px;
     width: max-content;
-    max-width: calc(100% - var(--edge-left) - var(--map-right));
+    max-width: calc(
+      100% - var(--edge-left) - var(--map-right) - 2 * var(--zoom-space)
+    );
     max-height: none;
     padding: 8px 8px 8px 24px;
     overflow: visible;
@@ -175,27 +182,29 @@
     backdrop-filter: blur(16px);
   }
 
-  #panel-lead {
+  #panel-lead,
+  #replay-slider {
     position: absolute;
     bottom: calc(100% + 8px);
-    padding: 6px 14px;
     border-radius: var(--radius-pill);
     background: var(--color-glass);
+  }
+
+  #panel-lead {
+    padding: 6px 14px;
     font-size: 13px;
     white-space: nowrap;
   }
 
+  #replay-slider {
+    width: 340px;
+    height: 36px;
+    padding: 0 16px;
+  }
+
   /* 날짜와 마리 수가 바뀌어도 버튼이 움직이지 않게 폭을 고정한다 */
   #app:not(.has-place) #panel-summary {
-    width: 250px;
-  }
-
-  #app:not(.has-place) #panel-summary:has(+ #replay-slider:not([hidden])) {
     width: 320px;
-  }
-
-  #replay-slider {
-    width: 220px;
   }
 
   #overview-actions {
@@ -273,7 +282,7 @@
     margin-inline: auto;
   }
 
-  #toast {
+  #app #toast {
     bottom: calc(var(--panel-height, 74px) + var(--edge-bottom) + 12px);
   }
 }

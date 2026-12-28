@@ -62,6 +62,64 @@ test('검색 결과를 검색창 바로 아래에 맞춘다', async ({ map, page
   expect((await results.boundingBox()).x).toBeCloseTo(form.x, 0);
 });
 
+test('재생을 시작해도 버튼이 같은 자리에 있다', async ({ map, page }) => {
+  await map.waitUntilReady();
+  const playButton = page.locator('#replay-button');
+  const before = await playButton.boundingBox();
+  await playButton.click();
+  await expect(page.locator('#replay-slider')).toBeVisible();
+  expect(await playButton.boundingBox()).toEqual(before);
+});
+
+/** 하단 바가 선택지를 펼치는 폭과 그보다 좁은 폭 */
+[820, 932, 1036, 1060].forEach((width) => {
+  test(`폭 ${width}px 에서 하단 바가 확대·축소 버튼을 가리지 않는다`, async ({
+    map,
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 800 });
+    const zoom = await boxOf(page, '#zoom-controls');
+    const expectClear = async (selector) => {
+      const { x, width: barWidth } = await boxOf(page, selector);
+      expect(x + barWidth).toBeLessThanOrEqual(zoom.x);
+    };
+    await expectClear('#status-panel');
+    await map.searchPlace(CROWDED_TOWN);
+    await map.selectSpecies('강아지');
+    await map.selectLostDay(20);
+    await expectClear('#dock');
+  });
+});
+
+test('카드를 연 채 선택지를 띄우고 Escape 를 누르면 선택지만 닫는다', async ({
+  map,
+  page,
+}) => {
+  await map.searchPlace(CROWDED_TOWN);
+  await map.startReview();
+  await map.openPopover('filter-chips');
+  await expect(page.locator('#filter-chips')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#filter-chips')).toBeHidden();
+  await expect(map.sheet).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(map.sheet).toBeHidden();
+});
+
+test('선택지를 띄운 채 창을 넓히면 하단 바 안에 펼친다', async ({
+  map,
+  page,
+}) => {
+  await page.setViewportSize(TABLET_SIZE);
+  await map.searchPlace(CROWDED_TOWN);
+  await map.openPopover('species-choices');
+  await page.setViewportSize(PC_SIZE);
+  const dock = await boxOf(page, '#dock');
+  await expect
+    .poll(async () => (await boxOf(page, '#species-choices')).y)
+    .toBeGreaterThanOrEqual(dock.y);
+});
+
 test.describe('태블릿', () => {
   test.use({ viewport: TABLET_SIZE, isMobile: true, hasTouch: true });
 
