@@ -1,0 +1,158 @@
+/* 로딩 화면과 자바스크립트 안내 */
+
+#loading,
+.noscript {
+  position: absolute;
+  z-index: var(--layer-cover);
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 12px;
+  padding: 24px;
+  background: var(--map-sea);
+  font-weight: 600;
+  text-align: center;
+}
+
+#loading .primary-button {
+  padding: 0 22px;
+}
+
+/*
+ * 강아지 핀과 고양이 핀이 번갈아 실종 위치에 떨어지고 검색 반경이 퍼진다.
+ * 애니메이션을 끄면 강아지 핀과 반경 하나만 남는다.
+ */
+.loading-scene {
+  position: relative;
+  width: 220px;
+  height: 170px;
+}
+
+.loading-scene > * {
+  position: absolute;
+  left: 50%;
+}
+
+.loading-scene img {
+  bottom: 48px;
+  width: 96px;
+  margin-left: -48px;
+  animation: pin-visit 3.6s infinite;
+}
+
+.loading-scene img + img {
+  opacity: 0;
+  animation-delay: 1.8s;
+}
+
+.loading-place {
+  bottom: 34px;
+  width: 16px;
+  height: 16px;
+  margin-left: -8px;
+  border: 3px solid #ffffff;
+  border-radius: 50%;
+  background: var(--color-focus);
+}
+
+.loading-ring {
+  bottom: 0;
+  width: 220px;
+  height: 84px;
+  margin-left: -110px;
+  border: 2px solid var(--color-focus);
+  border-radius: 50%;
+  opacity: 0.5;
+  animation: ring-spread 1.8s infinite ease-out;
+}
+
+.loading-ring + .loading-ring {
+  opacity: 0;
+  animation-delay: 0.9s;
+}
+
+/* 글꼴을 받지 않도록 윤곽선 그림을 쓰고, 화면의 글자색으로 칠한다 */
+.loading-wordmark {
+  width: 180px;
+  height: 30px;
+  background: currentColor;
+  /* 2023년 이전의 Chrome 과 삼성 인터넷은 앞에 -webkit- 이 붙은 이름만 읽는다 */
+  -webkit-mask: url('../image/wordmark.svg') center / contain no-repeat;
+  mask: url('../image/wordmark.svg') center / contain no-repeat;
+}
+
+.loading-bar {
+  overflow: hidden;
+  width: 180px;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--color-shadow);
+}
+
+.loading-bar::before {
+  content: '';
+  display: block;
+  width: 45%;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--color-accent);
+  animation: bar-slide 1.8s infinite ease-in-out;
+}
+
+/* 가로로 든 휴대폰에서는 안내 문구가 잘리지 않게 그림만 보여 준다 */
+@media (max-height: 360px) {
+  .loading-wordmark {
+    display: none;
+  }
+}
+
+@keyframes pin-visit {
+  0% {
+    opacity: 0;
+    transform: translateY(-70px);
+  }
+
+  8% {
+    opacity: 1;
+    transform: translateY(8px);
+  }
+
+  13% {
+    transform: translateY(-6px);
+  }
+
+  18%,
+  44% {
+    opacity: 1;
+    transform: none;
+  }
+
+  50%,
+  100% {
+    opacity: 0;
+    transform: translateY(-24px);
+  }
+}
+
+@keyframes ring-spread {
+  0% {
+    opacity: 1;
+    transform: scale(0.1);
+  }
+
+  100% {
+    opacity: 0;
+    transform: scale(1);
+  }
+}
+
+@keyframes bar-slide {
+  0% {
+    transform: translateX(-100%);
+  }
+
+  100% {
+    transform: translateX(225%);
+  }
+}

@@ -27,6 +27,18 @@ test('링크를 열면 지도에서 그 공고가 열리고, 닫으면 전국 �
   await expect(map.searchInput).toHaveValue('');
 });
 
+test('카드가 뜨자마자 눌러도 공유한다', async ({ page }) => {
+  await page.addInitScript(() => {
+    navigator.share = async ({ text }) => {
+      document.title = text;
+    };
+  });
+  const map = await openSharedNotice(page);
+  // map.answer() 는 연타 방지가 끝나기를 기다리므로 직접 누른다
+  await map.sheet.getByRole('button', { name: '공유하기' }).click();
+  await expect(page).toHaveTitle(new RegExp(`/notice/${NOTICE_ID}\\.html$`));
+});
+
 test('새로고침해도 같은 공고를 보고, 뒤로 가면 카드만 닫힌다', async ({
   page,
 }) => {

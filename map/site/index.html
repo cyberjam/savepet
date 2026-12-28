@@ -49,7 +49,7 @@
     <meta property="og:image:height" content="630" />
     <meta
       property="og:image:alt"
-      content="지도 위 발바닥 핀과 서비스 이름 구해줘 댕냥쓰"
+      content="강아지와 고양이 얼굴, 서비스 이름 구해줘 댕냥쓰"
     />
     <meta name="twitter:card" content="summary_large_image" />
 
@@ -86,6 +86,7 @@
     <link rel="stylesheet" href="static/css/sheet.css" />
     <link rel="stylesheet" href="static/css/guide.css" />
     <link rel="stylesheet" href="static/css/dialog.css" />
+    <link rel="stylesheet" href="static/css/loading.css" />
 
     <!-- 화면 코드 미리 받기 목록: 빌드할 때 채운다(pipeline/site_builder.py) -->
 
@@ -365,8 +366,16 @@
       <section id="sheet" aria-label="공고 상세" hidden></section>
       <div id="toast" role="status" hidden></div>
       <div id="loading" role="status">
-        <p>지도 로딩 중</p>
-        <progress aria-label="지도 로딩 진행률"></progress>
+        <div class="loading-scene" aria-hidden="true">
+          <span class="loading-ring"></span>
+          <span class="loading-ring"></span>
+          <span class="loading-place"></span>
+          <img src="static/image/dog-pin.svg" alt="" />
+          <img src="static/image/cat-pin.svg" alt="" />
+        </div>
+        <div class="loading-wordmark" aria-hidden="true"></div>
+        <p>보호소 공고를 불러오는 중</p>
+        <div class="loading-bar" aria-hidden="true"></div>
         <p id="slow-notice" hidden>연결이 느려 시간이 걸리고 있어요</p>
       </div>
       <noscript>

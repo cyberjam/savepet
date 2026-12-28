@@ -339,7 +339,9 @@ export class Sheet {
     heading.tabIndex = -1;
     setChildren(this.#node, this.#createHeader(heading), ...contents);
     this.#node.scrollTop = 0;
-    this.#app.doubleTapGuard.start(ANSWER_BUTTONS);
+    // 공유받은 공고에는 응답 버튼이 없어, 열자마자 누른 '공유하기'나 전화를 막지 않는다
+    const guardedArea = this.#session?.isShared ? null : ANSWER_BUTTONS;
+    this.#app.doubleTapGuard.start(guardedArea);
     heading.focus({ preventScroll: true });
   }
 
