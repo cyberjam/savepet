@@ -1,0 +1,21 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "installCommand": "",
+  "buildCommand": "node map/tools/buildStaging.js",
+  "outputDirectory": "map/dist",
+  "git": { "deploymentEnabled": { "dev": false } },
+  "rewrites": [
+    {
+      "source": "/:folder(photo|face|notice)/:file",
+      "destination": "https://cyberjam.github.io/savepet/:folder/:file"
+    },
+    { "source": "/static-:version/:path*", "destination": "/static/:path*" }
+  ],
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [{ "key": "X-Robots-Tag", "value": "noindex" }]
+    }
+  ]
+}
