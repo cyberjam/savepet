@@ -26,6 +26,10 @@ const startingRadius = ({ place, preferredRadiusKm, isRadiusChosen }) => {
   return RADIUS_STEPS_KM.find((step) => step >= requiredKm);
 };
 
+/** 한 단계 넓은 반경. 가장 넓은 단계 다음은 가장 좁은 단계다 */
+export const nextRadius = (radiusKm) =>
+  RADIUS_STEPS_KM.find((step) => step > radiusKm) ?? RADIUS_STEPS_KM[0];
+
 const widerSteps = ({ species }, radiusKm) => {
   const limitKm = species === SPECIES.CAT ? MAX_CAT_RADIUS_KM : Infinity;
   return RADIUS_STEPS_KM.filter((step) => step > radiusKm && step <= limitKm);

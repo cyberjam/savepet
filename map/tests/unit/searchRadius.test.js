@@ -2,7 +2,10 @@ import assert from 'node:assert/strict';
 import { afterEach, beforeEach, mock, test } from 'node:test';
 
 import { PLACE_TYPE } from '../../site/static/js/domain/place.js';
-import { chooseRadius } from '../../site/static/js/domain/searchRadius.js';
+import {
+  chooseRadius,
+  nextRadius,
+} from '../../site/static/js/domain/searchRadius.js';
 import {
   createCatalog,
   createRecord,
@@ -77,4 +80,8 @@ test('실종 직후에는 멀리 있는 공고가 있어도 넓히지 않는다'
   assert.equal(radiusFor('20261223'), 30);
   assert.equal(radiusFor('20261224'), 5);
   assert.equal(radiusFor(TODAY), 5);
+});
+
+test('다음 반경은 한 단계씩 넓어지고, 가장 넓은 단계 다음은 처음이다', () => {
+  assert.deepEqual([3, 5, 10, 30].map(nextRadius), [5, 10, 30, 3]);
 });

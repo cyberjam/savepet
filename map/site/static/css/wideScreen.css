@@ -26,7 +26,7 @@
     justify-items: center;
   }
 
-  /* 도구 버튼(#more-items)은 검색창과 떨어진 상자에 담는다. 검색창의 배경은 ::before 가 그린다 */
+  /* 도구 버튼(#more-items)은 검색창과 떨어진 상자에 담는다. 검색창의 배경은 ::before 에 그린다(glass.css) */
   #search-form {
     position: relative;
     isolation: isolate;
@@ -46,12 +46,6 @@
   #search-form::before,
   #more-items {
     border-radius: calc(var(--search-height) / 2);
-    background: var(--color-glass);
-    box-shadow:
-      inset 0 0 0 1px var(--color-border),
-      0 6px 22px var(--color-shadow);
-    -webkit-backdrop-filter: blur(16px);
-    backdrop-filter: blur(16px);
   }
 
   #search-form:has(#search-input:focus) {
@@ -174,12 +168,17 @@
     padding: 8px 8px 8px 24px;
     overflow: visible;
     border-radius: 32px;
-    background: var(--color-glass);
-    box-shadow:
-      inset 0 0 0 1px var(--color-border),
-      0 6px 22px var(--color-shadow);
-    -webkit-backdrop-filter: blur(16px);
-    backdrop-filter: blur(16px);
+    background: none;
+    box-shadow: none;
+  }
+
+  /* 현황판에 바로 흐림을 주면 그 위에 띄운 안내문과 날짜 막대의 뒤는 흐려지지 않는다(glass.css) */
+  #app:not(.has-place) #status-panel::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    border-radius: inherit;
   }
 
   #panel-lead,
@@ -187,7 +186,6 @@
     position: absolute;
     bottom: calc(100% + 8px);
     border-radius: var(--radius-pill);
-    background: var(--color-glass);
   }
 
   #panel-lead {
@@ -266,9 +264,6 @@
   #zoom-controls {
     bottom: var(--edge-bottom);
     border-radius: var(--radius-sheet);
-    background: var(--color-glass);
-    -webkit-backdrop-filter: blur(16px);
-    backdrop-filter: blur(16px);
   }
 
   #map-credit,
@@ -297,7 +292,7 @@
     }
 
     .has-place #species-toggle,
-    .has-place #radius-toggle {
+    .has-place #radius-button {
       display: none;
     }
 
@@ -372,20 +367,47 @@
       left: 31px;
     }
 
-    .has-place #primary-action,
-    .has-place #primary-action.opens-guide {
-      display: flex;
-      align-items: center;
-      justify-content: center;
+    /* 자리가 넉넉해 마리 수와 할 일을 한 줄로 적는다 */
+    .has-place #primary-action {
+      flex: none;
+      flex-direction: row;
       gap: 8px;
-      max-width: none;
+      margin-left: 4px;
       padding: 0 22px;
+      background: var(--color-accent);
+      color: var(--color-on-accent);
       font-size: var(--text-body);
-      white-space: nowrap;
+      font-weight: 700;
+    }
+
+    .has-place #primary-action:not(.opens-guide) > svg {
+      display: none;
+    }
+
+    .has-place #primary-action span {
+      position: static;
+      clip-path: none;
     }
 
     .has-place #primary-action[data-count]::before {
+      content: attr(data-count) '마리';
+      position: static;
+      padding: 0;
+      background: none;
+      color: inherit;
       font-size: var(--text-strong);
+      line-height: inherit;
+    }
+
+    .has-place #primary-action::after {
+      content: none;
+    }
+
+    /* 공고를 여는 버튼과 헷갈리지 않게 테두리만 그린다 */
+    .has-place #primary-action.opens-guide {
+      background: none;
+      box-shadow: inset 0 0 0 1.5px var(--color-accent);
+      color: var(--color-accent-text);
     }
   }
 }

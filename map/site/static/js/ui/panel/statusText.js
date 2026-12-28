@@ -115,7 +115,11 @@ export const ACTION = {
   GUIDE: 'guide',
 };
 
-const GUIDE_ACTION = { type: ACTION.GUIDE, label: '보호소 연락처' };
+const GUIDE_ACTION = {
+  type: ACTION.GUIDE,
+  label: '보호소 연락처',
+  shortLabel: '보호소',
+};
 
 /** 후보를 찾았거나 실종 직후, 수집 전이면 넓혀 찾기보다 연락이 먼저다 */
 const isContactFirst = ({ coverage, isTooEarly, candidateCount }) =>
@@ -129,6 +133,7 @@ const actionWithoutNotices = (nearby) => {
   return {
     type: ACTION.WIDEN,
     label: `${radiusKm}km로 넓히기`,
+    shortLabel: `${radiusKm}km로`,
     count,
     radiusKm,
   };
@@ -136,14 +141,18 @@ const actionWithoutNotices = (nearby) => {
 
 /**
  * 현황판의 버튼. primary 는 먼저 할 일이고, 다른 할 일이 없으면 secondary 는 null 이다.
- * count 는 하단 바의 버튼에 함께 적는 마리 수다.
+ * count 는 하단 바의 버튼에 함께 적는 마리 수, shortLabel 은 휴대폰의 하단 바에 적는 문구다.
  */
 export const nextActions = (nearby) => {
   const { unansweredCount, isTooEarly, isSimilarFirst } = nearby;
   if (unansweredCount === 0) {
     return { primary: actionWithoutNotices(nearby), secondary: null };
   }
-  const review = { type: ACTION.REVIEW, count: unansweredCount };
+  const review = {
+    type: ACTION.REVIEW,
+    shortLabel: '공고',
+    count: unansweredCount,
+  };
   if (isTooEarly) {
     const label = startLabel(nearby) || `공고 ${unansweredCount}건 확인`;
     return { primary: GUIDE_ACTION, secondary: { ...review, label } };

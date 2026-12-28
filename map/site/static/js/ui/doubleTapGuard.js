@@ -49,6 +49,13 @@ export class DoubleTapGuard {
     this.#endsAt = performance.now() + DOUBLE_TAP_MS;
   }
 
+  /** 누르기 시작한 자리(pointerdown)로 두 번째 탭인지 확인한다 */
+  isSecondTap(event) {
+    return (
+      event.timeStamp < this.#endsAt && isNear(this.#lastTap, positionOf(event))
+    );
+  }
+
   #onClick(event) {
     if (this.#isRepeated(event)) cancel(event);
     else this.#lastTap = positionOf(event);
@@ -67,8 +74,6 @@ export class DoubleTapGuard {
       event.target.closest(this.#guardedArea) !== null;
     // 키보드로 누른 click 은 좌표가 늘 (0, 0)이라 자리를 비교할 수 없다
     const isKeyboard = event.detail === 0;
-    return (
-      isInArea || (!isKeyboard && isNear(this.#lastTap, positionOf(event)))
-    );
+    return isInArea || (!isKeyboard && this.isSecondTap(event));
   }
 }

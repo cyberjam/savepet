@@ -1,11 +1,12 @@
 import { LARGEST_RADIUS_KM, RADIUS_STEPS_KM } from '../../config.js';
 import { countAppearance } from '../../domain/appearance.js';
 import { SPECIES_LABEL } from '../../domain/notice.js';
+import { nextRadius } from '../../domain/searchRadius.js';
 import { ChoiceGroup } from './choiceGroup.js';
 import { DockItem } from './dockItem.js';
 import { element } from '../dom.js';
 import { icon } from '../icons.js';
-import { LostDaySelect } from './lostDaySelect.js';
+import { LostDayPicker } from './lostDayPicker.js';
 import { SPECIES_CHOICES } from './speciesChoices.js';
 import { SpeciesIcon } from './speciesIcon.js';
 import {
@@ -22,7 +23,13 @@ const RADIUS_CHOICES = RADIUS_STEPS_KM.map((radiusKm) => ({
   spokenLabel: `${radiusKm}킬로미터`,
 }));
 
-const PHONE_ICON_SIZE = 18;
+const ACTION_ICONS = {
+  [ACTION.REVIEW]: 'notice',
+  [ACTION.WIDEN]: 'range',
+  [ACTION.GUIDE]: 'phone',
+};
+
+const ACTION_ICON_SIZE = 20;
 
 /** 실종 위치를 지정한 뒤의 조건 선택과 다음 행동 */
 export class NearbyControls {
@@ -46,7 +53,7 @@ export class NearbyControls {
 
   #radiusChoices;
 
-  #lostDaySelect;
+  #lostDayPicker;
 
   #speciesIcon = new SpeciesIcon();
 
@@ -58,7 +65,10 @@ export class NearbyControls {
     name: '종류',
   });
 
-  #radiusItem = new DockItem(document.getElementById('radius-toggle'), {
+  /** 휴대폰의 하단 바에서는 누를 때마다 반경이 한 단계씩 커진다 */
+  #radiusButton = document.getElementById('radius-button');
+
+  #radiusItem = new DockItem(this.#radiusButton, {
     iconNode: icon('range'),
     name: '반경',
   });
@@ -86,7 +96,10 @@ export class NearbyControls {
         onSelect: (radiusKm) => app.setRadius(radiusKm),
       },
     );
-    this.#lostDaySelect = new LostDaySelect(app);
+    this.#radiusButton.addEventListener('click', () =>
+      app.setRadius(nextRadius(app.state.radiusKm)),
+    );
+    this.#lostDayPicker = new LostDayPicker(app);
     this.#primaryButton.addEventListener('click', () =>
       this.#run(this.#actions.primary),
     );
@@ -109,7 +122,7 @@ export class NearbyControls {
     this.#speciesIcon.render(state.species);
     this.#wideSpeciesIcon.render(state.species);
     this.#radiusChoices.render(state.radiusKm);
-    this.#lostDaySelect.render();
+    this.#lostDayPicker.render();
     this.#renderDockItems(state);
     this.#renderActions(nextActions(nearby));
     this.#renderRejected(finder.rejected().length);
@@ -127,21 +140,21 @@ export class NearbyControls {
     this.#featuresItem.render(featureCount > 0 ? `${featureCount}개` : '');
   }
 
-  /** 하단 바에서는 마리 수나 전화 아이콘을 함께 보여 준다(dock.css) */
-  #renderPrimary({ type, label, count }) {
+  /** 하단 바에서는 아이콘과 마리 수를 함께 보여 준다(dock.css, wideScreen.css) */
+  #renderPrimary({ type, label, shortLabel, count }) {
     const { classList, dataset } = this.#primaryButton;
-    const opensGuide = type === ACTION.GUIDE;
-    classList.toggle('opens-guide', opensGuide);
-    if (opensGuide) {
-      delete dataset.count;
-      this.#primaryButton.replaceChildren(
-        icon('phone', PHONE_ICON_SIZE),
-        element('span', '', label),
-      );
-    } else {
-      dataset.count = count;
-      this.#primaryButton.textContent = label;
-    }
+    classList.toggle('opens-guide', type === ACTION.GUIDE);
+    dataset.shortLabel = shortLabel;
+    if (count === undefined) delete dataset.count;
+    else dataset.count = count;
+    this.#primaryButton.setAttribute(
+      'aria-label',
+      count === undefined ? label : `${label}, ${count}마리`,
+    );
+    this.#primaryButton.replaceChildren(
+      icon(ACTION_ICONS[type], ACTION_ICON_SIZE),
+      element('span', '', label),
+    );
   }
 
   #renderActions(actions) {

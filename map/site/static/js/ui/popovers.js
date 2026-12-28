@@ -1,6 +1,9 @@
 const popoverOf = (toggle) =>
   document.getElementById(toggle.getAttribute('aria-controls'));
 
+/** 선택지가 화면에 나타난 뒤 선택지에 보내는 이벤트 */
+export const POPOVER_OPEN = 'popoveropen';
+
 const show = (toggle, isOpen) => {
   toggle.setAttribute('aria-expanded', isOpen);
   popoverOf(toggle).classList.toggle('open', isOpen);
@@ -17,12 +20,18 @@ export class Popovers {
 
   #onOpen;
 
-  /** @param {() => void} onOpen  선택지를 띄울 때마다 호출한다 */
-  constructor(onOpen) {
+  #doubleTapGuard;
+
+  /**
+   * @param {DoubleTapGuard} doubleTapGuard
+   * @param {() => void} onOpen  선택지를 띄울 때마다 호출한다
+   */
+  constructor(doubleTapGuard, onOpen) {
+    this.#doubleTapGuard = doubleTapGuard;
     this.#onOpen = onOpen;
     this.#toggles.forEach((toggle) => this.#connect(toggle));
-    window.addEventListener('pointerdown', ({ target }) =>
-      this.#closeOutside(target),
+    window.addEventListener('pointerdown', (event) =>
+      this.#closeOutside(event),
     );
     // 함께 열려 있는 공고 카드까지 닫히지 않게 먼저 받는다
     window.addEventListener('keydown', (event) => this.#onKeydown(event), {
@@ -47,12 +56,13 @@ export class Popovers {
       this.close();
       if (!isOpen) this.#open(toggle);
     });
-    // 하나를 고르면 닫는다. 외형 조건은 버튼이 아니라 select 라서 이어서 고를 수 있다
+    // 하나를 고르면 닫는다. 외형 조건은 버튼이 아니라 select 라서 이어서 고를 수 있다.
+    // 모양만 바꾸는 버튼(data-keeps-open)을 누르면 그대로 둔다
     // 고른 버튼이 대화상자를 열기 전에 닫아야, 대화상자를 닫을 때 초점이 돌아올 곳이 있다
     popoverOf(toggle).addEventListener(
       'click',
       ({ target }) => {
-        if (target.closest('button')) this.close();
+        if (target.closest('button:not([data-keeps-open])')) this.close();
       },
       { capture: true },
     );
@@ -66,6 +76,7 @@ export class Popovers {
     if (popover.hasAttribute('tabindex')) {
       popover.focus({ preventScroll: true });
     }
+    popover.dispatchEvent(new Event(POPOVER_OPEN));
     this.#onOpen();
   }
 
@@ -80,10 +91,11 @@ export class Popovers {
     if (this.#openToggle?.offsetWidth === 0) this.close();
   }
 
-  #closeOutside(target) {
-    if (!this.#openToggle) return;
+  /** 선택지가 줄어들어 두 번째 탭이 바깥에 닿을 수 있다 */
+  #closeOutside(event) {
+    if (!this.#openToggle || this.#doubleTapGuard.isSecondTap(event)) return;
     const isInside = [this.#openToggle, popoverOf(this.#openToggle)].some(
-      (node) => node.contains(target),
+      (node) => node.contains(event.target),
     );
     if (!isInside) this.close();
   }

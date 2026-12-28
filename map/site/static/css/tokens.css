@@ -36,10 +36,21 @@
   --color-text-faint: #75695a;
   --color-surface: #ffffff;
   --color-surface-soft: #f6f1e7;
-  /* 지도 위에 띄우는 하단 바와 검색창 */
-  --color-glass: rgba(255, 255, 255, 0.86);
   --color-border: #e4dccd;
   --color-shadow: rgba(34, 28, 20, 0.16);
+
+  /* 유리 바탕(glass.css): 뒤가 비치는 색과, 가장자리에 맺히는 빛 */
+  --glass-fill: linear-gradient(
+    rgba(255, 255, 255, 0.74),
+    rgba(255, 255, 255, 0.6)
+  );
+  --glass-rim:
+    inset 0 1px 0.5px #ffffff, inset 0 -1px 0.5px rgba(255, 255, 255, 0.9),
+    inset 0 0 0 0.5px rgba(90, 70, 40, 0.22);
+  --glass-text-soft: #574d40;
+  --glass-text-faint: #6a5f51;
+  --glass-accent-text: #985000;
+  --glass-border: rgba(90, 70, 40, 0.18);
 
   /* 사진 확대 화면. 밝기 설정과 무관하게 어둡다 */
   --color-photo-backdrop: #000000;
@@ -148,9 +159,22 @@
     --color-text-faint: #a99d8a;
     --color-surface: #221f1a;
     --color-surface-soft: #2d2922;
-    --color-glass: rgba(34, 31, 26, 0.8);
     --color-border: #423c32;
     --color-shadow: rgba(0, 0, 0, 0.5);
+
+    --glass-fill: linear-gradient(
+      rgba(80, 78, 75, 0.72),
+      rgba(56, 54, 52, 0.72)
+    );
+    --glass-rim:
+      inset 0 1px 0.5px rgba(255, 255, 255, 0.5),
+      inset 0 -1px 0.5px rgba(255, 255, 255, 0.3),
+      inset 0 0 0 0.5px rgba(255, 255, 255, 0.24),
+      inset 0 8px 14px -10px rgba(255, 255, 255, 0.35);
+    --glass-text-soft: #e2d9cb;
+    --glass-text-faint: #cdc3b3;
+    --glass-accent-text: #ffcf82;
+    --glass-border: rgba(255, 255, 255, 0.18);
 
     --map-sea: #12303a;
     --map-land: #25231f;
@@ -163,5 +187,12 @@
     --map-rail: #57514a;
     --map-label: #d9cfbf;
     --map-label-halo: rgba(29, 27, 23, 0.9);
+  }
+}
+
+/* 기기 설정에서 투명 효과를 줄인 사용자 */
+@media (prefers-reduced-transparency: reduce) {
+  :root {
+    --glass-fill: var(--color-surface);
   }
 }

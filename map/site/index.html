@@ -82,8 +82,10 @@
     <link rel="stylesheet" href="static/css/panel.css" />
     <link rel="stylesheet" href="static/css/speciesIcon.css" />
     <link rel="stylesheet" href="static/css/dock.css" />
+    <link rel="stylesheet" href="static/css/lostDay.css" />
     <link rel="stylesheet" href="static/css/dockPhone.css" />
     <link rel="stylesheet" href="static/css/wideScreen.css" />
+    <link rel="stylesheet" href="static/css/glass.css" />
     <link rel="stylesheet" href="static/css/sheet.css" />
     <link rel="stylesheet" href="static/css/guide.css" />
     <link rel="stylesheet" href="static/css/dialog.css" />
@@ -323,31 +325,19 @@
               aria-controls="species-choices"
             ></button>
             <div class="choice-group" id="species-choices" role="group" aria-label="동물 종류"></div>
-            <label class="lost-day dock-item" id="lost-day">
-              <span id="lost-day-label"></span>
-              <svg
-                width="16"
-                height="16"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2.4"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                aria-hidden="true"
-              >
-                <path d="m7 10 5 5 5-5" />
-              </svg>
-              <select id="lost-day-select" aria-label="실종일"></select>
-            </label>
+            <button
+              type="button"
+              class="lost-day dock-item popover-toggle"
+              id="lost-day"
+              aria-expanded="false"
+              aria-controls="lost-day-choices"
+            ></button>
           </div>
           <div class="control-row">
             <button
               type="button"
-              class="dock-item popover-toggle"
-              id="radius-toggle"
-              aria-expanded="false"
-              aria-controls="radius-choices"
+              class="dock-item"
+              id="radius-button"
             ></button>
             <div class="choice-group" id="radius-choices" role="group" aria-label="검색 반경"></div>
             <button
@@ -362,6 +352,22 @@
           </div>
         </div>
       </section>
+
+      <div id="lost-day-choices" role="group" aria-label="실종일" tabindex="-1">
+        <div class="lost-day-heading">
+          <strong>언제 실종됐나요?</strong>
+          <span id="lost-day-elapsed"></span>
+          <button
+            type="button"
+            class="icon-button"
+            id="calendar-toggle"
+            aria-label="달력으로 보기"
+            aria-pressed="false"
+            data-keeps-open
+          ></button>
+        </div>
+        <div id="lost-day-view"></div>
+      </div>
 
       <div id="map" aria-label="유기동물 공고 지도"></div>
       <section id="sheet" aria-label="공고 상세" hidden></section>

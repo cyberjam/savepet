@@ -137,8 +137,7 @@ a.primary-button {
 }
 
 /* 모양은 버튼으로 그리고, 고르기는 기기의 기본 선택창에 맡긴다 */
-.chip select,
-.lost-day select {
+.chip select {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -147,14 +146,12 @@ a.primary-button {
   cursor: pointer;
 }
 
-.chip option,
-.lost-day option {
+.chip option {
   background: var(--color-surface);
   color: var(--color-text);
 }
 
-.chip:has(:focus-visible),
-.lost-day:has(:focus-visible) {
+.chip:has(:focus-visible) {
   outline: 3px solid var(--color-focus);
   outline-offset: 2px;
 }
