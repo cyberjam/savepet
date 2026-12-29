@@ -99,7 +99,7 @@ export class NoticeFinder {
 
   /**
    * 사진 목록에 보여 줄 공고. 응답을 바꿀 수 있게 이미 응답한 공고도 모두 넣는다.
-   * 실종 위치를 지정하기 전에는 전국의 공고를 최신순으로 보여 준다
+   * 실종 위치를 지정하기 전에는 동물 종류와 실종일에 맞는 전국의 공고를 최신순으로 보여 준다
    */
   browsable() {
     const { notices } = this.#catalog;
@@ -221,8 +221,8 @@ export class NoticeFinder {
   }
 
   #isFoundAfterLoss(notice) {
-    const { place, lostDay } = this.#state;
-    if (!place || !lostDay) return true;
+    const { lostDay } = this.#state;
+    if (!lostDay) return true;
     return countsAsAfterLoss(daysBetween(lostDay, notice.foundDay));
   }
 
