@@ -39,10 +39,14 @@ export class NoticeFinder {
 
   #knownIds;
 
+  /** 시·군·구로 검색했을 때의 범위. 그 밖에는 null */
+  #searchArea;
+
   constructor(catalog, state) {
     this.#catalog = catalog;
     this.#state = state;
     this.#knownIds = state.knownNoticeIds && new Set(state.knownNoticeIds);
+    this.#searchArea = catalog.searchAreas.find(state.place);
   }
 
   verdictOf(notice) {
@@ -74,15 +78,9 @@ export class NoticeFinder {
     return isSameDistrict(notice.districtKey, this.#state.place.district);
   }
 
-  /** 검색 범위 안의 공고. 시·군·구로 검색하면 해당 시·군·구 공고를 모두 포함한다 */
+  /** 검색 범위 안의 공고. 실종 위치에서, 시·군·구로 검색했으면 그 경계에서 반경을 잰다 */
   isInside(notice, radiusKm = this.#state.radiusKm) {
-    const allowance = notice.hasVagueLocation
-      ? Math.min(notice.errorKm, MAX_VAGUE_ALLOWANCE_KM)
-      : 0;
-    return (
-      this.distanceKm(notice) <= radiusKm + allowance ||
-      this.#isInSearchedDistrict(notice)
-    );
+    return this.#isWithin(notice, radiusKm, this.#searchArea);
   }
 
   /** 범위 안에서 제외하지 않은 공고 */
@@ -187,13 +185,11 @@ export class NoticeFinder {
     return lostDay !== '' && notice.foundDay < lostDay;
   }
 
-  /** 지난 방문 이후 새로 올라온 공고. 가장 넓은 검색 반경 밖은 기억해 두지 않아 판단하지 않는다 */
+  /** 지난 방문 이후 새로 올라온 공고. 기억해 둔 범위 밖은 새로 올라왔는지 알 수 없어 판단하지 않는다 */
   isNew(notice) {
-    return (
-      this.#knownIds !== null &&
-      !this.#knownIds.has(notice.id) &&
-      this.isInside(notice, LARGEST_RADIUS_KM)
-    );
+    if (this.#knownIds === null || this.#knownIds.has(notice.id)) return false;
+    const knownArea = this.#state.isKnownFromBorder ? this.#searchArea : null;
+    return this.#isWithin(notice, LARGEST_RADIUS_KM, knownArea);
   }
 
   newOnes() {
@@ -226,8 +222,26 @@ export class NoticeFinder {
     return countsAsAfterLoss(daysBetween(lostDay, notice.foundDay));
   }
 
-  #isInSearchedDistrict(notice) {
-    return isDistrict(this.#state.place) && this.isOwnDistrict(notice);
+  /** @param {SearchArea|null} searchArea  없으면 실종 위치에서 반경을 잰다 */
+  #isWithin(notice, radiusKm, searchArea) {
+    if (this.#isJudgedByDistrict(notice, searchArea)) return true;
+    const marginKm = notice.hasVagueLocation
+      ? Math.min(notice.errorKm, MAX_VAGUE_ALLOWANCE_KM)
+      : 0;
+    return searchArea
+      ? searchArea.includes(notice, { radiusKm, marginKm })
+      : this.distanceKm(notice) <= radiusKm + marginKm;
+  }
+
+  /** 검색한 시·군·구의 공고 중 상세 위치를 모르는 것. 범위의 모양을 받지 못했으면 모두 관할로 판단한다 */
+  #isJudgedByDistrict(notice, searchArea) {
+    const { place } = this.#state;
+    return (
+      place !== null &&
+      isDistrict(place) &&
+      (notice.hasVagueLocation || !searchArea) &&
+      this.isOwnDistrict(notice)
+    );
   }
 
   #sortForReview(notices) {

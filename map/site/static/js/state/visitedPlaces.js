@@ -9,6 +9,7 @@ import { idsAnswered, VERDICT } from '../domain/verdict.js';
  * @typedef {object} VisitedPlace
  * @property {number} placeKey  위치의 지문
  * @property {string[]} knownNoticeIds  그 위치에서 신규가 아닌 공고 id
+ * @property {boolean} [isKnownFromBorder]  그 공고를 시·군·구의 경계에서 잰 범위로 모았는지
  * @property {string[]} [candidateIds]  그 위치에서 찾던 동물의 후보. 다른 검색의 링크로 떠났을 때만 적는다
  */
 
@@ -49,10 +50,12 @@ export const isOtherSearch = (state, other) =>
   isOtherPlace(state, other) && !isCorrected(state, other);
 
 /** 지금 위치의 기록을 맨 앞에 더한 목록 */
-const withCurrentPlace = ({ place, knownNoticeIds, visitedPlaces }) =>
-  knownNoticeIds
-    ? [{ placeKey: toPlaceKey(place), knownNoticeIds }, ...visitedPlaces]
-    : visitedPlaces;
+const withCurrentPlace = (state) => {
+  const { place, knownNoticeIds, isKnownFromBorder, visitedPlaces } = state;
+  if (!knownNoticeIds) return visitedPlaces;
+  const placeKey = toPlaceKey(place);
+  return [{ placeKey, knownNoticeIds, isKnownFromBorder }, ...visitedPlaces];
+};
 
 /** 실종 위치를 초기화한 뒤에 남길 기록 */
 export const leavePlace = (state) =>
@@ -76,6 +79,18 @@ const restoreCandidates = ({ verdicts }, revisited) => {
   return { otherSearchCandidateIds: otherIds };
 };
 
+/** 그 위치에서 신규를 가리는 기준. 전에 지정한 위치면 그때의 기준을 이어서 쓴다 */
+const knowledgeOf = (catalog, place, revisited) =>
+  revisited
+    ? {
+        knownNoticeIds: revisited.knownNoticeIds,
+        isKnownFromBorder: revisited.isKnownFromBorder === true,
+      }
+    : {
+        knownNoticeIds: snapshotNearbyIds(catalog, place),
+        isKnownFromBorder: catalog.searchAreas.find(place) !== null,
+      };
+
 /**
  * 실종 위치를 바꾼 뒤의 기록. 최근에 지정했던 위치면 그때의 기록을 이어서 쓴다.
  * @param {{ place: Place, isOther?: boolean }} next  isOther 는 다른 동물을 찾는 링크로 옮기는지
@@ -88,8 +103,7 @@ export const enterPlace = (catalog, state, { place, isOther = false }) => {
   const isSwitched = isLeaving && (isOther || Boolean(revisited?.candidateIds));
   const kept = isSwitched ? recordCandidates(state, records) : records;
   return {
-    knownNoticeIds:
-      revisited?.knownNoticeIds ?? snapshotNearbyIds(catalog, place),
+    ...knowledgeOf(catalog, place, revisited),
     visitedPlaces: kept
       .filter((record) => record.placeKey !== placeKey)
       .slice(0, MAX_COUNT),

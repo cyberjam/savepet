@@ -2,6 +2,9 @@
 const ATTEMPTS = 3;
 const RETRY_DELAY_MS = 900;
 
+/** 없어도 되는 자료를 기다리는 시간 */
+const OPTIONAL_DATA_TIMEOUT_MS = 4000;
+
 /** 지도 바탕 자료는 코드와 함께 배포되므로 이 모듈의 위치를 기준으로 찾는다 */
 const BASE_DATA_URL = new URL('../../base/', import.meta.url);
 
@@ -52,6 +55,21 @@ export const loadMoreRecords = ({ dataPath }) =>
 
 /** @param {string} name  static/base 아래의 파일 이름 */
 export const loadBaseData = (name) => fetchJson(new URL(name, BASE_DATA_URL));
+
+const failAfter = async (ms) => {
+  await wait(ms);
+  throw new Error(`${ms}ms 안에 받지 못했어요`);
+};
+
+/** 시·군·구의 검색 범위. 받지 못해도 검색할 수 있으므로 오래 기다리거나 다시 시도하지 않는다 */
+export const loadSearchArea = (placeName) =>
+  Promise.race([
+    // 공유 링크에서 온 이름일 수 있어 다른 폴더를 가리키지 못하게 한다
+    requestJson(
+      new URL(`areas/${encodeURIComponent(placeName)}.json`, BASE_DATA_URL),
+    ),
+    failAfter(OPTIONAL_DATA_TIMEOUT_MS),
+  ]);
 
 /** 상세 지도 묶음. 실패하면 지도 쪽에서 다시 요청하므로 여기서는 한 번만 시도한다 */
 export const loadNearTiles = (bundleId) =>

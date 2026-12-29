@@ -33,11 +33,13 @@ export class NoticeCatalog {
    * @param {object} options
    * @param {object} options.core  core.json 의 내용
    * @param {RegionIndex} options.regionIndex
+   * @param {SearchAreas} options.searchAreas
    * @param {() => Promise<object>} options.loadMoreRecords  more.json 을 받는 함수
    */
-  constructor({ core, regionIndex, loadMoreRecords }) {
+  constructor({ core, regionIndex, searchAreas, loadMoreRecords }) {
     this.meta = core.meta;
     this.regionIndex = regionIndex;
+    this.searchAreas = searchAreas;
     this.#shelters = core.shelters;
     this.#loadMoreRecords = loadMoreRecords;
     this.notices = core.notices

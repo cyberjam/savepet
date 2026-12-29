@@ -17,6 +17,28 @@ export const distanceKm = (from, to) => {
   );
 };
 
+const KM_PER_LATITUDE_DEGREE = 111.2;
+
+/** 그 위도에서 경도와 위도 1도의 길이 */
+export const kmPerDegree = (lat) => ({
+  lng: KM_PER_LATITUDE_DEGREE * Math.cos(toRadians(lat)),
+  lat: KM_PER_LATITUDE_DEGREE,
+});
+
+/** 두 점 [경도, 위도]를 이은 선분까지의 거리. 수십 km 안에서는 땅을 평면으로 봐도 된다 */
+export const kmBetweenLineAnd = ({ lng, lat }, start, end) => {
+  const km = kmPerDegree(lat);
+  const [[startX, startY], [endX, endY]] = [start, end].map(([x, y]) => [
+    (x - lng) * km.lng,
+    (y - lat) * km.lat,
+  ]);
+  const [dx, dy] = [endX - startX, endY - startY];
+  const squaredLength = dx ** 2 + dy ** 2 || 1;
+  const ratio = -(startX * dx + startY * dy) / squaredLength;
+  const nearest = Math.min(1, Math.max(0, ratio));
+  return Math.hypot(startX + dx * nearest, startY + dy * nearest);
+};
+
 /** 울릉도나 백령도처럼 멀리 떨어진 곳을 빼려고 양 끝에서 제외하는 비율 */
 const OUTLIER_RATIO = 0.05;
 

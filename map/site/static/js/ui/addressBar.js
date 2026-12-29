@@ -1,3 +1,4 @@
+import { isSamePosition } from '../domain/place.js';
 import { isKnownAddress, rememberAddress } from '../state/knownAddresses.js';
 import {
   fromShareHash,
@@ -21,6 +22,9 @@ export class AddressBar {
   #app;
 
   #store;
+
+  /** 마지막으로 연 링크. 검색 범위를 받는 사이에 다른 링크를 열면 앞의 것을 버린다 */
+  #latestHash = '';
 
   constructor(app, store) {
     this.#app = app;
@@ -71,7 +75,7 @@ export class AddressBar {
       this.#remember(hash);
       return noticeId;
     }
-    this.#open({ isOwnAddress: this.#app.backButton.isReopenedTab });
+    this.#open(hash, { isOwnAddress: this.#app.backButton.isReopenedTab });
     return null;
   }
 
@@ -82,25 +86,36 @@ export class AddressBar {
     window.addEventListener('popstate', ({ state }) => {
       isOwnAddress = state !== null;
     });
-    window.addEventListener('hashchange', () => {
-      const noticeId = readNoticeId(window.location.hash);
+    window.addEventListener('hashchange', async () => {
+      const { hash } = window.location;
+      const options = { isOwnAddress };
+      this.#latestHash = hash;
+      const noticeId = readNoticeId(hash);
       if (noticeId) {
         this.#app.openSharedNotice(noticeId);
         return;
       }
+      await this.#loadSearchArea(hash);
+      if (this.#latestHash !== hash) return;
       const previous = this.#store.state;
-      this.#open({ isOwnAddress });
+      this.#open(hash, options);
       if (hasSameSearch(this.#store.state, previous)) return;
       this.#app.flyToSearchArea();
     });
+  }
+
+  /** 링크의 위치가 지금과 같으면 받지 않는다. 화면을 다시 그리지 않은 채 범위만 달라진다 */
+  async #loadSearchArea(hash) {
+    const place = fromShareHash(hash)?.place;
+    if (!place || isSamePosition(this.#store.state.place, place)) return;
+    await this.#app.catalog.searchAreas.load(place);
   }
 
   /**
    * 이 기기에서 쓰거나 연 적이 있는 주소는 새로 받은 링크가 아니라 북마크로 보고,
    * 그 뒤에 바꾼 조건을 유지한다. 이 탭이 쓴 주소(isOwnAddress)면 알리지 않고 그 조건으로 되돌린다.
    */
-  #open({ isOwnAddress }) {
-    const { hash } = window.location;
+  #open(hash, { isOwnAddress }) {
     const shared = fromShareHash(hash);
     if (!shared) return;
     const { catalog } = this.#app;

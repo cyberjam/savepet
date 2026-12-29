@@ -2,7 +2,6 @@ import { UpdateChecker } from './data/updateChecker.js';
 import { DataCoverage } from './domain/dataCoverage.js';
 import { formatMonthDay, today } from './domain/dates.js';
 import { NoticeFinder } from './domain/noticeFinder.js';
-import { isDistrict } from './domain/place.js';
 import { VERDICT } from './domain/verdict.js';
 import { LostMarker } from './map/lostMarker.js';
 import { MapView } from './map/mapView.js';
@@ -65,6 +64,9 @@ export class App {
   /** 다시 방문했는데 그사이 신규 공고가 없었던 실종 위치. 해당하지 않으면 null */
   #placeWithoutNews = null;
 
+  /** 검색 범위를 받는 중인 실종 위치 */
+  #requestedPlace = null;
+
   /** @param {{ store, catalog, buildInfo, metrics, baseMap }} dependencies */
   constructor({ store, catalog, buildInfo, metrics, baseMap }) {
     this.#store = store;
@@ -122,14 +124,29 @@ export class App {
 
   // ── 실종 조건 ──────────────────────────────────────────
 
-  setPlace(place) {
+  /**
+   * 시·군·구면 검색 범위의 모양을 받은 뒤에 지정한다
+   * @returns {Promise<boolean>}  받는 사이에 다른 곳을 지정하거나 취소했으면 false
+   */
+  async setPlace(place) {
+    this.#requestedPlace = place;
+    await this.catalog.searchAreas.load(place);
+    if (this.#requestedPlace !== place) return false;
+    this.#requestedPlace = null;
     this.closeSheet();
     this.#store.update(selectPlace(this.catalog, this.state, place));
     this.flyToSearchArea();
     this.metrics.track(EVENTS.PLACE_SET);
+    return true;
+  }
+
+  /** 범위를 받는 중인 위치는 지정하지 않는다 */
+  cancelPlaceRequest() {
+    this.#requestedPlace = null;
   }
 
   clearPlace() {
+    this.cancelPlaceRequest();
     const previous = this.state;
     this.closeSheet();
     this.#store.update(clearPlace(previous));
@@ -171,6 +188,7 @@ export class App {
 
   /** 링크에 담긴 실종 조건과 우리 아이 후보로 바꾼다 */
   applyLink(changes, message) {
+    this.cancelPlaceRequest();
     const previous = this.state;
     this.closeSheet();
     this.#store.update(changes);
@@ -450,7 +468,8 @@ export class App {
   /** @param {object} [pinAnimation]  PinLayer.render 의 옵션 */
   #refresh(pinAnimation) {
     this.#updateQueries();
-    this.lostMarker.render(this.state.place, this.state.radiusKm);
+    const { place, radiusKm } = this.state;
+    this.lostMarker.render(place, radiusKm, this.#searchArea);
     this.searchBox.render();
     this.filterChips.render();
     this.statusPanel.render();
@@ -502,17 +521,13 @@ export class App {
       this.mapView.showCountry(motion);
       return;
     }
-    const extraPoints = this.#ownDistrictNotices(place);
-    this.mapView.showSearchArea({ place, radiusKm, extraPoints }, motion);
+    const searchArea = this.#searchArea;
+    this.mapView.showSearchArea({ place, radiusKm, searchArea }, motion);
   }
 
-  /** 시·군·구로 검색하면 반경 밖이라도 해당 시·군·구 공고가 모두 보이게 한다 */
-  #ownDistrictNotices(place) {
-    if (!isDistrict(place)) return [];
-    const finder = new NoticeFinder(this.catalog, this.state);
-    return this.catalog.notices.filter((notice) =>
-      finder.isOwnDistrict(notice),
-    );
+  /** 시·군·구로 검색했을 때의 범위. 그 밖에는 null */
+  get #searchArea() {
+    return this.catalog.searchAreas.find(this.state.place);
   }
 
   /** 핀을 눌러 확대하기 전에, 뒤로 가면 지금 지도로 돌아오게 하고 가리는 것을 치운다 */
@@ -545,9 +560,10 @@ export class App {
     });
   }
 
-  #setPlaceAt(point, message) {
+  async #setPlaceAt(point, message) {
     const previous = this.state;
-    this.setPlace(this.catalog.regionIndex.placeAt(point));
+    const place = this.catalog.regionIndex.placeAt(point);
+    if (!(await this.setPlace(place))) return;
     this.#toastWithUndo(message, () => this.#restoreSearch(previous));
   }
 
@@ -557,6 +573,7 @@ export class App {
   }
 
   #restoreSearch(previous) {
+    this.cancelPlaceRequest();
     this.closeSheet();
     this.#store.update(previous);
     this.#fitMap();

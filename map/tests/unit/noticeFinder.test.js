@@ -3,6 +3,7 @@ import { afterEach, beforeEach, mock, test } from 'node:test';
 
 import { NoticeFinder } from '../../site/static/js/domain/noticeFinder.js';
 import { PLACE_TYPE } from '../../site/static/js/domain/place.js';
+import { SearchAreas } from '../../site/static/js/domain/searchAreas.js';
 import { VERDICT } from '../../site/static/js/domain/verdict.js';
 import {
   createCatalog,
@@ -66,6 +67,72 @@ test('시·군·구로 검색하면 거리와 무관하게 해당 시·군·구�
     radiusKm: 3,
   });
   assert.deepEqual(idsOf(finder.nearby()), [sameDistrict.id]);
+});
+
+/** 위도 1도를 약 111km 로 보고 만든 마포구. 연남동에서 남북으로 2km, 동서로 약 9km 까지다 */
+const MAPO = { ...YEONNAM, name: '서울 마포구', type: PLACE_TYPE.DISTRICT };
+const box = (km) => {
+  const [height, width] = [0.018 + km * 0.009, 0.1 + km * 0.0114];
+  return [
+    [
+      [MAPO.lng - width, MAPO.lat - height],
+      [MAPO.lng + width, MAPO.lat - height],
+      [MAPO.lng + width, MAPO.lat + height],
+      [MAPO.lng - width, MAPO.lat + height],
+    ],
+  ];
+};
+const loadMapoArea = async () => {
+  const searchAreas = new SearchAreas(async () => ({
+    border: box(0),
+    outlines: { 3: box(3), 5: box(5), 10: box(10), 30: box(30) },
+  }));
+  await searchAreas.load(MAPO);
+  return searchAreas;
+};
+
+test('시·군·구로 검색하면 중심이 아니라 경계에서 반경을 잰다', async () => {
+  const district = '경기도 고양시';
+  const inside = createRecord({ northKm: 4.5, district });
+  const outside = createRecord({ northKm: 5.5, district });
+  const vague = createRecord({ northKm: 5.5, district, errorKm: 5 });
+  const catalog = createCatalog([inside, outside, vague], {
+    searchAreas: await loadMapoArea(),
+  });
+  const finder = new NoticeFinder(
+    catalog,
+    createState({ place: MAPO, radiusKm: 3 }),
+  );
+  assert.deepEqual(idsOf(finder.nearby()).sort(), [inside.id, vague.id]);
+});
+
+test('상세 위치를 모르는 관할 공고는 범위 밖에 표시돼도 포함한다', async () => {
+  const vague = createRecord({ northKm: 40, errorKm: 5 });
+  const exact = createRecord({ northKm: 40 });
+  const catalog = createCatalog([vague, exact], {
+    searchAreas: await loadMapoArea(),
+  });
+  const finder = new NoticeFinder(
+    catalog,
+    createState({ place: MAPO, radiusKm: 3 }),
+  );
+  assert.deepEqual(idsOf(finder.nearby()), [vague.id]);
+});
+
+test('신규는 이미 올라와 있던 공고를 모은 범위 안에서만 판단한다', async () => {
+  const near = createRecord({ northKm: 29, district: '경기도 고양시' });
+  const band = createRecord({ northKm: 31, district: '경기도 고양시' });
+  const catalog = createCatalog([near, band], {
+    searchAreas: await loadMapoArea(),
+  });
+  const newIdsWhen = (isKnownFromBorder) => {
+    const known = { knownNoticeIds: [], isKnownFromBorder };
+    const state = createState({ place: MAPO, radiusKm: 30, ...known });
+    return idsOf(new NoticeFinder(catalog, state).newOnes()).sort();
+  };
+  // 범위를 받지 못해 중심에서 잰 원으로 모았으면, 그 밖의 공고는 전부터 있던 것일 수 있다
+  assert.deepEqual(newIdsWhen(false), [near.id]);
+  assert.deepEqual(newIdsWhen(true), [near.id, band.id]);
 });
 
 test('광주 전체로 검색하면 자치구의 공고를 모두 포함한다', () => {
