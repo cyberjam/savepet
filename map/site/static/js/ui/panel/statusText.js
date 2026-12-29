@@ -58,7 +58,7 @@ const describeEmptyResult = ({ answeredCount, radiusKm, widerSearch }) => {
 const describeCollectedAt = ({ isStale, collectedText, collectedTime }) =>
   `${isStale ? collectedText : collectedTime} 기준`;
 
-const describeLostAfterCollection = ({ isStale, collectedText }) =>
+export const describeLostAfterCollection = ({ isStale, collectedText }) =>
   isStale
     ? `갱신 지연 · ${collectedText} 기준 · 이후 공고는 다음 갱신 때 반영돼요`
     : `당일 공고는 ${FIRST_REFRESH_TEXT}부터 반영돼요`;

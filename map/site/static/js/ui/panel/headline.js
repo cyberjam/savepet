@@ -3,7 +3,8 @@ import { addDays, formatMonthDay, today } from '../../domain/dates.js';
 import { formatNumber } from '../../domain/korean.js';
 import { SPECIES_LABEL } from '../../domain/notice.js';
 import { describeArea } from '../../domain/place.js';
-import { nearbyStatus } from './statusText.js';
+import { describeLostDay } from '../lostDayText.js';
+import { describeLostAfterCollection, nearbyStatus } from './statusText.js';
 
 const UNIT = '마리';
 
@@ -31,17 +32,27 @@ const describeFeaturedDay = (listed, day) => {
   return `${nameOfDay(day)} 신규 ${newText}`;
 };
 
+/** 실종일을 골랐으면 그 뒤에 발견한 공고만 센 수라고 알린다 */
+const overviewStatus = ({ state, catalog, coverage }, listed) => {
+  if (coverage.isLostAfterCollection) {
+    return describeLostAfterCollection(coverage);
+  }
+  if (coverage.isStale) return `갱신 지연 · ${coverage.collectedText} 기준`;
+  return state.lostDay
+    ? `${describeLostDay(state)} 실종 기준`
+    : describeFeaturedDay(listed, catalog.featuredDay);
+};
+
 /**
  * 실종 위치를 지정하기 전.
  * 신규 공고 수를 크게 적으면 전체 수로 읽힌다. 큰 숫자는 지도에 표시한 수로 맞춘다
  */
-export const describeOverview = ({ state, finder, catalog, coverage }) => {
+export const describeOverview = (app) => {
+  const { state, finder } = app;
   const listed = finder.listed();
   return {
     title: `보호 중인 ${SPECIES_LABEL[state.species] ?? '동물'}`,
-    status: coverage.isStale
-      ? `갱신 지연 · ${coverage.collectedText} 기준`
-      : describeFeaturedDay(listed, catalog.featuredDay),
+    status: overviewStatus(app, listed),
     count: listed.length,
     unit: UNIT,
   };

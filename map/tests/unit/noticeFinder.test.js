@@ -297,3 +297,11 @@ test('실종 위치가 없으면 전국의 공고를 최신순으로 보여 준�
   const finder = createFinder([older, newer]);
   assert.deepEqual(idsOf(finder.browsable()), [newer.id, older.id]);
 });
+
+test('실종 위치가 없어도 실종일보다 먼저 발견한 공고는 뺀다', () => {
+  const before = createRecord({ foundDay: '20261210' });
+  const after = createRecord({ foundDay: '20261221' });
+  const finder = createFinder([before, after], { lostDay: '20261220' });
+  assert.deepEqual(idsOf(finder.listed()), [after.id]);
+  assert.deepEqual(idsOf(finder.browsable()), [after.id]);
+});

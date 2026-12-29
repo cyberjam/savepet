@@ -19,6 +19,22 @@ test('지역 핀의 마리 수를 더하면 전체 공고 수이고, 종류를 �
   expect(await sumBadges(page)).toBe(await map.readCount());
 });
 
+test('실종일을 고르면 그 뒤에 발견한 공고만 핀과 목록에 남는다', async ({
+  map,
+  page,
+}) => {
+  const totalCount = await map.readCount();
+  await map.selectLostDay(3);
+  await expect(page.locator('#panel-summary')).toContainText('실종 기준');
+  const count = await map.readCount();
+  expect(count).toBeGreaterThan(0);
+  expect(count).toBeLessThan(totalCount);
+  expect(await sumBadges(page)).toBe(count);
+
+  await map.openList();
+  await expect(map.tiles).toHaveCount(count);
+});
+
 test('지역 핀을 누르면 그 지역을 확대해 발견 위치의 핀으로 나누고, 뒤로 가면 돌아온다', async ({
   map,
   page,

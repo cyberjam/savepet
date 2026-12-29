@@ -74,6 +74,30 @@ test('갱신이 지연되면 신규 공고 수 대신 데이터의 기준 시각
   );
 });
 
+test('실종일을 고르면 그 뒤에 발견한 공고만 세고 기준 날짜를 적는다', () => {
+  const records = ['20261210', '20261219', '20261222'].map((foundDay) =>
+    createRecord({ foundDay }),
+  );
+  const overviewOf = (state) => {
+    const { count, status } = describeOverview(createApp({ state, records }));
+    return { count, status };
+  };
+  // 발견일을 하루 빠르게 적는 보호소가 있어 전날 발견분까지 센다
+  assert.deepEqual(overviewOf({ lostDay: '20261220' }), {
+    count: 2,
+    status: '12월 20일 실종 기준',
+  });
+  assert.deepEqual(overviewOf({ lostDay: '20261118', isLostEarlier: true }), {
+    count: 3,
+    status: '11월 18일 이전 실종 기준',
+  });
+});
+
+test('수집 전에 실종됐으면 처음 화면에서도 공고가 언제 반영되는지 알린다', () => {
+  const app = createApp({ state: { lostDay: '20261226' } });
+  assert.match(describeOverview(app).status, /부터 반영돼요$/);
+});
+
 test('실종 위치를 지정하면 검색 범위와 확인할 공고 수를 적는다', () => {
   const app = createApp({ state: { place: YEONNAM, radiusKm: 5 } });
   const nearby = summarizeNearby(app);
