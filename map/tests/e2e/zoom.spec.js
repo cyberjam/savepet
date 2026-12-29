@@ -51,11 +51,18 @@ const findEmptyPoint = (page) =>
     return rows.flatMap((y) => columns.map((x) => [x, y])).find(isMap);
   });
 
-/** 어느 핀에 손가락을 댔든 그 핀이 지워지게, 맞는 공고가 없는 품종을 고른다 */
-const removeAllPins = (page) =>
-  page.getByLabel('품종').evaluate((select) => {
-    select.add(new Option('없는 품종', undefined, false, true));
-    select.dispatchEvent(new Event('change'));
+/** 주소창에 붙여 넣은 링크. 실종 위치가 생겨 전국의 지역 핀이 모두 공고 핀으로 바뀐다 */
+const openSearchLink = (page) =>
+  page.evaluate(() => {
+    window.location.hash = new URLSearchParams({
+      place: '예시동',
+      lng: '126.925',
+      lat: '37.566',
+      type: 'town',
+      district: '서울 마포구',
+      size: '0',
+      radius: '10',
+    });
   });
 
 test.beforeEach(({ map }) => map.waitUntilReady());
@@ -227,17 +234,18 @@ animatedTest(
 );
 
 test('두 손가락을 댄 핀이 바뀌어도 다음 확대가 된다', async ({ map, page }) => {
+  const regionPins = page.locator('.region-pin');
   const fingers = [
-    await centerOf(map.pins.first()),
-    await centerOf(map.pins.last()),
+    await centerOf(regionPins.first()),
+    await centerOf(regionPins.last()),
   ];
   await moveFingers(page, {
     from: fingers,
     to: fingers,
     durationMs: QUICK_MOVE_MS,
-    onTouched: () => removeAllPins(page),
+    onTouched: () => openSearchLink(page),
   });
-  await expect(map.pins).toHaveCount(0);
+  await expect(regionPins).toHaveCount(0);
 
   await map.searchPlace(CROWDED_TOWN);
   const initialWidth = await map.readSearchAreaWidth();

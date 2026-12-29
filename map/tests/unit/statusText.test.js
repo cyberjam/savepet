@@ -8,13 +8,12 @@ import { VERDICT } from '../../site/static/js/domain/verdict.js';
 import {
   ACTION,
   badgeText,
-  candidateLabel,
-  heldLabel,
+  describeAnswers,
   missingConditionText,
   nearbyStatus,
   nextActions,
   overviewActions,
-  shortHeldLabel,
+  summarizeAnswers,
   summarizeNearby,
 } from '../../site/static/js/ui/panel/statusText.js';
 import {
@@ -246,26 +245,30 @@ test('확인할 공고가 없으면 반경을 넓히고, 넓혀도 없으면 보
   assert.deepEqual(buttonsWithoutNotices({ coverage }), [GUIDE]);
 });
 
-test('지도에서 빠진 공고가 있으면 후보와 보류 버튼에 함께 알린다', () => {
-  const noVanished = { totalCount: 3, vanishedCount: 0 };
-  const oneVanished = { totalCount: 3, vanishedCount: 1 };
-  const allVanished = { totalCount: 3, vanishedCount: 3 };
-  assert.deepEqual(
-    [noVanished, oneVanished, allVanished].map(candidateLabel),
-    ['', '1마리 상태 확인 필요', '상태 확인 필요'].map((note) => ({
-      prefix: '우리 아이 ',
-      text: '후보 3마리',
-      note,
-    })),
+test('후보 버튼에는 후보와 보류를 세고, 지도에서 빠진 공고가 있으면 함께 알린다', () => {
+  const [candidate, held, rejected] = Array.from({ length: 3 }, () =>
+    createRecord(),
   );
-  assert.deepEqual(heldLabel(oneVanished), {
-    text: '보류한 3마리 다시 보기',
-    note: '1마리 상태 확인 필요',
+  const answersFor = (verdicts) => {
+    const catalog = createCatalog([candidate, held, rejected]);
+    return summarizeAnswers(
+      new NoticeFinder(catalog, createState({ verdicts })),
+    );
+  };
+  const none = answersFor({});
+  assert.equal(none.hasAnswers, false);
+  assert.equal(describeAnswers(none), '');
+  const onlyRejected = answersFor({ [rejected.id]: VERDICT.REJECTED });
+  assert.equal(onlyRejected.hasAnswers, true);
+  assert.equal(onlyRejected.markedCount, 0);
+  const marked = answersFor({
+    [candidate.id]: VERDICT.CANDIDATE,
+    [held.id]: VERDICT.HELD,
+    [rejected.id]: VERDICT.REJECTED,
+    '사라진 공고': VERDICT.HELD,
   });
-  assert.deepEqual(
-    [noVanished, oneVanished].map(shortHeldLabel),
-    ['', '상태 확인'].map((note) => ({ text: '보류 3마리', note })),
-  );
+  assert.deepEqual([marked.markedCount, marked.vanishedCount], [3, 1]);
+  assert.equal(describeAnswers(marked), '3마리, 1마리 상태 확인 필요');
 });
 
 test('실종 위치를 지정하기 전에도 공고 목록을 연다', () => {

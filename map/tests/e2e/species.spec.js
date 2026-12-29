@@ -66,36 +66,3 @@ animatedTest(
     expect(await readPops(page)).toBe(0);
   },
 );
-
-const featureChips = (page) => page.locator('#filter-chips .chip');
-
-const expectOneRow = async (page) => {
-  const tops = await featureChips(page).evaluateAll((nodes) =>
-    nodes.map((node) => node.getBoundingClientRect().top),
-  );
-  expect(new Set(tops).size).toBe(1);
-  await expect(featureChips(page).last()).toBeInViewport({ ratio: 1 });
-};
-
-[390, 360, 320].forEach((width) =>
-  test(`폭 ${width}px 에서 특징 칩은 값을 모두 골라도 한 줄에 들어간다`, async ({
-    map,
-    page,
-  }) => {
-    await page.setViewportSize({ width, height: 640 });
-    await map.searchPlace(CROWDED_TOWN);
-    await map.openPopover('filter-chips');
-    await expect(featureChips(page)).toHaveCount(5);
-    await expectOneRow(page);
-
-    const select = (label, option) =>
-      page.getByLabel(label).selectOption(option);
-    await select('색상', { label: '갈색·노랑·크림' });
-    await select('크기', { index: 1 });
-    await select('나이', { index: 1 });
-    await select('성별', { index: 1 });
-    await select('품종', { index: 1 });
-    await expect(page.locator('#filter-chips .selected')).toHaveCount(5);
-    await expectOneRow(page);
-  }),
-);

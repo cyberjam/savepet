@@ -16,7 +16,7 @@ const readLossConditions = async (map) => ({
   isDog: await map.speciesButton('강아지').getAttribute('aria-pressed'),
 });
 
-test('새로고침해도 실종 조건과 응답이 남는다', async ({ map, page }) => {
+test('새로고침해도 실종 조건과 응답이 남는다', async ({ map }) => {
   await selectLossConditions(map);
   await map.startReview();
   await map.answer('우리 아이 아니에요');
@@ -28,10 +28,9 @@ test('새로고침해도 실종 조건과 응답이 남는다', async ({ map, pa
   await map.reload();
   expect(await readLossConditions(map)).toEqual(conditions);
   await expect(map.count).toHaveText(`${count}마리 남음`);
-  await expect(
-    page.getByRole('button', { name: '우리 아이 후보 1마리' }),
-  ).toBeVisible();
-  await expect(page.getByRole('button', { name: '제외 1마리' })).toBeVisible();
+  await map.openAnswered();
+  await expect(map.answeredSection('같아요 1')).toBeVisible();
+  await expect(map.answeredSection('아니에요 1')).toBeVisible();
 });
 
 test('공유 링크를 열면 같은 실종 조건이 나온다', async ({ map, browser }) => {

@@ -171,6 +171,30 @@ export class MapPage {
     return Number(text.replace(/\D/g, ''));
   }
 
+  /** 응답한 공고의 목록을 연다. 하단 바가 없는 화면에서는 칩으로 연다 */
+  async openAnswered() {
+    await this.page
+      .getByRole('button', { name: /^후보/ })
+      .filter({ visible: true })
+      .click();
+    await expect(this.list).toContainText('내가 고른 공고');
+  }
+
+  /**
+   * 응답한 공고의 목록에서 한 묶음
+   * @param {string} title  '같아요 1', '보류 2', '아니에요 3'
+   */
+  answeredSection(title) {
+    return this.list.getByRole('heading', { name: title, exact: true });
+  }
+
+  /** 사진 목록에서 고르는 우리 아이의 특징. 크기와 성별은 누를 때마다 바뀐다 */
+  featureButton(name) {
+    return this.list
+      .getByRole('group', { name: '우리 아이 특징' })
+      .getByRole('button', { name });
+  }
+
   async openList() {
     await this.nextButton.click();
     await expect(this.list).toBeVisible();

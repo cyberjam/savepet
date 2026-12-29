@@ -11,16 +11,38 @@ const isFolded = (map) =>
 
 test.use({ viewport: LOW_SCREEN });
 
-test('후보 버튼과 공고 확인 버튼을 누를 수 있다', async ({ map, page }) => {
+test('후보 칩과 공고 확인 버튼을 누를 수 있다', async ({ map }) => {
   await map.searchPlace(CROWDED_TOWN);
   await map.startReview();
   await map.answer('우리 아이 같아요');
   await map.closeSheet();
 
-  await page.getByRole('button', { name: '우리 아이 후보 1마리' }).click();
+  await map.openAnswered();
+  await map.tiles.first().click();
   await expect(map.sheet).toBeVisible();
   await map.closeSheet();
   await map.startReview();
+});
+
+test('가로 화면에서 후보 칩으로 연 목록을 닫으면 초점이 칩으로 돌아온다', async ({
+  map,
+  page,
+}) => {
+  await page.setViewportSize({ width: 844, height: 390 });
+  await map.searchPlace(CROWDED_TOWN);
+  await map.startReview();
+  await map.answer('보류');
+  await map.closeSheet();
+  const chip = page.locator('#filter-chips [name="answered"]');
+  await expect(chip).toHaveText('후보1');
+  await chip.press('Enter');
+  await map.tiles.first().click();
+  await map.answer('우리 아이 아니에요');
+  await expect(map.sheet).toBeHidden();
+  await map.waitForDoubleTapGuard();
+  await map.closeList();
+  await expect(chip).toHaveText('후보');
+  await expect(chip).toBeFocused();
 });
 
 test('하단 바가 없는 첫 화면에서는 시작 버튼으로 실종 위치를 입력한다', async ({
@@ -67,16 +89,11 @@ test('손잡이를 누르거나 위아래로 밀어 현황판을 접고 펼친�
   await expect(map.panelHandle).toHaveAttribute('aria-expanded', 'true');
 });
 
-test('접힌 현황판도 보류한 공고가 생기면 펼친다', async ({ map, page }) => {
+test('접힌 현황판도 실종 위치를 지정하면 펼친다', async ({ map, page }) => {
   await dragMap(page);
   await expect(map.panelHandle).toHaveAttribute('aria-expanded', 'false');
   await map.searchPlace(CROWDED_TOWN);
-  await map.startReview();
-  await map.answer('보류');
-  await map.closeSheet();
-  await expect(
-    page.getByRole('button', { name: '보류한 1마리 다시 보기' }),
-  ).toBeVisible();
+  await expect(map.panelHandle).toHaveAttribute('aria-expanded', 'true');
 });
 
 test('접은 현황판과 지도에 손가락을 대고 축소해도 펼치지 않는다', async ({

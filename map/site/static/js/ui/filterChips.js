@@ -1,80 +1,27 @@
 import { formatNumber } from '../domain/korean.js';
-import { usesDock } from './dockLayout.js';
 import { button, element, setChildren } from './dom.js';
 import { drawOnChange } from './drawOnChange.js';
-import { icon } from './icons.js';
-import {
-  describeSelection,
-  listAppearanceCriteria,
-  listSpeciesFilters,
-} from './panel/filterOptions.js';
-import { rejectedLabel } from './panel/statusText.js';
-import { isTouchScreen } from './touch.js';
+import { LIST } from './noticeList/listKind.js';
+import { listSpeciesFilters } from './panel/speciesFilters.js';
+import { summarizeAnswers } from './panel/statusText.js';
 
-const ARROW_SIZE = 16;
-
-const createSpeciesChip = ({ value, label, count, isSelected }, onSelect) => {
-  const chip = button('chip', label, () => onSelect(value));
-  chip.name = `species-${value ?? 'all'}`;
-  chip.setAttribute('aria-pressed', isSelected);
-  chip.append(element('small', '', formatNumber(count)));
-  return chip;
-};
-
-const createOption = ({ value, label, count }) =>
-  new Option(count ? `${label} (${count})` : label, value);
+const setLabel = (chip, label, count) =>
+  setChildren(
+    chip,
+    label,
+    count > 0 && element('small', '', formatNumber(count)),
+  );
 
 /**
- * 투명한 select 를 겹쳐 두어, 누르면 기기의 기본 선택창이 열린다.
- * @param {string} emptyLabel  아무것도 고르지 않는 선택지의 이름
+ * 하단 바가 없는 화면에서 검색창 아래에 보이는 칩. 동물 종류를 고르거나, 응답한 공고를 다시 본다.
+ * 하단 바에는 같은 일을 하는 버튼이 있다(nearbyControls.js).
  */
-const createSelectChip = (
-  { name, label, options, value, emptyLabel },
-  onSelect,
-) => {
-  const select = element(
-    'select',
-    '',
-    new Option(emptyLabel, ''),
-    ...options.map(createOption),
-  );
-  select.name = name;
-  select.value = value;
-  select.setAttribute('aria-label', label);
-  select.addEventListener('change', () => onSelect(name, select.value));
-  const selected = options.find((option) => option.value === value);
-  return element(
-    'label',
-    selected ? 'chip selected' : 'chip',
-    element('span', '', selected ? selected.label : label),
-    icon('down', ARROW_SIZE),
-    select,
-  );
-};
-
-/** 외형 조건에서 값을 골랐는지 */
-const hasValue = ({ value }) => value !== '';
-
-const isEmpty = (criterion) => !hasValue(criterion);
-
-/** 공고를 거르는 조건. 고르지 않으면 모두 보여 준다 */
-const asFilter = (criterion) => ({
-  ...criterion,
-  emptyLabel: `${criterion.label} 전체`,
-});
-
-/** 실종 위치를 지정한 뒤에는 공고를 걸러 내지 않고 비슷한 순서를 정한다. 전국 공고 수를 적으면 거르는 조건처럼 보이므로 뺀다 */
-const asFeature = (criterion) => ({
-  ...criterion,
-  emptyLabel: '선택 안 함',
-  options: criterion.options.map(({ value, label }) => ({ value, label })),
-});
-
-/** 검색창 아래에서 동물 종류와 외형 조건을 고르는 칩 */
 export class FilterChips {
   #app;
 
   #container = document.getElementById('filter-chips');
+
+  #answeredChip = button('chip', '', () => this.#app.toggleList(LIST.ANSWERED));
 
   /** 반경처럼 칩과 무관한 조건이 바뀌면 다시 만들지 않아, 옆으로 넘긴 위치가 유지된다 */
   #drawChips = drawOnChange((content) => this.#replaceChips(content));
@@ -84,26 +31,19 @@ export class FilterChips {
   }
 
   render() {
-    const { state, finder } = this.#app;
     this.#drawChips({
-      hasPlace: state.place !== null,
-      hasDock: usesDock(state),
       speciesFilters: listSpeciesFilters(this.#app),
-      criteria: listAppearanceCriteria(this.#app),
-      rejectedCount: finder.rejected().length,
+      answers: summarizeAnswers(this.#app.finder),
     });
   }
 
-  #replaceChips(content) {
-    const { hasPlace, hasDock, criteria, rejectedCount } = content;
+  #replaceChips({ speciesFilters, answers }) {
     const focusedName = this.#findFocusedName();
-    const chips = hasDock
-      ? this.#createDockChips(criteria.map(hasPlace ? asFeature : asFilter))
-      : this.#createBarChips(content.speciesFilters, criteria.map(asFilter));
-    const rejectedChip =
-      rejectedCount > 0 && this.#createRejectedChip(rejectedCount);
-    setChildren(this.#container, rejectedChip, ...chips);
-    if (criteria.some(hasValue)) this.#container.scrollLeft = 0;
+    setChildren(
+      this.#container,
+      answers.hasAnswers && this.#renderAnsweredChip(answers),
+      ...speciesFilters.map((filter) => this.#createSpeciesChip(filter)),
+    );
     this.#restoreFocus(focusedName);
   }
 
@@ -113,64 +53,30 @@ export class FilterChips {
     return this.#container.contains(activeElement) ? activeElement.name : '';
   }
 
-  /**
-   * 칩을 새로 만들면 초점이 사라지므로 같은 이름의 칩으로 되돌린다.
-   * iOS 는 select 에 초점을 주면 방금 닫은 선택창을 다시 열어, 터치 화면에서는 하지 않는다.
-   */
+  /** 칩을 새로 만들면 초점이 사라지므로 같은 이름의 칩으로 되돌린다 */
   #restoreFocus(name) {
-    if (!name || isTouchScreen()) return;
-    const control = this.#container.querySelector(`[name="${name}"]`);
-    control?.focus({ preventScroll: true });
+    if (!name) return;
+    const chip = this.#container.querySelector(`[name="${name}"]`);
+    chip?.focus({ preventScroll: true });
   }
 
-  /** 하단 바의 특징 버튼을 누르면 뜨는 칩. 종류 버튼은 하단 바에 따로 있다 */
-  #createDockChips(criteria) {
-    return [
-      element('span', 'chip-caption', '우리 아이 특징'),
-      ...this.#createAppearanceChips(criteria.filter(hasValue)),
-      ...this.#createAppearanceChips(criteria.filter(isEmpty)),
-    ];
-  }
-
-  /** 검색창 아래에 늘 보이는 칩. 고른 조건을 앞에 두어 옆으로 넘기지 않아도 보이게 한다 */
-  #createBarChips(speciesFilters, criteria) {
-    const speciesChips = speciesFilters.map((filter) =>
-      createSpeciesChip(filter, (species) => this.#selectSpecies(species)),
-    );
-    return [
-      ...this.#createAppearanceChips(criteria.filter(hasValue)),
-      ...speciesChips,
-      element('i', 'chip-gap'),
-      ...this.#createAppearanceChips(criteria.filter(isEmpty)),
-    ];
-  }
-
-  #createAppearanceChips(criteria) {
-    return criteria.map((criterion) =>
-      createSelectChip(criterion, (name, value) =>
-        this.#selectAppearance(name, value),
-      ),
-    );
-  }
-
-  /** 맨 앞에 두므로, 좁은 화면에서 다른 칩을 밀어내지 않게 짧게 적는다 */
-  #createRejectedChip(rejectedCount) {
-    const chip = button('chip', rejectedLabel(rejectedCount), () =>
-      this.#app.openRejected(),
-    );
-    chip.id = 'rejected-chip';
+  #createSpeciesChip({ value, label, count, isSelected }) {
+    const chip = button('chip', '', () => this.#app.setSpecies(value));
+    setLabel(chip, label, count);
+    chip.name = `species-${value ?? 'all'}`;
+    chip.setAttribute('aria-pressed', isSelected);
     return chip;
   }
 
-  /** '전체'(null)를 누르면 외형 조건까지 해제한다 */
-  #selectSpecies(species) {
-    if (species === null) this.#app.clearFilters();
-    else this.#app.setSpecies(species);
-  }
-
-  #selectAppearance(name, value) {
-    this.#app.setAppearance({ [name]: value });
-    const message = describeSelection(this.#app, { name, value });
-    if (message) this.#app.toast(message);
+  /**
+   * 옆으로 넘기지 않아도 보이게 맨 앞에 둔다.
+   * 목록을 닫으면 초점이 돌아올 자리라 새로 만들지 않는다
+   */
+  #renderAnsweredChip({ markedCount, vanishedCount }) {
+    const chip = this.#answeredChip;
+    chip.name = 'answered';
+    chip.classList.toggle('needs-check', vanishedCount > 0);
+    setLabel(chip, '후보', markedCount);
+    return chip;
   }
 }

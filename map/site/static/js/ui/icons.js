@@ -43,11 +43,8 @@ const ICONS = {
       'M13.5 12a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0Z',
     style: OUTLINED,
   },
-  features: {
-    path:
-      'M4 8h9M18 8h2M4 16h2M11 16h9' +
-      'M18 8a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0Z' +
-      'M11 16a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0Z',
+  bookmark: {
+    path: 'M6.5 4.5h11v15.2L12 15.8l-5.5 3.9Z',
     style: OUTLINED,
   },
   pin: {

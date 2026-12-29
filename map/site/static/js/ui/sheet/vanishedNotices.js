@@ -2,7 +2,7 @@
 import { OFFICIAL_LINKS } from '../../config.js';
 import { EVENTS } from '../../state/metrics.js';
 import { button, element, externalLink, setChildren } from '../dom.js';
-import { MARKED_TEXT } from '../markedText.js';
+import { ANSWERED_TEXT } from '../answeredText.js';
 import { createPhoneLine } from './guideContacts.js';
 import {
   describeNotice,
@@ -60,7 +60,7 @@ const createRow = (app, savedNotice, moreRecordsRequest) => {
 const createProtectedButton = (app, verdict) => {
   const count = app.finder.answeredWith(verdict).length;
   if (count === 0) return null;
-  const { protectedLabel } = MARKED_TEXT[verdict];
+  const { protectedLabel } = ANSWERED_TEXT[verdict];
   return button('secondary-button', `${protectedLabel} ${count}마리 보기`, () =>
     app.reviewMarked(verdict),
   );
@@ -81,5 +81,5 @@ export const createVanishedNotices = (app, verdict) => {
     createProtectedButton(app, verdict),
     element('ul', 'detail-list', ...rows),
   );
-  return { title: MARKED_TEXT[verdict].vanishedTitle, body };
+  return { title: ANSWERED_TEXT[verdict].vanishedTitle, body };
 };

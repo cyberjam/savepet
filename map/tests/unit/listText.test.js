@@ -9,6 +9,7 @@ import {
   describeMark,
   describeOrder,
   describeReview,
+  describeSearched,
   describeTile,
 } from '../../site/static/js/ui/noticeList/listText.js';
 import {
@@ -51,6 +52,17 @@ test('정렬 순서는 실종 위치와 특징에 따라 정한다', () => {
   assert.equal(orderOf({ place: YEONNAM, appearance }), '비슷한 순');
 });
 
+test('목록의 안내는 특징을 고르면 순서가 바뀐다는 것과, 거르지 않았다는 것을 알린다', () => {
+  const noteOf = (appearance, unansweredCount = 5) =>
+    describeSearched(createState({ place: YEONNAM, appearance }), {
+      totalCount: 29,
+      unansweredCount,
+    });
+  assert.equal(noteOf({}), '거리순 · 특징을 고르면 비슷한 순');
+  assert.equal(noteOf({ sex: 'male' }), '비슷한 순 · 29마리 모두 표시');
+  assert.equal(noteOf({}, 0), '거리순 · 모두 확인했어요');
+});
+
 test('확인 버튼은 어떤 공고부터 보여 주는지 알린다', () => {
   const labelOf = (facts) =>
     describeReview({
@@ -88,4 +100,6 @@ test('사진의 표시는 응답, 신규, 종료 임박 순으로 하나만 적�
   const verdicts = { [urgent.id]: VERDICT.HELD };
   assert.equal(markOf(urgent, { knownNoticeIds: [], verdicts }), '보류');
   assert.equal(markOf(createRecord({ noticeEnd: '20270131' })), '');
+  const { notice, app } = createApp(urgent, { place: YEONNAM, verdicts });
+  assert.equal(describeMark(notice, app.finder, false).kind, 'urgent');
 });

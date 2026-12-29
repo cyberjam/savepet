@@ -1,4 +1,4 @@
-import { keepForSpecies, NO_APPEARANCE } from '../domain/appearance.js';
+import { keepForSpecies } from '../domain/appearance.js';
 import { distanceKm } from '../domain/geo.js';
 import { pruneKnownIds } from '../domain/noticeHistory.js';
 import { isSamePosition } from '../domain/place.js';
@@ -125,10 +125,6 @@ export const selectSpecies = (catalog, state, species) =>
     species,
     appearance: appearanceFor(state, species),
   });
-
-/** 동물 종류와 외형 조건을 모두 해제한다 */
-export const clearFilters = (catalog, state) =>
-  withRadius(catalog, state, { species: null, appearance: NO_APPEARANCE });
 
 /** @param {{ lostDay: string, isLostEarlier: boolean }} selection */
 export const selectLostDay = (catalog, state, { lostDay, isLostEarlier }) =>

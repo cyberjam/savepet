@@ -8,7 +8,7 @@ import { isDistrict, shortPlaceName } from '../../domain/place.js';
 import { DEADLINE_LEVEL } from '../../domain/protectedNotice.js';
 import { VERDICT } from '../../domain/verdict.js';
 
-/** 목록과 카드에 함께 적는 정렬 순서 */
+/** 카드에 적는 정렬 순서 */
 export const describeOrder = ({ place, appearance }) => {
   if (place === null) return '최신순';
   return hasAppearance(appearance) ? '비슷한 순' : '거리순';
@@ -37,10 +37,20 @@ export const describeReview = ({ newCount, resumeIndex, unansweredCount }) => {
   return `이어서\u00a0확인 (${position})`;
 };
 
-export const describeRemaining = (unansweredCount) =>
-  unansweredCount === 0
-    ? '모두 확인했어요'
-    : `미확인 ${formatNumber(unansweredCount)}마리`;
+/** 실종 위치를 지정한 목록의 안내. 특징으로 공고를 거르지 않는다는 것도 알린다 */
+export const describeSearched = (state, { totalCount, unansweredCount }) => {
+  const order = describeOrder(state);
+  if (totalCount > 0 && unansweredCount === 0) {
+    return `${order} · 모두 확인했어요`;
+  }
+  return hasAppearance(state.appearance) && totalCount > 0
+    ? `${order} · ${formatNumber(totalCount)}마리 모두 표시`
+    : `${order} · 특징을 고르면 비슷한 순`;
+};
+
+/** '같아요 2', '그 외 12' */
+export const describeSection = (title, count) =>
+  `${title} ${formatNumber(count)}`;
 
 // ── 사진 한 장 ─────────────────────────────────────────────
 
@@ -63,7 +73,7 @@ export const describeTile = (notice, app) => {
   };
 };
 
-const VERDICT_MARKS = {
+export const VERDICT_LABEL = {
   [VERDICT.REJECTED]: '아니에요',
   [VERDICT.HELD]: '보류',
   [VERDICT.CANDIDATE]: '같아요',
@@ -71,11 +81,14 @@ const VERDICT_MARKS = {
 
 /**
  * 사진 위에 얹는 표시. 응답, 신규, 종료 임박 순으로 하나만 적고 해당하지 않으면 label 은 ''
+ * @param {boolean} showsVerdict  응답을 표시할지
  * @returns {{ label: string, kind: string }}  kind 는 CSS 클래스
  */
-export const describeMark = (notice, finder) => {
+export const describeMark = (notice, finder, showsVerdict = true) => {
   const verdict = finder.verdictOf(notice);
-  if (verdict) return { label: VERDICT_MARKS[verdict], kind: verdict };
+  if (verdict && showsVerdict) {
+    return { label: VERDICT_LABEL[verdict], kind: verdict };
+  }
   if (finder.isNew(notice)) return { label: '신규', kind: 'new' };
   const { level, label } = notice.deadline();
   return level === DEADLINE_LEVEL.URGENT

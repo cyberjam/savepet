@@ -30,12 +30,14 @@ test('실종 전날 발견분까지 포함하고 그 이전은 제외한다', ()
   assert.equal(finder.isFoundBeforeLoss(dayBefore), true);
 });
 
-test('외형 조건은 실종 위치가 없을 때만 공고를 걸러 낸다', () => {
+test('외형이 다른 공고도 거르지 않고, 비슷한지만 구분한다', () => {
   const female = createRecord({ sex: 'female' });
-  const appearance = { sex: 'male' };
-  assert.equal(createFinder([female], { appearance }).listed().length, 0);
-  const searching = createFinder([female], { appearance, place: YEONNAM });
-  assert.equal(searching.listed().length, 1);
+  const finder = createFinder([female], {
+    place: YEONNAM,
+    appearance: { sex: 'male' },
+  });
+  assert.equal(finder.browsable().length, 1);
+  assert.equal(finder.isSimilar(finder.browsable()[0]), false);
 });
 
 test('반경은 거리로 판단하되 위치가 불명확한 공고는 오차만큼 넉넉히 본다', () => {
@@ -99,10 +101,10 @@ test('응답한 공고는 확인 목록에서 빠지고 종류별로 다시 볼 
   assert.deepEqual(idsOf(finder.answeredWith(VERDICT.HELD)), [held.id]);
   assert.equal(finder.answeredNearby().length, 3);
   assert.equal(finder.nearby().length, 3);
-  assert.deepEqual(idsOf(finder.rejected()), [rejected.id]);
+  assert.deepEqual(idsOf(finder.answeredWith(VERDICT.REJECTED)), [rejected.id]);
 });
 
-test('제외한 공고는 최근에 제외한 것부터 보여 준다', () => {
+test('응답한 공고는 최근에 응답한 것부터 보여 준다', () => {
   const [first, second, third] = Array.from({ length: 3 }, () =>
     createRecord(),
   );
@@ -114,7 +116,11 @@ test('제외한 공고는 최근에 제외한 것부터 보여 준다', () => {
       [second.id]: VERDICT.REJECTED,
     },
   });
-  assert.deepEqual(idsOf(finder.rejected()), [second.id, first.id, third.id]);
+  assert.deepEqual(idsOf(finder.answeredWith(VERDICT.REJECTED)), [
+    second.id,
+    first.id,
+    third.id,
+  ]);
 });
 
 test('자료에서 사라진 공고는 응답별로 세고, 저장해 둔 정보로 알려 준다', () => {
@@ -153,6 +159,27 @@ const createResume = () => {
   };
   return { records, resumeFrom, createFinderAt };
 };
+
+test('어긋나는 특징이 있는 공고는 점수가 높아도 비슷한 공고보다 뒤에 보여 준다', () => {
+  const unknown = createRecord({
+    colorGroups: [],
+    weightKg: null,
+    sex: 'unknown',
+  });
+  const mismatched = createRecord({
+    colorGroups: ['white'],
+    weightKg: 5,
+    sex: 'female',
+  });
+  const appearance = { color: 'white', size: 'small', sex: 'male' };
+  const finder = createFinder([mismatched, unknown], {
+    place: YEONNAM,
+    appearance,
+  });
+  const [first, second] = finder.browsable();
+  assert.deepEqual([first.id, second.id], [unknown.id, mismatched.id]);
+  assert.ok(finder.similarityOf(first) < finder.similarityOf(second));
+});
 
 test('마지막으로 본 공고부터 이어서 보고, 끝까지 봤으면 처음부터 본다', () => {
   const { records, resumeFrom, createFinderAt } = createResume();
@@ -264,12 +291,9 @@ test('사진 목록에는 이미 응답한 공고도 넣는다', () => {
   assert.deepEqual(idsOf(finder.browsable()), [near.id, farther.id]);
 });
 
-test('실종 위치가 없으면 특징이 맞는 전국의 공고를 최신순으로 보여 준다', () => {
-  const older = createRecord({ noticeStart: '20261220', sex: 'male' });
-  const newer = createRecord({ noticeStart: '20261222', sex: 'male' });
-  const female = createRecord({ noticeStart: '20261223', sex: 'female' });
-  const finder = createFinder([older, female, newer], {
-    appearance: { sex: 'male' },
-  });
+test('실종 위치가 없으면 전국의 공고를 최신순으로 보여 준다', () => {
+  const older = createRecord({ noticeStart: '20261220' });
+  const newer = createRecord({ noticeStart: '20261222' });
+  const finder = createFinder([older, newer]);
   assert.deepEqual(idsOf(finder.browsable()), [newer.id, older.id]);
 });

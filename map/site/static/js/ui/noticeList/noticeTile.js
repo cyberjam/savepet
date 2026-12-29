@@ -21,14 +21,21 @@ export class NoticeTile {
 
   #spokenName;
 
+  #showsVerdict;
+
   #mark = element('b', 'tile-mark');
 
-  /** @param {() => void} onSelect */
-  constructor(app, notice, onSelect) {
+  /**
+   * @param {object} options
+   * @param {boolean} options.showsVerdict  응답을 표시할지
+   * @param {() => void} options.onSelect
+   */
+  constructor(app, notice, { showsVerdict, onSelect }) {
     const { place, day, spokenName } = describeTile(notice, app);
     this.#app = app;
     this.#notice = notice;
     this.#spokenName = spokenName;
+    this.#showsVerdict = showsVerdict;
     this.node = button('tile', icon('paw'), onSelect);
     this.node.append(
       ...(notice.isPhotoHidden ? [] : [createPhoto(notice.photoList[0].url)]),
@@ -40,7 +47,11 @@ export class NoticeTile {
 
   /** 응답하거나 확인한 뒤 달라진 표시를 다시 적는다 */
   render() {
-    const { label, kind } = describeMark(this.#notice, this.#app.finder);
+    const { label, kind } = describeMark(
+      this.#notice,
+      this.#app.finder,
+      this.#showsVerdict,
+    );
     this.#mark.textContent = label;
     this.node.className = `tile ${kind}`.trim();
     this.node.setAttribute(

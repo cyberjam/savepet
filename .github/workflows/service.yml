@@ -4,7 +4,7 @@ on:
   push:
     branches: [dev]
     # 지도는 map 워크플로가 따로 배포한다
-    paths-ignore: ['map/**', '.github/workflows/**']
+    paths-ignore: ['map/**', '.github/workflows/**', 'vercel.json']
 
 jobs:
   build:

@@ -19,8 +19,6 @@
   .has-dock #dock,
   .has-dock #panel-summary,
   .has-dock #secondary-action,
-  .has-dock #rejected-button,
-  .has-dock #marked-notices button,
   #app:not(.sheet-open) #toast {
     background: var(--glass-fill);
     box-shadow:

@@ -1,5 +1,4 @@
 /** 외형 조건. 조건을 추가하려면 APPEARANCE_CRITERIA 에 항목 하나를 추가한다 */
-import { today } from './dates.js';
 import { SPECIES } from './notice.js';
 
 /** 유사도 점수. 보호소 표기에는 오기와 누락이 있어 모르는 값에도 점수를 준다 */
@@ -45,23 +44,6 @@ const widenRange = ({ minKg, maxKg }) => ({
   maxKg: maxKg * (1 + SIZE_TOLERANCE),
 });
 
-// ── 나이 ───────────────────────────────────────────────────
-
-const YOUNG = 'young';
-
-const AGE_OPTIONS = [
-  { value: YOUNG, label: '1살 이하' },
-  { value: 'adult', label: '1살 이상' },
-];
-
-/** 출생 연도만 알 수 있어, 작년생은 '1살 이하'와 '1살 이상' 모두에 해당한다 */
-const isAge = ({ birthYear, isNewborn }, age) => {
-  const lastYear = Number(today().slice(0, 4)) - 1;
-  const isYoung = isNewborn || birthYear >= lastYear;
-  const isAdult = !isNewborn && birthYear <= lastYear;
-  return age === YOUNG ? isYoung : isAdult;
-};
-
 // ── 성별 ───────────────────────────────────────────────────
 
 const SEX_OPTIONS = [
@@ -72,12 +54,11 @@ const SEX_OPTIONS = [
 // ── 조건의 표 ──────────────────────────────────────────────
 
 /**
- * 외형 조건 하나. 선택지는 options 에 적고, 미리 정할 수 없으면 readValue 로 공고에서 모은다.
+ * 외형 조건 하나
  * @typedef {object} AppearanceCriterion
  * @property {string} name  상태와 저장 형식에서 쓰는 이름
  * @property {string} label  화면에 표시하는 이름
- * @property {{ value: string, label: string }[]} [options]
- * @property {(notice: Notice) => string} [readValue]
+ * @property {{ value: string, label: string }[]} options
  * @property {(notice: Notice) => boolean} isUnknown  공고에 값이 없는지
  * @property {(notice: Notice, value: string) => boolean} isMatch
  * @property {(notice: Notice, value: string) => boolean} isNear  일치하지 않아도 비슷한지
@@ -117,13 +98,6 @@ const APPEARANCE_CRITERIA = [
     isAskedFor: (species) => species !== SPECIES.CAT,
   },
   {
-    name: 'age',
-    label: '나이',
-    options: AGE_OPTIONS,
-    isUnknown: ({ birthYear, isNewborn }) => !birthYear && !isNewborn,
-    isMatch: isAge,
-  },
-  {
     name: 'sex',
     label: '성별',
     options: SEX_OPTIONS,
@@ -132,22 +106,15 @@ const APPEARANCE_CRITERIA = [
     // 잘못 적힌 공고가 있어 다른 조건보다 낮춘다
     matchScore: 1.5,
   },
-  {
-    name: 'breed',
-    label: '품종',
-    readValue: ({ breedFamily }) => breedFamily,
-    isMatch: ({ breedFamily }, breed) => breedFamily === breed,
-    isNear: ({ hasVagueBreed }) => hasVagueBreed,
-  },
 ].map((criterion) => ({ ...DEFAULT_RULES, ...criterion }));
 
 /** 이 종류의 동물에게 물을 조건. 종류를 선택하지 않았으면(null) 모두 묻는다 */
 export const criteriaFor = (species) =>
   APPEARANCE_CRITERIA.filter(({ isAskedFor }) => isAskedFor(species));
 
-/** 고를 수 있는 값인지. 공고에서 모으는 선택지는 공고에 따라 달라지므로 모두 허용한다 */
+/** 고를 수 있는 값인지 */
 export const isSelectable = ({ options }, value) =>
-  !options || options.some((option) => option.value === value);
+  options.some((option) => option.value === value);
 
 // ── 사용자가 고른 값 ───────────────────────────────────────
 
@@ -165,28 +132,19 @@ export const createAppearance = (selectValue) =>
 
 export const NO_APPEARANCE = createAppearance(() => '');
 
-/** 종류를 바꿔도 의미가 있는 값만 남긴다. 공고에서 모으는 선택지(품종)는 종류마다 다르다 */
+/** 바꾼 종류의 동물에게도 묻는 값만 남긴다 */
 export const keepForSpecies = (appearance, species) =>
-  createAppearance(({ name, options, isAskedFor }) =>
-    options && isAskedFor(species) ? appearance[name] : '',
+  createAppearance(({ name, isAskedFor }) =>
+    isAskedFor(species) ? appearance[name] : '',
   );
 
 const selectedCriteria = (appearance) =>
   APPEARANCE_CRITERIA.filter(({ name }) => appearance[name]);
 
-export const countAppearance = (appearance) =>
-  selectedCriteria(appearance).length;
-
-export const hasAppearance = (appearance) => countAppearance(appearance) > 0;
+export const hasAppearance = (appearance) =>
+  selectedCriteria(appearance).length > 0;
 
 // ── 공고와 비교 ────────────────────────────────────────────
-
-/** 전체 보기의 필터. 공고에 값이 없는 항목은 통과시킨다 */
-export const matchesAppearance = (notice, appearance) =>
-  selectedCriteria(appearance).every(
-    ({ name, isUnknown, isMatch }) =>
-      isUnknown(notice) || isMatch(notice, appearance[name]),
-  );
 
 const scoreCriterion = (criterion, notice, value) => {
   if (criterion.isUnknown(notice)) return SCORE.UNKNOWN;
@@ -194,7 +152,15 @@ const scoreCriterion = (criterion, notice, value) => {
   return criterion.isNear(notice, value) ? SCORE.NEAR : SCORE.MISMATCH;
 };
 
-/** 외형 조건과 비슷한 정도. 실종 위치를 지정한 뒤에는 필터 대신 정렬에 쓴다 */
+/** 고른 조건과 어긋나는 값이 하나도 없는지. 공고에 값이 없거나 비슷하면 어긋나지 않는 것으로 본다 */
+export const isSimilar = (notice, appearance) =>
+  selectedCriteria(appearance).every(
+    (criterion) =>
+      scoreCriterion(criterion, notice, appearance[criterion.name]) >
+      SCORE.MISMATCH,
+  );
+
+/** 외형 조건과 비슷한 정도. 보호소 표기에 오기가 있어 공고를 거르지 않고 정렬에만 쓴다 */
 export const similarity = (notice, appearance) =>
   selectedCriteria(appearance).reduce(
     (total, criterion) =>

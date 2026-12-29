@@ -1,10 +1,8 @@
 import { formatNumber } from '../domain/korean.js';
-import { isMarked } from '../domain/verdict.js';
 import { usesDock } from './dockLayout.js';
 import { element, setChildren } from './dom.js';
 import { drawOnChange } from './drawOnChange.js';
 import { describeNearby, describeOverview } from './panel/headline.js';
-import { MarkedNotices } from './panel/markedNotices.js';
 import { NearbyControls } from './panel/nearbyControls.js';
 import { PanelFold } from './panel/panelFold.js';
 import {
@@ -54,15 +52,10 @@ export class StatusPanel {
 
   #renderedPlace = null;
 
-  #renderedMarkCount = 0;
-
-  #markedNotices;
-
   #nearbyControls;
 
   constructor(app) {
     this.#app = app;
-    this.#markedNotices = new MarkedNotices(app);
     this.#nearbyControls = new NearbyControls(app);
     this.#updateButton.addEventListener('click', () =>
       window.location.reload(),
@@ -99,23 +92,18 @@ export class StatusPanel {
     const hasPlace = state.place !== null;
     this.#root.classList.toggle('has-place', hasPlace);
     this.#root.classList.toggle('has-dock', usesDock(state));
-    this.#unfoldForNews();
+    this.#unfoldForNewPlace();
     this.#updateButton.hidden = !this.#app.hasUpdate;
-    this.#markedNotices.render();
     this.#startButton.hidden = usesDock(state);
     if (hasPlace) this.#renderNearby();
     else this.#renderOverview();
   }
 
-  /** 접어 둔 현황판도 실종 위치가 바뀌거나 후보와 보류가 늘면 펼친다. 접혀 있으면 어디에 저장됐는지 알 수 없다 */
-  #unfoldForNews() {
-    const { place, verdicts } = this.#app.state;
-    const markCount = Object.values(verdicts).filter(isMarked).length;
-    const isNewPlace = place !== this.#renderedPlace;
-    const isNewlyMarked = markCount > this.#renderedMarkCount;
-    if (isNewPlace || isNewlyMarked) this.#fold.unfold();
+  /** 접어 둔 현황판도 실종 위치가 바뀌면 펼친다 */
+  #unfoldForNewPlace() {
+    const { place } = this.#app.state;
+    if (place !== this.#renderedPlace) this.#fold.unfold();
     this.#renderedPlace = place;
-    this.#renderedMarkCount = markCount;
   }
 
   #renderNearby() {

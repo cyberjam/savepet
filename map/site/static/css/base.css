@@ -136,26 +136,6 @@ a.primary-button {
   font-size: var(--text-note);
 }
 
-/* 모양은 버튼으로 그리고, 고르기는 기기의 기본 선택창에 맡긴다 */
-.chip select {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  opacity: 0;
-  font-size: var(--text-input);
-  cursor: pointer;
-}
-
-.chip option {
-  background: var(--color-surface);
-  color: var(--color-text);
-}
-
-.chip:has(:focus-visible) {
-  outline: 3px solid var(--color-focus);
-  outline-offset: 2px;
-}
-
 /* 버튼을 길게 누르거나 연달아 누를 때 글자가 선택되지 않게, 복사할 만한 글만 선택을 허용한다 */
 body,
 button,

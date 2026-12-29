@@ -1,4 +1,4 @@
-/* 실종 위치 검색창, 검색 결과, 동물 종류와 외형 조건 */
+/* 실종 위치 검색창, 검색 결과, 동물 종류와 후보 칩 */
 
 /* 낮은 화면에서는 검색 결과가 현황판까지 내려오므로 현황판보다 위에 둔다 */
 #top-bar {
@@ -146,8 +146,7 @@
   white-space: nowrap;
 }
 
-.chip[aria-pressed='true'],
-.chip.selected {
+.chip[aria-pressed='true'] {
   background: var(--color-accent);
   color: var(--color-on-accent);
 }
@@ -163,24 +162,10 @@
   color: inherit;
 }
 
-.chip-caption {
-  flex: none;
-  align-self: center;
-  padding: 6px 10px;
-  border-radius: var(--radius-control);
-  background: var(--map-label-halo);
-  color: var(--color-text-soft);
-  font-size: var(--text-note);
-  font-weight: 600;
-}
-
-.chip-gap {
-  flex: none;
-  align-self: center;
-  width: 2px;
-  height: 20px;
-  border-radius: 1px;
-  background: var(--color-border);
+/* 후보나 보류가 지도에서 빠져 상태를 확인해야 한다 */
+.chip.needs-check small {
+  color: var(--color-urgent);
+  font-weight: 700;
 }
 
 .searching #filter-chips,
@@ -201,7 +186,7 @@
   }
 }
 
-/* 낮은 세로 화면에서는 펼친 현황판이 칩 자리까지 쓴다 */
+/* 낮은 세로 화면에서는 펼친 현황판이 칩 자리까지 쓴다. 후보 버튼은 현황판에 둔다(panel.css) */
 @media (max-width: 559px) and (max-height: 520px) {
   #app:has(#status-panel:not(.folded)) #filter-chips {
     display: none;

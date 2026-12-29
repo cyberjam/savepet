@@ -31,29 +31,6 @@ test('카드에 사진, 보호소 연락처, 공고번호를 보여 준다', asy
   ).toHaveAttribute('href', /desertionNo=\d+$/);
 });
 
-test('특징을 고르면 공고를 빼지 않고 비슷한 순으로 보여 준다', async ({
-  map,
-  page,
-}) => {
-  const count = await map.readCount();
-  const chips = page.locator('#filter-chips .chip');
-  await map.openPopover('filter-chips');
-  const sexSelect = page.getByRole('combobox', { name: '성별' });
-  // 전국 공고 수를 적으면 거르는 조건처럼 보인다
-  await expect(sexSelect).not.toContainText('(');
-  await sexSelect.selectOption('female');
-
-  await expect(chips.first()).toHaveText(/^암컷/);
-  await expect(chips.first()).toBeInViewport({ ratio: 1 });
-  await expect(map.toast).toHaveText('모든 공고를 비슷한 순으로 보여 드려요');
-  expect(await map.readCount()).toBe(count);
-
-  await map.openList();
-  await expect(map.list).toContainText('비슷한 순');
-  await map.reviewButton.click();
-  await expect(map.sheetTitle).toContainText(`비슷한 순 1 / ${count}`);
-});
-
 test('사진을 크게 보고 닫을 수 있다', async ({ map, page }) => {
   await map.startReview();
   const photo = map.sheet.getByRole('button', { name: /사진 크게 보기$/ });
@@ -133,7 +110,6 @@ test('카드를 다시 열고 뒤로 가도 그사이 바꾼 조건은 남는다
 
 test('아니에요로 응답한 공고는 지도에서 빠지고 제외를 취소할 수 있다', async ({
   map,
-  page,
 }) => {
   const count = await map.readCount();
   await map.startReview();
@@ -142,7 +118,8 @@ test('아니에요로 응답한 공고는 지도에서 빠지고 제외를 취�
   await map.closeSheet();
   await expect(map.count).toHaveText(`${count - 1}마리 남음`);
 
-  await page.getByRole('button', { name: '제외 1마리' }).click();
+  await map.openAnswered();
+  await map.tiles.first().click();
   await map.answer('제외 취소');
   await map.closeSheet();
   await expect(map.count).toHaveText(`${count}마리`);
@@ -156,10 +133,7 @@ test('응답을 되돌릴 수 있다', async ({ map }) => {
   await expect(map.sheetTitle).toContainText('1 /');
 });
 
-test('같아요로 응답하면 전화할 때 필요한 정보를 안내한다', async ({
-  map,
-  page,
-}) => {
+test('같아요로 응답하면 전화할 때 필요한 정보를 안내한다', async ({ map }) => {
   await map.startReview();
   await map.answer('우리 아이 같아요');
   await expect(map.sheet).toContainText('전화해 공고번호를 알려 주세요');
@@ -175,9 +149,8 @@ test('같아요로 응답하면 전화할 때 필요한 정보를 안내한다',
   await expect(map.sheet).toContainText('다행이에요');
 
   await map.closeSheet();
-  await expect(
-    page.getByRole('button', { name: '우리 아이 후보 1마리' }),
-  ).toBeVisible();
+  await map.openAnswered();
+  await expect(map.answeredSection('같아요 1')).toBeVisible();
 });
 
 test('마지막 후보에서 같은 자리를 다시 눌러도 후보로 남는다', async ({
@@ -196,15 +169,15 @@ test('마지막 후보에서 같은 자리를 다시 눌러도 후보로 남는�
   await map.answer('우리 아이 같아요');
   await map.closeSheet();
 
-  await page.getByRole('button', { name: '우리 아이 후보 2마리' }).click();
+  await map.openGuide();
+  await map.sheet.getByRole('button', { name: '연락처 보기' }).click();
   await showNext();
   await expect(map.sheetTitle).toContainText('우리 아이 후보 2 / 2');
   await map.waitForDoubleTapGuard();
   await footer.getByRole('button', { name: '마치기' }).click();
   await expect(map.sheet).toBeHidden();
-  await expect(
-    page.getByRole('button', { name: '우리 아이 후보 2마리' }),
-  ).toBeVisible();
+  await map.openAnswered();
+  await expect(map.answeredSection('같아요 2')).toBeVisible();
 });
 
 test('모든 공고에 응답하면 확인 완료와 대응 방법을 보여 준다', async ({

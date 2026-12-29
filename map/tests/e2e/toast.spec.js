@@ -8,42 +8,34 @@ test.beforeEach(async ({ map }) => {
   await map.searchPlace(CROWDED_TOWN);
 });
 
-/** PC 에서 마우스로 고르면 change 에 이어 click 도 온다 */
-test('특징을 고른 클릭으로는 알림이 사라지지 않고, 다른 곳을 누르면 바로 사라진다', async ({
-  map,
-  page,
-}) => {
-  await map.openPopover('filter-chips');
-  const color = page.getByLabel('색상');
-  await color.selectOption({ label: '흰색' });
-  await color.dispatchEvent('click');
+test('알림은 다른 곳을 누르면 바로 사라진다', async ({ map }) => {
+  await map.shareMap();
   await expect(map.toast).toBeVisible();
-  await page.keyboard.press('Escape');
   await map.dismissToast();
 });
 
-test('되돌리기를 두 번 탭해도 그 자리에 다시 나타난 버튼은 눌리지 않는다', async ({
+test('되돌리기를 두 번 탭해도 뒤에 있던 하단 바와 사진은 눌리지 않는다', async ({
   map,
   page,
 }) => {
-  const heldButton = page.getByRole('button', {
-    name: '보류한 1마리 다시 보기',
-  });
+  const answeredButton = page.locator('#answered-button');
   await map.startReview();
   await map.answer('보류');
   await map.closeSheet();
-  await heldButton.click();
+  await map.openAnswered();
+  await map.tiles.first().click();
   await map.answer('우리 아이 아니에요');
-  await expect(heldButton).toBeHidden();
+  await expect(answeredButton).toHaveAccessibleName('후보');
 
   await map.waitForDoubleTapGuard();
   const undoButton = map.toast.getByRole('button', { name: '되돌리기' });
   const [x, y] = await centerOf(undoButton);
   await page.touchscreen.tap(x, y);
-  await expect(heldButton).toBeVisible();
+  await expect(answeredButton).toHaveAccessibleName('후보, 1마리');
   await page.touchscreen.tap(x, y);
   await map.waitForDoubleTapGuard();
   await expect(map.sheet).toBeHidden();
+  await expect(map.list).toContainText('내가 고른 공고');
 });
 
 test('카드가 오른쪽에 뜨는 넓은 화면에서는 알림이 카드를 가리지 않는다', async ({
@@ -87,32 +79,6 @@ test('휴대폰에서는 알림을 하단 바 바로 위의 안내 자리에 같
   await expect(map.toast).toContainText('초기화했어요');
   await expectInPlaceOfStatus();
 });
-
-[
-  { width: 320, height: 664 },
-  { width: 390, height: 664 },
-  { width: 1000, height: 768 },
-].forEach(({ width, height }) =>
-  test(`폭 ${width}px 에서 알림이 후보와 보류 버튼을 가리지 않는다`, async ({
-    map,
-    page,
-  }) => {
-    await page.setViewportSize({ width, height });
-    await map.startReview();
-    await map.answer('보류');
-    await map.answer('우리 아이 같아요');
-    await map.closeSheet();
-    await map.shareMap();
-    await expect(map.toast).toBeVisible();
-    const toast = await map.toast.boundingBox();
-    const buttons = page.locator('#marked-notices button');
-    await expect(buttons).toHaveCount(2);
-    const bottoms = await buttons.evaluateAll((nodes) =>
-      nodes.map((node) => node.getBoundingClientRect().bottom),
-    );
-    bottoms.forEach((bottom) => expect(bottom).toBeLessThanOrEqual(toast.y));
-  }),
-);
 
 test('넓은 화면에서도 알림을 하단 바 위의 안내 자리에 띄운다', async ({
   map,

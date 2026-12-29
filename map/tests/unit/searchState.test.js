@@ -23,7 +23,7 @@ test('저장된 상태를 그대로 되살린다', () => {
     radiusKm: 30,
     preferredRadiusKm: 30,
     isRadiusChosen: true,
-    appearance: { color: 'white', breed: '시바' },
+    appearance: { color: 'white', size: 'large' },
     verdicts: { 1: 'rejected', 2: 'held', 3: 'candidate' },
     candidateDetails: { 3: CANDIDATE_DETAILS },
     otherSearchCandidateIds: ['3'],
@@ -102,11 +102,10 @@ test('위치별 기록과 후보 정보에서는 형식이 맞는 것만 되살�
   assert.deepEqual(restored.candidateDetails, { 3: CANDIDATE_DETAILS });
 });
 
-test('선택지에 없는 외형 조건은 지우고 나머지는 되살린다', () => {
+test('선택지에 없거나 더 묻지 않는 외형 조건은 지우고 나머지는 되살린다', () => {
   const appearance = {
     color: 'calico',
     size: 'middle',
-    age: 3,
     sex: 'unknown',
     breed: '시바',
   };
@@ -114,9 +113,7 @@ test('선택지에 없는 외형 조건은 지우고 나머지는 되살린다',
   assert.deepEqual(restored.appearance, {
     color: 'calico',
     size: '',
-    age: '',
     sex: '',
-    breed: '시바',
   });
 });
 

@@ -10,10 +10,6 @@
     --edge-bottom: max(22px, env(safe-area-inset-bottom));
   }
 
-  .has-dock.sheet-open #filter-chips.open {
-    display: none;
-  }
-
   /* ── 검색창 ── */
 
   .has-dock #search-form {
@@ -97,8 +93,6 @@
   /* ── 지도를 움직이는 동안 ── 아이콘과 마리 수만 남긴다 */
 
   .has-dock .folded #panel-summary,
-  .has-dock .folded #marked-notices,
-  .has-dock .folded #rejected-button,
   .has-dock .folded #update-button {
     display: none;
   }
@@ -125,9 +119,11 @@
     clip-path: inset(50%);
   }
 
-  .has-dock .folded #primary-action {
+  .has-dock .folded #dock [data-badge] {
     --badge-shift: -3px;
+  }
 
+  .has-dock .folded #primary-action {
     min-width: 40px;
   }
 
@@ -173,9 +169,5 @@
 
   .has-dock .dock-item {
     min-width: 40px;
-  }
-
-  .has-dock #filter-chips .chip > svg {
-    display: none;
   }
 }

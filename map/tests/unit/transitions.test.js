@@ -13,7 +13,6 @@ import {
   addSharedCandidates,
   answerNotice,
   applySharedSearch,
-  clearFilters,
   clearPlace,
   clearRejected,
   recordVerdict,
@@ -137,18 +136,16 @@ const searchConditionsOf = ({ species, lostDay, appearance }) => ({
 
 test('위치가 같은 링크는 담긴 조건만 바꾸고, 위치가 다르면 모두 바꾼다', () => {
   const kept = { species: 'dog', lostDay: '20261224' };
-  const appearance = { color: 'white', size: 'small', age: '', sex: '' };
-  const poodle = { ...appearance, breed: '푸들' };
-  const saved = createState({ place: YEONNAM, ...kept, appearance: poodle });
+  const appearance = { color: 'white', size: 'small', sex: '' };
+  const saved = createState({ place: YEONNAM, ...kept, appearance });
   const open = (link) => searchConditionsOf(openLinkOn(saved, link));
 
-  assert.deepEqual(open({ place: YEONNAM }), { ...kept, ...poodle });
+  assert.deepEqual(open({ place: YEONNAM }), { ...kept, ...appearance });
   assert.deepEqual(open({ place: YEONNAM, species: 'cat' }), {
     ...kept,
-    ...poodle,
+    ...appearance,
     species: 'cat',
     size: '',
-    breed: '',
   });
   assert.deepEqual(open({ place: NEXT_TOWN }), {
     species: null,
@@ -245,17 +242,14 @@ test('목록에서 사라진 공고는 기억에서 지운다', () => {
   assert.deepEqual(knownNoticeIds, []);
 });
 
-test('종류를 바꾸면 품종 조건을 지우고, 고양이는 크기 조건도 지운다', () => {
+test('종류를 바꾸면 고양이는 크기 조건을 지운다', () => {
   const catalog = createCatalog([]);
-  const appearance = { color: 'white', size: 'small', breed: '푸들' };
+  const appearance = { color: 'white', size: 'small' };
   const state = createState({ appearance });
   const dog = selectSpecies(catalog, state, 'dog').appearance;
-  assert.deepEqual([dog.color, dog.size, dog.breed], ['white', 'small', '']);
+  assert.deepEqual([dog.color, dog.size], ['white', 'small']);
   const cat = selectSpecies(catalog, state, 'cat').appearance;
-  assert.deepEqual([cat.color, cat.size, cat.breed], ['white', '', '']);
-  const all = clearFilters(catalog, state);
-  assert.equal(all.species, null);
-  assert.equal(all.appearance.color, '');
+  assert.deepEqual([cat.color, cat.size], ['white', '']);
 });
 
 test('직접 선택한 반경은 실종 위치를 바꾸기 전까지 지명의 크기보다 우선한다', () => {
