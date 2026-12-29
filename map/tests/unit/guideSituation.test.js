@@ -136,7 +136,7 @@ test('표시한 공고는 현황판과 같게 지도에서 빠진 공고까지 �
     verdicts: {
       [candidate.id]: VERDICT.CANDIDATE,
       '사라진 후보': VERDICT.CANDIDATE,
-      '사라진 보류': VERDICT.HELD,
+      '사라진 저장 공고': VERDICT.HELD,
     },
   });
   assert.deepEqual([candidateCount, heldCount], [2, 1]);

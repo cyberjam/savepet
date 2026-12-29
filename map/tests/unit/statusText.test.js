@@ -245,7 +245,7 @@ test('확인할 공고가 없으면 반경을 넓히고, 넓혀도 없으면 보
   assert.deepEqual(buttonsWithoutNotices({ coverage }), [GUIDE]);
 });
 
-test('후보 버튼에는 후보와 보류를 세고, 지도에서 빠진 공고가 있으면 함께 알린다', () => {
+test('저장 버튼에는 우리 아이 후보와 저장한 공고를 세고, 지도에서 빠진 공고가 있으면 함께 알린다', () => {
   const [candidate, held, rejected] = Array.from({ length: 3 }, () =>
     createRecord(),
   );

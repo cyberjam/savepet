@@ -118,18 +118,18 @@ test('지도를 움직이는 동안 검색창은 실종 위치의 이름이 잘�
   expect(long.width).toBeGreaterThan(short.width);
 });
 
-test('보류한 공고는 실종 조건을 바꿔도 다시 볼 수 있다', async ({
+test('저장한 공고는 실종 조건을 바꿔도 다시 볼 수 있다', async ({
   map,
   page,
 }) => {
   await map.searchPlace(CROWDED_TOWN);
   await map.startReview();
-  await map.answer('보류');
+  await map.answer('저장');
   await map.closeSheet();
   await page.getByRole('button', { name: '실종 위치 초기화' }).click();
   await map.openAnswered();
   await map.tiles.first().click();
-  await expect(map.sheetTitle).toContainText('보류 목록');
+  await expect(map.sheetTitle).toContainText('저장한 공고');
 });
 
 test('하단 바의 버튼은 폭이 같고, 보호소 연락처는 더보기에 있다', async ({

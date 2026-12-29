@@ -273,7 +273,7 @@
     color: var(--color-surface);
   }
 
-  /* 후보나 보류가 지도에서 빠져 상태를 확인해야 한다 */
+  /* 저장한 공고가 지도에서 빠져 상태를 확인해야 한다 */
   .has-dock #dock #answered-button.needs-check::before {
     background: var(--color-urgent);
   }

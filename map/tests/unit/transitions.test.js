@@ -278,7 +278,7 @@ test('응답을 기록하고 지운다', () => {
   assert.deepEqual(recordVerdict(recorded, notice, undefined).verdicts, {});
 });
 
-/** 우리 아이 후보나 보류로 표시할 때 함께 저장하는 정보 */
+/** 우리 아이 후보로 표시하거나 저장할 때 함께 저장하는 정보 */
 const detailsOf = ({ id }) => ({
   [id]: {
     noticeNo: `예시-${Number(id.slice(-6))}`,
@@ -288,7 +288,7 @@ const detailsOf = ({ id }) => ({
   },
 });
 
-test('우리 아이 후보나 보류로 표시하면 연락에 필요한 정보를 함께 저장한다', () => {
+test('우리 아이 후보로 표시하거나 저장하면 연락에 필요한 정보를 함께 저장한다', () => {
   const [notice] = createCatalog([createRecord()]).notices;
   const answer = (state, verdict) => ({
     ...state,
@@ -302,7 +302,7 @@ test('우리 아이 후보나 보류로 표시하면 연락에 필요한 정보�
   });
 });
 
-test('id 만 저장하던 때의 후보와 보류는 다시 방문할 때 정보를 채운다', () => {
+test('id 만 저장하던 때의 후보와 저장한 공고는 다시 방문할 때 정보를 채운다', () => {
   const [candidate, held, rejected] = Array.from({ length: 3 }, () =>
     createRecord(),
   );
@@ -339,7 +339,7 @@ test('링크의 후보는 응답하지 않은 보호 중인 공고만 더한다'
   });
 });
 
-test('제외한 공고만 복원하고 보류와 우리 아이 후보는 유지한다', () => {
+test('제외한 공고만 복원하고 저장한 공고와 우리 아이 후보는 유지한다', () => {
   const state = createState({
     verdicts: { 1: 'rejected', 2: 'held', 3: 'candidate' },
   });

@@ -8,7 +8,7 @@ const nextNoticeButton = (map) =>
 
 const undoButton = (map) => map.toast.getByRole('button', { name: '되돌리기' });
 
-/** 하단 바의 후보 버튼. 우리 아이 후보와 보류를 함께 센다 */
+/** 하단 바의 저장 버튼. 우리 아이 후보와 저장한 공고를 함께 센다 */
 const answeredButton = (page, name) =>
   page.getByRole('button', { name, exact: true });
 
@@ -31,13 +31,11 @@ const MARKS = [
     answer: '우리 아이 같아요',
     verdict: 'candidate',
     section: '같아요 1',
-    removedMessage: '우리 아이 후보에서 지웠어요',
   },
   {
-    answer: '보류',
+    answer: '저장',
     verdict: 'held',
-    section: '보류 1',
-    removedMessage: '보류 목록에서 지웠어요',
+    section: '저장 1',
   },
 ];
 
@@ -48,7 +46,7 @@ const openVanished = async (map) => {
     .click();
 };
 
-MARKS.forEach(({ answer, section, removedMessage }) => {
+MARKS.forEach(({ answer, section }) => {
   test(`'${answer}'로 표시한 공고의 보호가 끝나면 결과와 연락처를 알려 준다`, async ({
     map,
     page,
@@ -62,7 +60,7 @@ MARKS.forEach(({ answer, section, removedMessage }) => {
     await map.reload();
 
     await expect(
-      answeredButton(page, '후보, 1마리, 1마리 상태 확인 필요'),
+      answeredButton(page, '저장, 1마리, 1마리 상태 확인 필요'),
     ).toBeVisible();
     await openVanished(map);
     await expect(map.sheet).toContainText(noticeNo);
@@ -73,7 +71,7 @@ MARKS.forEach(({ answer, section, removedMessage }) => {
     await map.sheet.getByRole('button', { name: '목록에서 지우기' }).click();
     await expect(map.sheet).toBeHidden();
     await expect(map.answeredSection(section)).toBeHidden();
-    await expect(map.toast).toContainText(removedMessage);
+    await expect(map.toast).toContainText('저장한 공고에서 지웠어요');
     // 알림이 방금 누른 카드의 버튼 자리에 뜬다
     await map.waitForDoubleTapGuard();
     await undoButton(map).click();
@@ -102,7 +100,7 @@ MARKS.forEach(({ answer, verdict }) => {
   });
 });
 
-test('저장이 막힌 브라우저에서는 공고번호를 복사해 두라고 안내한다', async ({
+test('저장이 막힌 브라우저에서는 창을 닫으면 응답이 지워진다고 안내한다', async ({
   page,
 }) => {
   await page.addInitScript(() => {
@@ -116,8 +114,15 @@ test('저장이 막힌 브라우저에서는 공고번호를 복사해 두라고
   await map.startReview();
   await map.answer('우리 아이 같아요');
   await expect(map.sheet).toContainText(
-    '이 브라우저에서는 저장되지 않아요. 공고번호를 복사해 두세요',
+    '이 브라우저에서는 창을 닫으면 기록이 지워져요. 공고번호를 복사해 두세요',
   );
+
+  await map.closeSheet();
+  await map.openAnswered();
+  await expect(map.list).toContainText('창을 닫으면 기록이 지워져요');
+  await map.tiles.first().click();
+  await map.answer('저장으로 변경');
+  await expect(map.toast).toContainText('창을 닫으면 저장한 공고가 지워져요');
 });
 
 test('다른 탭에서 응답해도 보던 공고를 그대로 두고, 그 응답을 지우지 않는다', async ({
@@ -132,7 +137,7 @@ test('다른 탭에서 응답해도 보던 공고를 그대로 두고, 그 응�
   await otherMap.open();
   await otherMap.startReview();
   await otherMap.answer('우리 아이 아니에요');
-  await otherMap.answer('보류');
+  await otherMap.answer('저장');
   await otherMap.answer('우리 아이 같아요');
 
   await expect(
@@ -143,7 +148,7 @@ test('다른 탭에서 응답해도 보던 공고를 그대로 두고, 그 응�
   await otherMap.reload();
   await otherMap.openAnswered();
   await Promise.all(
-    ['같아요 1', '보류 1', '아니에요 1'].map((section) =>
+    ['같아요 1', '저장 1', '제외 1'].map((section) =>
       expect(otherMap.answeredSection(section)).toBeVisible(),
     ),
   );
@@ -163,7 +168,7 @@ test('가려진 탭으로 돌아오면 그사이 다른 탭에서 저장한 응�
     document.dispatchEvent(new Event('visibilitychange'));
   });
   await expect(
-    answeredButton(page, '후보, 1마리, 1마리 상태 확인 필요'),
+    answeredButton(page, '저장, 1마리, 1마리 상태 확인 필요'),
   ).toBeVisible();
 });
 
@@ -231,9 +236,9 @@ test('링크로 우리 아이 후보도 전달하고, 받는 쪽의 응답은 �
   await familyMap.closeSheet();
   await familyMap.open(page.url());
   await expect(familyMap.toast).toContainText(
-    '링크의 우리 아이 후보 1마리를 추가했어요',
+    '링크의 ‘같아요’ 공고 1마리를 추가했어요',
   );
-  await expect(answeredButton(familyPage, '후보, 1마리')).toBeVisible();
+  await expect(answeredButton(familyPage, '저장, 1마리')).toBeVisible();
   await familyContext.close();
 });
 
@@ -253,7 +258,7 @@ test('다른 위치의 링크를 열면 전에 표시한 후보를 주소에서 
   await map.open(otherFamilyLink);
   await expect(map.title).toContainText(TOWN_WITH_CLOSED_NOTICE);
   await expect(page).not.toHaveURL(/candidates=/);
-  await expect(answeredButton(page, '후보, 1마리')).toBeVisible();
+  await expect(answeredButton(page, '저장, 1마리')).toBeVisible();
   await undoButton(map).click();
   await expect(page).toHaveURL(ownAddress);
 });
@@ -267,15 +272,15 @@ test('제외한 공고를 한 마리씩 취소하고, 모두 복원한 뒤에도
   await map.closeSheet();
 
   await map.openAnswered();
-  await expect(map.answeredSection('아니에요 3')).toBeVisible();
+  await expect(map.answeredSection('제외 3')).toBeVisible();
   await map.tiles.first().click();
-  await expect(map.sheetTitle).toContainText('제외 목록 1 / 3');
+  await expect(map.sheetTitle).toContainText('제외한 공고 1 / 3');
   await map.answer('제외 취소');
   await nextNoticeButton(map).click();
-  await expect(map.sheetTitle).toContainText('제외 목록 2 / 3');
+  await expect(map.sheetTitle).toContainText('제외한 공고 2 / 3');
 
   await map.answer('모두 복원');
   await expect(map.toast).toContainText('제외한 2마리를 모두 복원했어요');
   await undoButton(map).click();
-  await expect(map.answeredSection('아니에요 2')).toBeVisible();
+  await expect(map.answeredSection('제외 2')).toBeVisible();
 });

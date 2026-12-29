@@ -61,9 +61,9 @@ test('버튼을 두 번 눌러도 보지 않은 공고에는 응답하지 않는
   await expect(map.sheetTitle).toContainText('1 /');
   await expect(answerButton(map, '우리 아이 같아요')).toBeVisible();
 
-  await map.answer('보류');
+  await map.answer('저장');
   await page.waitForTimeout(DOUBLE_TAP_GAP_MS);
-  await answerButton(map, '보류').tap();
+  await answerButton(map, '저장').tap();
   await expect(map.sheetTitle).toContainText('2 /');
 });
 
@@ -83,7 +83,7 @@ test('크게 본 사진이 화면을 덮는 동안에는 뒤의 버튼에 포커
   page,
 }) => {
   const photo = map.sheet.getByRole('button', { name: /사진 크게 보기$/ });
-  const holdButton = answerButton(map, '보류');
+  const holdButton = answerButton(map, '저장');
   await map.startReview();
   await photo.first().press('Enter');
   await holdButton.focus();
@@ -210,7 +210,7 @@ test('마지막 공고에서 더 넘기면 알려 주고, 답하면 답하지 �
     `마지막 공고예요. 답하지 않은 공고가 ${count}건 있어요`,
   );
 
-  await map.answer('보류');
+  await map.answer('저장');
   await expect(map.toast).toHaveText('답하지 않은 공고를 다시 보여 드려요');
   await expect(map.sheetTitle).toContainText('1 /');
 });

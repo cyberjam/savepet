@@ -141,7 +141,7 @@ export class NoticeFinder {
     return this.matchesSearch(notice) && this.isInside(notice);
   }
 
-  /** 범위 안에서 응답한 공고(제외, 보류, 우리 아이 후보) */
+  /** 범위 안에서 응답한 공고(제외, 저장, 우리 아이 후보) */
   answeredNearby() {
     return this.#catalog.notices.filter(
       (notice) => this.verdictOf(notice) && this.isRelevant(notice),

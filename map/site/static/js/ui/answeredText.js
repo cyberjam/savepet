@@ -3,16 +3,14 @@ import { VERDICT } from '../domain/verdict.js';
 
 export const ANSWERED_TEXT = {
   [VERDICT.CANDIDATE]: {
-    reviewTitle: '우리 아이 후보',
-    vanishedTitle: '지도에서 빠진 우리 아이 후보',
-    protectedLabel: '보호 중인 후보',
-    removedMessage: '우리 아이 후보에서 지웠어요',
+    reviewTitle: '우리 아이 같아요',
+    vanishedTitle: '지도에서 빠진 ‘같아요’ 공고',
+    protectedLabel: '보호 중인 ‘같아요’ 공고',
   },
   [VERDICT.HELD]: {
-    reviewTitle: '보류 목록',
-    vanishedTitle: '지도에서 빠진 보류 공고',
-    protectedLabel: '보호 중인 보류 공고',
-    removedMessage: '보류 목록에서 지웠어요',
+    reviewTitle: '저장한 공고',
+    vanishedTitle: '지도에서 빠진 저장 공고',
+    protectedLabel: '보호 중인 저장 공고',
   },
-  [VERDICT.REJECTED]: { reviewTitle: '제외 목록' },
+  [VERDICT.REJECTED]: { reviewTitle: '제외한 공고' },
 };

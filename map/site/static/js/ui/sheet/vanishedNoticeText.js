@@ -1,4 +1,4 @@
-/** 지도에서 빠진 우리 아이 후보와 보류 공고의 현재 상태 문구 */
+/** 지도에서 빠진 우리 아이 후보와 저장한 공고의 현재 상태 문구 */
 import { daysBetween, formatMonthDay } from '../../domain/dates.js';
 
 /** 보호가 끝난 공고의 처리 결과 */

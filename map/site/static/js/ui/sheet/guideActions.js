@@ -65,7 +65,7 @@ const listPriorityActions = (situation) => {
 
 /**
  * 제안할 동작. 강조색은 우선순위가 가장 높은 하나에만 쓴다.
- * 실종 직후에는 주변 수색이 먼저이고 보류한 공고는 급하지 않으므로 강조하지 않는다.
+ * 실종 직후에는 주변 수색이 먼저이고 저장한 공고는 급하지 않으므로 강조하지 않는다.
  * @param {GuideSituation} situation
  * @returns {GuideAction[]}
  */
@@ -76,7 +76,7 @@ export const listActions = (situation) => {
     first && { ...first, isPrimary: !isFieldSearchFirst },
     ...others,
     heldCount > 0 && {
-      label: `보류한 ${heldCount}마리 다시 보기`,
+      label: `저장한 ${heldCount}마리 다시 보기`,
       onSelect: (app) => app.openMarked(VERDICT.HELD),
     },
   ].filter(Boolean);

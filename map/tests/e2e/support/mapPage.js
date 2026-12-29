@@ -174,15 +174,15 @@ export class MapPage {
   /** 응답한 공고의 목록을 연다. 하단 바가 없는 화면에서는 칩으로 연다 */
   async openAnswered() {
     await this.page
-      .getByRole('button', { name: /^후보/ })
+      .getByRole('button', { name: /^저장/ })
       .filter({ visible: true })
       .click();
-    await expect(this.list).toContainText('내가 고른 공고');
+    await expect(this.list).toContainText('저장한 공고');
   }
 
   /**
    * 응답한 공고의 목록에서 한 묶음
-   * @param {string} title  '같아요 1', '보류 2', '아니에요 3'
+   * @param {string} title  '같아요 1', '저장 2', '제외 3'
    */
   answeredSection(title) {
     return this.list.getByRole('heading', { name: title, exact: true });
@@ -212,7 +212,7 @@ export class MapPage {
     return this.page.waitForTimeout(DOUBLE_TAP_GUARD_MS);
   }
 
-  /** @param {string} label  '우리 아이 아니에요', '보류', '우리 아이 같아요' */
+  /** @param {string} label  '우리 아이 아니에요', '저장', '우리 아이 같아요' */
   async answer(label) {
     await this.waitForDoubleTapGuard();
     await this.sheet.getByRole('button', { name: label, exact: true }).click();

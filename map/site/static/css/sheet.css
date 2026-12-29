@@ -179,8 +179,9 @@ html:has(.sheet-open) {
 }
 
 .thumb.held::after {
-  content: '?';
-  background: var(--color-focus);
+  content: '';
+  background: var(--bookmark-mark) center / 8px 10px no-repeat
+    var(--color-focus);
 }
 
 .thumb.candidate::after {

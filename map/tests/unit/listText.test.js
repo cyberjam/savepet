@@ -98,7 +98,7 @@ test('사진의 표시는 응답, 신규, 종료 임박 순으로 하나만 적�
   assert.match(isUrgentFirst, /오늘 종료|일 남음/);
   assert.equal(markOf(urgent, { knownNoticeIds: [] }), '신규');
   const verdicts = { [urgent.id]: VERDICT.HELD };
-  assert.equal(markOf(urgent, { knownNoticeIds: [], verdicts }), '보류');
+  assert.equal(markOf(urgent, { knownNoticeIds: [], verdicts }), '저장');
   assert.equal(markOf(createRecord({ noticeEnd: '20270131' })), '');
   const { notice, app } = createApp(urgent, { place: YEONNAM, verdicts });
   assert.equal(describeMark(notice, app.finder, false).kind, 'urgent');

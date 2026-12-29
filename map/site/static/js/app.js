@@ -277,14 +277,14 @@ export class App {
     this.mapView.keepKeyboardFocus();
   }
 
-  /** 우리 아이 후보나 보류 공고를 다시 연다. 지도에서 빠진 공고가 있으면 그 상태부터 알린다 */
+  /** 우리 아이 후보나 저장한 공고를 다시 연다. 지도에서 빠진 공고가 있으면 그 상태부터 알린다 */
   openMarked(verdict) {
     const hasVanished = this.finder.vanished(verdict).length > 0;
     if (hasVanished) this.sheet.openVanished(verdict);
     else this.reviewMarked(verdict);
   }
 
-  /** 우리 아이 후보나 보류 공고 중 보호 중인 공고를 확인한다 */
+  /** 우리 아이 후보나 저장한 공고 중 보호 중인 공고를 확인한다 */
   reviewMarked(verdict) {
     const { reviewTitle } = ANSWERED_TEXT[verdict];
     this.sheet.openReview(this.finder.answeredWith(verdict), reviewTitle);
@@ -324,13 +324,12 @@ export class App {
     );
   }
 
-  /** 지도에서 빠진 공고를 우리 아이 후보나 보류 목록에서 지운다 */
+  /** 지도에서 빠진 공고의 응답을 지운다 */
   removeMarked(notice) {
     const previous = this.state;
-    const { removedMessage } = ANSWERED_TEXT[this.finder.verdictOf(notice)];
     this.#store.update(recordVerdict(previous, notice, undefined));
     this.sheet.refresh();
-    this.#toastWithUndo(removedMessage, () => {
+    this.#toastWithUndo('저장한 공고에서 지웠어요', () => {
       this.#store.update(previous);
       this.sheet.refresh();
     });

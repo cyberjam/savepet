@@ -5,7 +5,7 @@ import { describeSection, VERDICT_LABEL } from './listText.js';
 /** 보여 주는 순서 */
 const VERDICTS = [VERDICT.CANDIDATE, VERDICT.HELD, VERDICT.REJECTED];
 
-/** 후보와 보류는 지도에서 빠졌어도 현재 상태를 알려 주고, 제외한 공고는 더 볼 일이 없어 뺀다 */
+/** 우리 아이 후보와 저장한 공고는 지도에서 빠졌어도 현재 상태를 알려 주고, 제외한 공고는 더 볼 일이 없어 뺀다 */
 const listVanished = (finder, verdict) =>
   verdict === VERDICT.REJECTED ? [] : finder.vanished(verdict);
 
@@ -47,13 +47,13 @@ export class AnsweredList {
   /** 묶음의 제목으로 알 수 있다 */
   showsVerdict = false;
 
-  title = '내가 고른 공고';
+  title = '저장한 공고';
 
   count = null;
 
   hasFeatures = false;
 
-  emptyText = "'우리 아이 같아요'나 '보류'를 누른 공고가 여기에 모여요";
+  emptyText = "'우리 아이 같아요'나 '저장'을 누른 공고가 여기에 모여요";
 
   constructor(app) {
     this.#app = app;
@@ -67,11 +67,11 @@ export class AnsweredList {
   }
 
   get note() {
-    const isEmpty = this.sections.length === 0;
-    return {
-      text: isEmpty ? '' : '누르면 응답을 바꿀 수 있어요',
-      action: null,
-    };
+    if (this.sections.length === 0) return { text: '', action: null };
+    const text = this.#app.isSaved
+      ? '누르면 응답을 바꿀 수 있어요'
+      : '이 브라우저에서는 창을 닫으면 기록이 지워져요';
+    return { text, action: null };
   }
 
   open(index) {

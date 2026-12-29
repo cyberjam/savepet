@@ -127,7 +127,7 @@ test('아니에요로 응답한 공고는 지도에서 빠지고 제외를 취�
 
 test('응답을 되돌릴 수 있다', async ({ map }) => {
   await map.startReview();
-  await map.answer('보류');
+  await map.answer('저장');
   await expect(map.sheetTitle).toContainText('2 /');
   await map.sheet.getByRole('button', { name: '되돌리기' }).click();
   await expect(map.sheetTitle).toContainText('1 /');
@@ -172,7 +172,7 @@ test('마지막 후보에서 같은 자리를 다시 눌러도 후보로 남는�
   await map.openGuide();
   await map.sheet.getByRole('button', { name: '연락처 보기' }).click();
   await showNext();
-  await expect(map.sheetTitle).toContainText('우리 아이 후보 2 / 2');
+  await expect(map.sheetTitle).toContainText('우리 아이 같아요 2 / 2');
   await map.waitForDoubleTapGuard();
   await footer.getByRole('button', { name: '마치기' }).click();
   await expect(map.sheet).toBeHidden();
@@ -185,7 +185,7 @@ test('모든 공고에 응답하면 확인 완료와 대응 방법을 보여 준
 }) => {
   const count = await map.readCount();
   await map.startReview();
-  await map.answer('보류');
+  await map.answer('저장');
   await map.answerRepeatedly('우리 아이 아니에요', count - 1);
 
   await expect(map.sheetTitle).toHaveText('확인 완료');
@@ -196,7 +196,7 @@ test('모든 공고에 응답하면 확인 완료와 대응 방법을 보여 준
   ).toBeVisible();
 
   await map.sheet
-    .getByRole('button', { name: '보류한 1마리 다시 보기' })
+    .getByRole('button', { name: '저장한 1마리 다시 보기' })
     .click();
-  await expect(map.sheetTitle).toContainText('보류 목록');
+  await expect(map.sheetTitle).toContainText('저장한 공고');
 });

@@ -1,4 +1,4 @@
-/** 우리 아이 후보나 보류로 표시한 뒤 지도에서 빠진 공고의 현재 상태와 보호소 연락처 */
+/** 우리 아이 후보로 표시하거나 저장한 뒤 지도에서 빠진 공고의 현재 상태와 보호소 연락처 */
 import { OFFICIAL_LINKS } from '../../config.js';
 import { EVENTS } from '../../state/metrics.js';
 import { button, element, externalLink, setChildren } from '../dom.js';
@@ -67,7 +67,7 @@ const createProtectedButton = (app, verdict) => {
 };
 
 /**
- * @param {string} verdict  VERDICT 값. 우리 아이 후보와 보류를 따로 보여 준다
+ * @param {string} verdict  VERDICT 값. 우리 아이 후보와 저장한 공고를 따로 보여 준다
  * @returns {{ title: string, body: HTMLElement }}
  */
 export const createVanishedNotices = (app, verdict) => {
