@@ -18,7 +18,7 @@ export class ReviewSession {
 
   #index;
 
-  /** 목록을 끝까지 본 뒤, 답하지 않은 공고로 돌아왔는지 */
+  /** 목록을 끝까지 본 뒤, 건너뛴 공고로 돌아왔는지 */
   #isRevisiting = false;
 
   #answers = [];
@@ -64,8 +64,11 @@ export class ReviewSession {
     return this.#notices.length;
   }
 
-  get unansweredCount() {
-    return this.#notices.filter((notice) => !this.#verdictOf(notice)).length;
+  /** 현재 공고를 뺀, 응답하지 않고 넘긴 공고의 수 */
+  get skippedCount() {
+    return this.#notices.filter(
+      (notice, index) => index !== this.#index && !this.#verdictOf(notice),
+    ).length;
   }
 
   get current() {
@@ -81,6 +84,11 @@ export class ReviewSession {
   /** 맨 앞의 신규 공고를 보고 있는지. 카드를 열면 신규가 아니게 되므로 목록을 열 때의 수로 판단한다 */
   get isShowingNew() {
     return this.#index < this.newCount;
+  }
+
+  /** 끝까지 본 뒤 돌아온, 응답하지 않고 넘겼던 공고를 보고 있는지 */
+  get isShowingSkipped() {
+    return this.#isRevisiting && !this.#verdictOf(this.current);
   }
 
   get canUndo() {
@@ -118,13 +126,15 @@ export class ReviewSession {
 
   /** 현재 공고에 응답했음을 기록한다. 이전 응답이 없었으면 undefined 를 받는다 */
   recordAnswer(previousVerdict) {
-    this.#answers.push({ index: this.#index, previousVerdict });
+    const isRevisiting = this.#isRevisiting;
+    this.#answers.push({ index: this.#index, previousVerdict, isRevisiting });
   }
 
   /** 마지막으로 응답한 공고로 돌아가고, 복원할 응답을 알려 준다 */
   undo() {
-    const { index, previousVerdict } = this.#answers.pop();
+    const { index, previousVerdict, isRevisiting } = this.#answers.pop();
     this.#index = index;
+    this.#isRevisiting = isRevisiting;
     return { notice: this.current, previousVerdict };
   }
 
@@ -140,7 +150,7 @@ export class ReviewSession {
     return true;
   }
 
-  /** 답하지 않은 공고로 돌아온 뒤에는 이미 답한 공고를 다시 보여 주지 않는다 */
+  /** 건너뛴 공고로 돌아온 뒤에는 이미 답한 공고를 다시 보여 주지 않는다 */
   get #nextIndex() {
     const next = this.#isRevisiting ? null : this.step(DIRECTION.NEXT);
     return next ?? this.#nextUnanswered();

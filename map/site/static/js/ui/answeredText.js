@@ -3,7 +3,7 @@ import { VERDICT } from '../domain/verdict.js';
 
 export const ANSWERED_TEXT = {
   [VERDICT.CANDIDATE]: {
-    reviewTitle: '우리 아이 같아요',
+    reviewTitle: '‘같아요’ 공고',
     vanishedTitle: '지도에서 빠진 ‘같아요’ 공고',
     protectedLabel: '보호 중인 ‘같아요’ 공고',
   },

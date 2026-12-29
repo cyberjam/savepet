@@ -7,7 +7,12 @@ import { VERDICT } from '../../domain/verdict.js';
 import { button, element, externalLink } from '../dom.js';
 import { icon } from '../icons.js';
 import { shareNotice } from '../shareMessage.js';
-import { createCallBox, createCallLink, createShelterCall } from './callBox.js';
+import {
+  createCallBox,
+  createCallLink,
+  createFoundButton,
+  createShelterCall,
+} from './callBox.js';
 import {
   afterPeriodNote,
   describeDaysLeft,
@@ -23,6 +28,8 @@ import {
 } from './noticeText.js';
 import { createTraits } from './noticeTraits.js';
 
+const ANSWER_ICON_SIZE = 22;
+
 const isCandidate = ({ finder }, notice) =>
   finder.verdictOf(notice) === VERDICT.CANDIDATE;
 
@@ -34,16 +41,34 @@ const isRejected = ({ finder }, notice) =>
 /** 끝의 공백은 스크린 리더가 뒤에 오는 순번과 붙여 읽지 않게 한다 */
 const NEW_LABEL = '신규 ';
 
-/** '거리순 4 / 50'. 신규 공고는 '신규' 표시 뒤에 신규끼리 센 '1 / 3'을 적는다. 핀 하나만 열었으면 '' */
-const describePosition = ({ title, index, total, newCount, isShowingNew }) =>
-  isShowingNew
-    ? `${index + 1} / ${newCount}`
-    : [title, total > 1 && `${index + 1} / ${total}`].filter(Boolean).join(' ');
+const SKIPPED_LABEL = '건너뛴 공고 ';
+
+/** 제목 앞에 강조해 붙이는 표시. 끝까지 보고 앞의 공고로 돌아왔으면 그 이유를 먼저 알린다 */
+const createBadge = (
+  { finder },
+  { current, isShowingNew, isShowingSkipped },
+) => {
+  if (isShowingSkipped) return element('span', 'skipped-badge', SKIPPED_LABEL);
+  const isNew = isShowingNew || finder.isNew(current);
+  return isNew && element('span', 'new-badge', NEW_LABEL);
+};
+
+/**
+ * '거리순 4 / 50'. 신규 공고는 '신규' 표시 뒤에 신규끼리 센 '1 / 3'을 적는다.
+ * 건너뛴 공고는 그 표시가 정렬 이름을 대신한다. 핀 하나만 열었으면 ''
+ */
+const describePosition = (session) => {
+  const { title, index, total, newCount } = session;
+  if (session.isShowingSkipped) return `${index + 1} / ${total}`;
+  if (session.isShowingNew) return `${index + 1} / ${newCount}`;
+  return [title, total > 1 && `${index + 1} / ${total}`]
+    .filter(Boolean)
+    .join(' ');
+};
 
 /** 카드가 바뀌면 화면 낭독기가 제목부터 읽으므로, 어떤 동물인지 알 수 있게 외형도 넣는다 */
 const createTitle = (app, session) => {
-  const { current: notice, isShowingNew } = session;
-  const isNew = isShowingNew || app.finder.isNew(notice);
+  const { current: notice } = session;
   const position = describePosition(session);
   const hasRegion = !position || session.isShared;
   const context = [
@@ -53,12 +78,7 @@ const createTitle = (app, session) => {
   ].filter(Boolean);
   const foundDay = describeFoundDay(notice, app.state);
   return [
-    element(
-      'small',
-      '',
-      isNew && element('span', 'new-badge', NEW_LABEL),
-      context.join(' · '),
-    ),
+    element('small', '', createBadge(app, session), context.join(' · ')),
     element('span', 'visually-hidden', `${notice.summary} · `),
     `${foundDay} · ${titlePlace(notice)}`,
   ];
@@ -165,7 +185,9 @@ const createBody = (app, session, photo) => {
   return element(
     'div',
     'sheet-body',
-    isCandidate(app, notice) && createCallBox(app, notice),
+    ...(isCandidate(app, notice)
+      ? [createCallBox(app, notice), createFoundButton(app)]
+      : []),
     photo,
     createProfile(app, notice),
     element(
@@ -180,58 +202,99 @@ const createBody = (app, session, photo) => {
 
 // ── 응답 버튼 ──────────────────────────────────────────────
 
+/** 하단 바와 같은 모양으로 아이콘 아래에 짧은 이름을 적고, 화면 낭독기로는 전체 이름을 읽는다 */
+const createAnswerButton = ({ iconName, label, name, className }, onClick) => {
+  const answerButton = button(className, label, onClick);
+  answerButton.prepend(icon(iconName, ANSWER_ICON_SIZE));
+  if (name) answerButton.setAttribute('aria-label', name);
+  return answerButton;
+};
+
+/** 다음에 할 일로 권하는 버튼의 클래스 */
+const MAIN_ANSWER = 'main-answer';
+
+const ANSWER = {
+  REJECTED: {
+    iconName: 'close',
+    label: '아니에요',
+    name: '우리 아이 아니에요',
+  },
+  HELD: { iconName: 'bookmark', label: '저장' },
+  CHANGE_TO_HELD: { iconName: 'bookmark', label: '저장으로 변경' },
+  CANDIDATE: {
+    iconName: 'check',
+    label: '같아요',
+    name: '우리 아이 같아요',
+    className: MAIN_ANSWER,
+  },
+  NEXT: { iconName: 'next', label: '다음 공고' },
+  FINISH: { iconName: 'check', label: '마치기' },
+  RESTORE: { iconName: 'undo', label: '제외 취소', className: MAIN_ANSWER },
+  RESTORE_ALL: { iconName: 'notice', label: '모두 복원' },
+};
+
+const createCallButton = (app, notice) => {
+  const link = createCallLink(app, notice, { className: MAIN_ANSWER });
+  link.prepend(icon('phone', ANSWER_ICON_SIZE));
+  return link;
+};
+
 /**
- * 우리 아이 후보로 표시한 공고에서는 '저장'과 '우리 아이 같아요'가 '다음 공고'와 '전화 걸기'로 바뀐다.
+ * 우리 아이 후보로 표시한 공고에서는 '저장'과 '같아요'가 '다음 공고'와 '전화 걸기'로 바뀐다.
  * 같은 자리를 이어서 누르다가 후보 표시가 바뀌지 않게, 목록의 마지막에서는 '저장' 대신 '마치기'를 둔다.
- * 응답을 바꾸는 카드에서는 '저장'이 '우리 아이 같아요'를 해제하므로 '저장으로 변경'이라고 적는다.
+ * 응답을 바꾸는 카드에서는 '저장'이 '같아요'를 해제하므로 '저장으로 변경'이라고 적는다.
  */
 const createAnswerButtons = (app, session, { onAnswer, onNext }) => {
   const { current: notice, upcoming } = session;
   const isCalling = isCandidate(app, notice);
   const canGoOn = isCalling && session.total > 1 && !session.canChangeAnswer;
+  const goOn = upcoming ? ANSWER.NEXT : ANSWER.FINISH;
+  const hold = isCalling ? ANSWER.CHANGE_TO_HELD : ANSWER.HELD;
   return [
-    button('answer-no', '우리 아이 아니에요', () => onAnswer(VERDICT.REJECTED)),
+    createAnswerButton(ANSWER.REJECTED, () => onAnswer(VERDICT.REJECTED)),
     canGoOn
-      ? button('answer-hold', upcoming ? '다음 공고' : '마치기', onNext)
-      : button('answer-hold', isCalling ? '저장으로 변경' : '저장', () =>
-          onAnswer(VERDICT.HELD),
-        ),
+      ? createAnswerButton(goOn, onNext)
+      : createAnswerButton(hold, () => onAnswer(VERDICT.HELD)),
     isCalling
-      ? createCallLink(app, notice, { className: 'answer-yes' })
-      : button('answer-yes', '우리 아이 같아요', () =>
-          onAnswer(VERDICT.CANDIDATE),
-        ),
+      ? createCallButton(app, notice)
+      : createAnswerButton(ANSWER.CANDIDATE, () => onAnswer(VERDICT.CANDIDATE)),
   ];
 };
 
 /** 제외한 공고를 다시 볼 때. 한 마리만 남았으면 '모두 복원'이 필요 없다 */
 const createRestoreButtons = (app, { onRestore }) => [
   app.finder.answeredWith(VERDICT.REJECTED).length > 1 &&
-    button('answer-hold', '모두 복원', () => app.restoreRejected()),
-  button('answer-yes', '제외 취소', onRestore),
+    createAnswerButton(ANSWER.RESTORE_ALL, () => app.restoreRejected()),
+  createAnswerButton(ANSWER.RESTORE, onRestore),
 ];
 
 /** 공유받은 사용자는 주인일 수도, 전해 줄 지인일 수도 있어 응답 대신 다음 행동을 고르게 한다 */
 const createSharedButtons = (app, { current: notice }) => [
-  button('answer-no', '이 근처에서 잃어버렸어요', () =>
+  button('search-around', '이 근처에서 잃어버렸어요', () =>
     app.searchAround(notice),
   ),
-  button('answer-hold', '공유하기', () => shareNotice(app, notice)),
+  button('share-notice', '공유하기', () => shareNotice(app, notice)),
   createCallLink(app, notice, {
-    className: 'answer-yes',
+    className: 'call-shelter',
     label: '보호소에 전화',
   }),
 ];
 
-const createButtons = (app, session, handlers) => {
-  if (session.isShared) return createSharedButtons(app, session);
-  return isRejected(app, session.current)
+const createAnswerBar = (app, session, handlers) => {
+  const buttons = isRejected(app, session.current)
     ? createRestoreButtons(app, handlers)
     : createAnswerButtons(app, session, handlers);
+  return element('div', 'answer-bar', ...buttons);
 };
 
 const createFooter = (app, session, handlers) =>
-  element('div', 'sheet-footer', ...createButtons(app, session, handlers));
+  element(
+    'div',
+    'sheet-footer',
+    session.isShared
+      ? element('div', 'shared-actions', ...createSharedButtons(app, session))
+      : createAnswerBar(app, session, handlers),
+  );
 
 /**
  * 확인 중인 공고의 카드 내용. 머리글과 배치는 Sheet 가 맡는다.

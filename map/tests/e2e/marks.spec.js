@@ -3,9 +3,6 @@ import { MapPage } from './support/mapPage.js';
 import { CROWDED_TOWN, TOWN_WITH_CLOSED_NOTICE } from './support/sampleSite.js';
 import { expect, test } from './support/test.js';
 
-const nextNoticeButton = (map) =>
-  map.sheet.getByRole('button', { name: '다음 공고' });
-
 const undoButton = (map) => map.toast.getByRole('button', { name: '되돌리기' });
 
 /** 하단 바의 저장 버튼. 우리 아이 후보와 저장한 공고를 함께 센다 */
@@ -144,7 +141,7 @@ test('다른 탭에서 응답해도 보던 공고를 그대로 두고, 그 응�
     map.sheet.getByRole('button', { name: '제외 취소' }),
   ).toBeVisible();
   await expect(map.sheetTitle).toHaveText(title);
-  await nextNoticeButton(map).click();
+  await map.showNextNotice();
   await otherMap.reload();
   await otherMap.openAnswered();
   await Promise.all(
@@ -176,8 +173,8 @@ test('카드를 닫았다가 다시 열면 보던 공고부터 이어서 본다'
   await map.searchPlace(CROWDED_TOWN);
   const count = await map.readCount();
   await map.startReview();
-  await nextNoticeButton(map).click();
-  await nextNoticeButton(map).click();
+  await map.showNextNotice();
+  await map.showNextNotice();
   await expect(map.sheetTitle).toContainText(`거리순 3 / ${count}`);
   await map.reload();
 
@@ -185,7 +182,7 @@ test('카드를 닫았다가 다시 열면 보던 공고부터 이어서 본다'
   await expect(map.reviewButton).toHaveText(`이어서 확인 (3 / ${count})`);
   await map.reviewButton.click();
   await expect(map.sheetTitle).toContainText(`거리순 3 / ${count}`);
-  await map.sheet.getByRole('button', { name: '이전 공고' }).click();
+  await map.showPreviousNotice();
   await expect(map.sheetTitle).toContainText(`거리순 2 / ${count}`);
   await map.closeSheet();
 
@@ -223,7 +220,7 @@ test('링크로 우리 아이 후보도 전달하고, 받는 쪽의 응답은 �
   await map.searchPlace(CROWDED_TOWN);
   await map.startReview();
   await map.answer('우리 아이 같아요');
-  await nextNoticeButton(map).first().click();
+  await map.showNextNotice();
   await map.answer('우리 아이 같아요');
 
   const familyContext = await browser.newContext();
@@ -276,7 +273,7 @@ test('제외한 공고를 한 마리씩 취소하고, 모두 복원한 뒤에도
   await map.tiles.first().click();
   await expect(map.sheetTitle).toContainText('제외한 공고 1 / 3');
   await map.answer('제외 취소');
-  await nextNoticeButton(map).click();
+  await map.showNextNotice();
   await expect(map.sheetTitle).toContainText('제외한 공고 2 / 3');
 
   await map.answer('모두 복원');

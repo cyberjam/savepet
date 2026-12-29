@@ -109,11 +109,32 @@ test('끝까지 갔으면 응답하지 않고 넘긴 공고로 돌아간다', ()
   assert.equal(review.session.index, 1);
 });
 
-test('답하지 않은 공고로 돌아온 뒤에는 이미 답한 공고를 다시 보여 주지 않는다', () => {
+test('건너뛴 공고로 돌아온 뒤에는 이미 답한 공고를 다시 보여 주지 않는다', () => {
   const review = new Review(4, { 2: HELD }, { startIndex: 3 });
   const visited = [];
   while (review.answer(HELD)) visited.push(review.session.index);
   assert.deepEqual(visited, [0, 1]);
+});
+
+test('끝까지 본 뒤 돌아온 공고만 건너뛴 공고로 표시한다', () => {
+  const review = new Review(3, {}, { startIndex: 2 });
+  assert.equal(review.session.isShowingSkipped, false);
+  review.answer(HELD);
+  assert.equal(review.session.index, 0);
+  assert.equal(review.session.isShowingSkipped, true);
+
+  // '같아요'로 응답하면 같은 카드에 남는다
+  review.verdicts[0] = CANDIDATE;
+  assert.equal(review.session.isShowingSkipped, false);
+});
+
+test('건너뛴 공고로 돌아오기 전의 응답을 되돌리면 표시도 되돌린다', () => {
+  const review = new Review(3, {}, { startIndex: 2 });
+  review.answer(HELD);
+  review.session.undo();
+  delete review.verdicts[2];
+  assert.equal(review.session.index, 2);
+  assert.equal(review.session.isShowingSkipped, false);
 });
 
 test('이동하기 전에 다음에 볼 공고를 알려 준다', () => {
@@ -174,7 +195,12 @@ test('썸네일은 현재 공고의 앞뒤 20건까지만 만든다', () => {
   assert.equal(indexes.at(-1), 70);
 });
 
-test('답하지 않은 공고의 수를 센다', () => {
+test('건너뛴 공고의 수는 보고 있는 공고를 빼고 센다', () => {
   const { session } = new Review(4, { 0: REJECTED, 2: HELD });
-  assert.equal(session.unansweredCount, 2);
+  session.moveTo(3);
+  assert.equal(session.skippedCount, 1);
+
+  const answeredAll = new Review(3, { 0: HELD, 1: REJECTED }).session;
+  answeredAll.moveTo(2);
+  assert.equal(answeredAll.skippedCount, 0);
 });

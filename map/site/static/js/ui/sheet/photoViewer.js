@@ -12,15 +12,10 @@ import { isPageZoomed } from '../pageZoom.js';
 import { createPhotoMessage } from './photoPage.js';
 import { PhotoRoll } from './photoRoll.js';
 
-const ZOOM_ICON_SIZE = 19;
 const CLOSE_ICON_SIZE = 22;
 
 const MISSING_PHOTO_MESSAGE = '사진을 받지 못한 공고예요.';
 const GRAPHIC_PHOTO_MESSAGE = '부상·질병이 노출된 사진이에요.';
-
-/** 사진을 누르면 커지거나 닫힌다는 표시 */
-const createMark = (className, iconName, size) =>
-  element('span', className, icon(iconName, size));
 
 export class PhotoViewer {
   #notice;
@@ -108,8 +103,7 @@ export class PhotoViewer {
     this.#labelImages();
     return [
       this.#roll.node,
-      createMark('zoom-mark', 'zoomIn', ZOOM_ICON_SIZE),
-      createMark('close-mark', 'close', CLOSE_ICON_SIZE),
+      element('span', 'close-mark', icon('close', CLOSE_ICON_SIZE)),
       this.#roll.pageButton,
     ];
   }

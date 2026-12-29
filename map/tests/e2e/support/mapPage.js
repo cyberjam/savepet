@@ -207,9 +207,28 @@ export class MapPage {
     await expect(this.sheet).toBeVisible();
   }
 
+  /** 겹친 핀을 나눈 뒤 핀 하나를 눌러, 넘길 목록이 없는 카드를 연다 */
+  async openSingleNotice(town) {
+    const crowdedPin = this.clusterPin(town, await this.readCount());
+    await crowdedPin.click();
+    await expect(crowdedPin).toHaveCount(0);
+    await this.pins.first().click();
+    await expect(this.sheet).toBeVisible();
+    await expect(this.sheet.locator('.notice-strip')).toHaveCount(0);
+  }
+
   /** 화면이 바뀐 직후에 같은 자리를 누르면 두 번 탭한 것으로 보고 무시한다(doubleTapGuard.js) */
   waitForDoubleTapGuard() {
     return this.page.waitForTimeout(DOUBLE_TAP_GUARD_MS);
+  }
+
+  /** 응답하지 않고 옆의 공고로 넘긴다. 휴대폰에는 이전·다음 버튼이 없어 썸네일을 누른다 */
+  async showNextNotice() {
+    await this.sheet.locator('.thumb[aria-current] + .thumb').click();
+  }
+
+  async showPreviousNotice() {
+    await this.sheet.locator('.thumb:has(+ [aria-current])').click();
   }
 
   /** @param {string} label  '우리 아이 아니에요', '저장', '우리 아이 같아요' */

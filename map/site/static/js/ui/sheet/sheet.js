@@ -24,6 +24,7 @@ import { createVanishedNotices } from './vanishedNotices.js';
 
 const CLOSE_ICON_SIZE = 22;
 const SHARE_ICON_SIZE = 21;
+const UNDO_ICON_SIZE = 21;
 
 /** 카드를 열 때 지도의 최소 줌. 실종 위치가 있으면 동네를 알아볼 수 있게 더 확대한다 */
 const CARD_MIN_ZOOM = { OVERVIEW: 10, SEARCHING: 12.5 };
@@ -37,8 +38,6 @@ const describeAnswered = (verdict, previousVerdict, isSaved) => {
     ? '저장으로 변경했어요'
     : '저장했어요';
 };
-
-const RETURN_MESSAGE = '답하지 않은 공고를 다시 보여 드려요';
 
 const ARROW_KEY_DIRECTION = {
   ArrowLeft: DIRECTION.PREVIOUS,
@@ -263,7 +262,10 @@ export class Sheet {
     });
     const strip =
       session.total > 1 &&
-      createNoticeStrip(session, (index) => this.#moveTo(index));
+      createNoticeStrip(session, {
+        onSelect: (index) => this.#moveTo(index),
+        undoButton: this.#createUndoButton(),
+      });
     this.#fill(title, strip, body, footer);
     if (strip) centerCurrentThumb(strip);
   }
@@ -358,15 +360,25 @@ export class Sheet {
       node: icon('close', CLOSE_ICON_SIZE),
       onClick: () => this.close(),
     });
-    const undoButton =
-      this.#session?.canUndo && button('undo', '되돌리기', () => this.#undo());
-    const titleLine = element('div', 'title-line', heading, undoButton);
+    // 여러 건을 볼 때는 되돌리기를 썸네일 옆에 두어 제목이 좁아지지 않게 한다
+    const isSingle = this.#session?.total === 1;
     return element(
       'div',
       'sheet-header',
-      titleLine,
+      heading,
+      isSingle && this.#createUndoButton(),
       this.#createShareButton(),
       closeButton,
+    );
+  }
+
+  #createUndoButton() {
+    return (
+      this.#session.canUndo &&
+      createIconButton('되돌리기', {
+        node: icon('undo', UNDO_ICON_SIZE),
+        onClick: () => this.#undo(),
+      })
     );
   }
 
@@ -428,15 +440,9 @@ export class Sheet {
 
   #showNext() {
     const { index: previousIndex } = this.#session;
-    if (this.#session.advance()) this.#showAdvanced(previousIndex);
+    if (this.#session.advance()) this.#slideCardIn(previousIndex);
     else if (this.#endsWithGuide) this.#showGuide();
     else this.close();
-  }
-
-  /** 끝까지 보고 앞의 공고로 돌아갈 때는 이유를 알린다 */
-  #showAdvanced(previousIndex) {
-    this.#slideCardIn(previousIndex);
-    if (this.#session.index < previousIndex) this.#app.toast(RETURN_MESSAGE);
   }
 
   #undo() {
@@ -457,8 +463,8 @@ export class Sheet {
 
   /** 핀 하나만 열었을 때는 넘길 목록이 없으므로 알리지 않는다 */
   #announceLast() {
-    const { total, unansweredCount } = this.#session;
-    if (total > 1) this.#app.toast(describeLastNotice(unansweredCount));
+    const { total, skippedCount } = this.#session;
+    if (total > 1) this.#app.toast(describeLastNotice(skippedCount));
   }
 
   /**

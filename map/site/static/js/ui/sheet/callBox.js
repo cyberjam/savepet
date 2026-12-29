@@ -2,18 +2,12 @@
 import { EVENTS } from '../../state/metrics.js';
 import { button, element, telLink } from '../dom.js';
 import { icon } from '../icons.js';
-import { composeNoticeMessage } from '../shareMessage.js';
 
-const SAVED_NOTE = '이 공고는 지도 화면의 ‘저장’에서 다시 볼 수 있어요.';
+const COPY_ICON_SIZE = 20;
+const FOUND_ICON_SIZE = 18;
+
 const UNSAVED_NOTE =
   '이 브라우저에서는 창을 닫으면 기록이 지워져요. 공고번호를 복사해 두세요.';
-
-const describeCall = ({ isSaved }) =>
-  [
-    '방문할 때 신분증과 반려동물 사진을 가져가세요.',
-    '부재중이면 다음 날 오전에 다시 전화하세요.',
-    isSaved ? SAVED_NOTE : UNSAVED_NOTE,
-  ].join(' ');
 
 const FOUND_MESSAGE = '다행이에요. 분실신고 취소와 실종 글 정리도 잊지 마세요.';
 
@@ -59,45 +53,69 @@ export const createShelterCall = (app, notice) => {
   return link;
 };
 
-const createActions = (app, notice) => {
-  const { noticeNo, shelter } = notice;
+// ── '같아요'로 응답한 공고의 카드 맨 위에 보여 주는 안내 ──────
+
+/** 이름과 번호를 적고 옆에 복사 버튼을 둔 줄 */
+const createNumberRow = (app, { label, value, copyLabel }) => {
+  const copyButton = button('icon-button', icon('copy', COPY_ICON_SIZE), () =>
+    app.copy(value.textContent, `${copyLabel}를`),
+  );
+  copyButton.setAttribute('aria-label', `${copyLabel} 복사`);
   return element(
     'div',
-    'copy-actions',
-    createCallLink(app, notice),
-    button('', '전화번호 복사', () => app.copy(shelter.tel, '전화번호를')),
-    button('', '공고번호 복사', () => app.copy(noticeNo, '공고번호를')),
-    button('', '공유용 메시지 복사', () =>
-      app.copy(composeNoticeMessage(notice), '메시지를'),
-    ),
+    'number-row',
+    element('div', '', element('small', '', label), value),
+    copyButton,
   );
 };
 
+const createStep = (title, ...contents) =>
+  element('li', '', element('strong', 'step-title', title), ...contents);
+
+const createCallStep = (app, notice) =>
+  createStep(
+    '전화해서 공고번호 알리기',
+    createNumberRow(app, {
+      label: notice.shelter.name,
+      value: createPhoneNumber(app, notice),
+      copyLabel: '전화번호',
+    }),
+    createNumberRow(app, {
+      label: '공고번호',
+      value: element('b', '', notice.noticeNo),
+      copyLabel: '공고번호',
+    }),
+  );
+
+/** 지금 할 일을 순서대로 안내한다. 기록이 남지 않는 브라우저에서만 공고번호를 복사해 두게 한다 */
+export const createCallBox = (app, notice) => {
+  const callBox = element(
+    'div',
+    'call-box',
+    element(
+      'ol',
+      '',
+      createCallStep(app, notice),
+      createStep(
+        '방문해서 확인하기',
+        element('p', '', '신분증과 반려동물 사진을 챙기세요'),
+      ),
+    ),
+    !app.isSaved && element('p', 'unsaved-note', UNSAVED_NOTE),
+  );
+  callBox.tabIndex = -1;
+  return callBox;
+};
+
 /** 누르면 안내 문구로 바뀐다. 버튼이 사라지므로 포커스를 문구로 옮긴다 */
-const createFoundButton = (app) => {
+export const createFoundButton = (app) => {
   const foundButton = button('found-button', '우리 아이를 찾았어요', () => {
     app.metrics.track(EVENTS.FOUND);
-    const message = element('p', '', FOUND_MESSAGE);
+    const message = element('p', 'found-message', FOUND_MESSAGE);
     message.tabIndex = -1;
     foundButton.replaceWith(message);
     message.focus({ preventScroll: true });
   });
+  foundButton.append(icon('next', FOUND_ICON_SIZE));
   return foundButton;
-};
-
-/** '우리 아이 같아요'를 선택한 공고의 카드 맨 위에 보여 주는 안내 */
-export const createCallBox = (app, notice) => {
-  const { noticeNo, shelter } = notice;
-  const callBox = element(
-    'div',
-    'call-box',
-    element('p', '', `${shelter.name}에 전화해 공고번호를 알려 주세요.`),
-    element('strong', '', shelter.tel),
-    element('p', '', `공고번호 ${noticeNo}`),
-    createActions(app, notice),
-    element('small', '', describeCall(app)),
-    createFoundButton(app),
-  );
-  callBox.tabIndex = -1;
-  return callBox;
 };
