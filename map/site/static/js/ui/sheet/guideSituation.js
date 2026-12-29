@@ -31,7 +31,7 @@ export const STAGE = {
  * @property {number} answeredCount
  * @property {number} vagueAnsweredCount  answeredCount 가운데 카드에 '정확한 위치 모름'으로 표시한 수
  * @property {number} candidateCount  '우리 아이 같아요'로 표시한 수. 지도에서 빠진 공고도 센다
- * @property {number} heldCount  '보류'로 표시한 수. 지도에서 빠진 공고도 센다
+ * @property {number} heldCount  '저장'으로 응답한 수. 지도에서 빠진 공고도 센다
  * @property {import('../../domain/searchRadius.js').WiderSearch|null} widerSearch  반경을 넓히면 볼 수 있는 공고
  * @property {boolean} isFieldSearchFirst  실종 직후라 공고 확인보다 주변 수색이 먼저인지
  * @property {boolean} hasLostDay

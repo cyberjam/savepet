@@ -11,7 +11,7 @@ const isFolded = (map) =>
 
 test.use({ viewport: LOW_SCREEN });
 
-test('후보 칩과 공고 확인 버튼을 누를 수 있다', async ({ map }) => {
+test('저장 칩과 공고 확인 버튼을 누를 수 있다', async ({ map }) => {
   await map.searchPlace(CROWDED_TOWN);
   await map.startReview();
   await map.answer('우리 아이 같아요');
@@ -24,24 +24,24 @@ test('후보 칩과 공고 확인 버튼을 누를 수 있다', async ({ map }) 
   await map.startReview();
 });
 
-test('가로 화면에서 후보 칩으로 연 목록을 닫으면 초점이 칩으로 돌아온다', async ({
+test('가로 화면에서 저장 칩으로 연 목록을 닫으면 초점이 칩으로 돌아온다', async ({
   map,
   page,
 }) => {
   await page.setViewportSize({ width: 844, height: 390 });
   await map.searchPlace(CROWDED_TOWN);
   await map.startReview();
-  await map.answer('보류');
+  await map.answer('저장');
   await map.closeSheet();
   const chip = page.locator('#filter-chips [name="answered"]');
-  await expect(chip).toHaveText('후보1');
+  await expect(chip).toHaveText('저장1');
   await chip.press('Enter');
   await map.tiles.first().click();
   await map.answer('우리 아이 아니에요');
   await expect(map.sheet).toBeHidden();
   await map.waitForDoubleTapGuard();
   await map.closeList();
-  await expect(chip).toHaveText('후보');
+  await expect(chip).toHaveText('저장');
   await expect(chip).toBeFocused();
 });
 

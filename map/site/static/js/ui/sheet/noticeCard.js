@@ -181,8 +181,9 @@ const createBody = (app, session, photo) => {
 // ── 응답 버튼 ──────────────────────────────────────────────
 
 /**
- * 우리 아이 후보로 표시한 공고에서는 '보류'와 '우리 아이 같아요'가 '다음 공고'와 '전화 걸기'로 바뀐다.
- * 같은 자리를 이어서 누르다가 후보 표시가 바뀌지 않게, 목록의 마지막에서는 '보류' 대신 '마치기'를 둔다.
+ * 우리 아이 후보로 표시한 공고에서는 '저장'과 '우리 아이 같아요'가 '다음 공고'와 '전화 걸기'로 바뀐다.
+ * 같은 자리를 이어서 누르다가 후보 표시가 바뀌지 않게, 목록의 마지막에서는 '저장' 대신 '마치기'를 둔다.
+ * 응답을 바꾸는 카드에서는 '저장'이 '우리 아이 같아요'를 해제하므로 '저장으로 변경'이라고 적는다.
  */
 const createAnswerButtons = (app, session, { onAnswer, onNext }) => {
   const { current: notice, upcoming } = session;
@@ -192,7 +193,9 @@ const createAnswerButtons = (app, session, { onAnswer, onNext }) => {
     button('answer-no', '우리 아이 아니에요', () => onAnswer(VERDICT.REJECTED)),
     canGoOn
       ? button('answer-hold', upcoming ? '다음 공고' : '마치기', onNext)
-      : button('answer-hold', '보류', () => onAnswer(VERDICT.HELD)),
+      : button('answer-hold', isCalling ? '저장으로 변경' : '저장', () =>
+          onAnswer(VERDICT.HELD),
+        ),
     isCalling
       ? createCallLink(app, notice, { className: 'answer-yes' })
       : button('answer-yes', '우리 아이 같아요', () =>

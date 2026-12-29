@@ -74,8 +74,8 @@ export const describeTile = (notice, app) => {
 };
 
 export const VERDICT_LABEL = {
-  [VERDICT.REJECTED]: '아니에요',
-  [VERDICT.HELD]: '보류',
+  [VERDICT.REJECTED]: '제외',
+  [VERDICT.HELD]: '저장',
   [VERDICT.CANDIDATE]: '같아요',
 };
 

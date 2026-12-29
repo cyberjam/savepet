@@ -76,7 +76,7 @@ export class FilterChips {
     const chip = this.#answeredChip;
     chip.name = 'answered';
     chip.classList.toggle('needs-check', vanishedCount > 0);
-    setLabel(chip, '후보', markedCount);
+    setLabel(chip, '저장', markedCount);
     return chip;
   }
 }

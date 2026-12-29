@@ -215,7 +215,7 @@
   text-align: center;
 }
 
-/* 왼쪽 위: 응답 표시. ? 는 보류, ✓ 는 우리 아이 후보 */
+/* 왼쪽 위: 응답 표시. 책갈피는 저장, ✓ 는 우리 아이 후보 */
 .pin.held::after,
 .pin.candidate::after {
   position: absolute;
@@ -227,10 +227,11 @@
 }
 
 .pin.held::after {
-  content: '?';
+  content: '';
   width: 21px;
   height: 21px;
-  background: var(--color-focus);
+  background: var(--bookmark-mark) center / 9px 12px no-repeat
+    var(--color-focus);
 }
 
 .pin.candidate::after {

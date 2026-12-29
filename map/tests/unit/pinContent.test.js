@@ -93,7 +93,7 @@ test('공고가 많이 모일수록 핀이 커진다', () => {
   assert.equal(sizeOf(100), 50);
 });
 
-test('묶인 공고의 응답을 표시하고, 우리 아이 후보가 보류보다 앞선다', () => {
+test('묶인 공고의 응답을 표시하고, 우리 아이 후보가 저장한 공고보다 앞선다', () => {
   const [held, candidate] = [createRecord(), createRecord()];
   const classesFor = (verdicts) =>
     activeClasses(describeRecords([held, candidate], { state: { verdicts } }));

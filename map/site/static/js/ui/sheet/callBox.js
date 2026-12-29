@@ -4,9 +4,9 @@ import { button, element, telLink } from '../dom.js';
 import { icon } from '../icons.js';
 import { composeNoticeMessage } from '../shareMessage.js';
 
-const SAVED_NOTE = '이 공고는 지도 화면의 ‘우리 아이 후보’에 저장했어요.';
+const SAVED_NOTE = '이 공고는 지도 화면의 ‘저장’에서 다시 볼 수 있어요.';
 const UNSAVED_NOTE =
-  '이 브라우저에서는 저장되지 않아요. 공고번호를 복사해 두세요.';
+  '이 브라우저에서는 창을 닫으면 기록이 지워져요. 공고번호를 복사해 두세요.';
 
 const describeCall = ({ isSaved }) =>
   [

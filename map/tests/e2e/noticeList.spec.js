@@ -92,11 +92,11 @@ test('응답한 공고는 순서를 바꾸지 않고 표시만 남긴다', async
   const before = await names();
   await map.tiles.first().click();
   await map.answer('우리 아이 아니에요');
-  await map.answer('보류');
+  await map.answer('저장');
   await map.closeCard();
 
   await expect(map.tiles.nth(0)).toHaveClass('tile rejected');
-  await expect(map.tiles.nth(0)).toContainText('아니에요');
+  await expect(map.tiles.nth(0)).toContainText('제외');
   await expect(map.tiles.nth(1)).toHaveClass('tile held');
   expect(await names()).toEqual(before);
   await expect(map.nextButton).toHaveAttribute('data-count', String(count - 2));
@@ -193,7 +193,7 @@ test('같은 색상을 다시 누르거나 크기와 성별을 끝까지 넘기�
   }),
 );
 
-test('후보 버튼은 응답한 공고를 응답별로 모아 보여 주고, 응답을 바꾸면 옮긴다', async ({
+test('저장 버튼은 응답한 공고를 응답별로 모아 보여 주고, 응답을 바꾸면 옮긴다', async ({
   map,
   page,
 }) => {
@@ -202,25 +202,25 @@ test('후보 버튼은 응답한 공고를 응답별로 모아 보여 주고, �
   await map.searchPlace(CROWDED_TOWN);
   await expect(map.list).toContainText(`${CROWDED_TOWN} 근처 동물`);
   await map.tiles.first().click();
-  await map.answer('보류');
+  await map.answer('저장');
   await map.answer('우리 아이 아니에요');
   await map.closeCard();
 
   await map.waitForDoubleTapGuard();
   await map.openAnswered();
-  expect(await sectionTitles(map)).toEqual(['보류 1', '아니에요 1']);
+  expect(await sectionTitles(map)).toEqual(['저장 1', '제외 1']);
   await expect(map.tiles.first()).toHaveClass(/^tile( new| urgent)?$/);
   await map.tiles.first().click();
   await map.answer('우리 아이 같아요');
   await map.closeCard();
-  expect(await sectionTitles(map)).toEqual(['같아요 1', '아니에요 1']);
+  expect(await sectionTitles(map)).toEqual(['같아요 1', '제외 1']);
   await expect(map.tiles.first()).toBeFocused();
 
   await page.locator('#answered-button').click();
   await expect(map.list).toBeHidden();
 });
 
-test('여러 후보 중 하나를 보류로 바꿀 수 있다', async ({ map }) => {
+test('여러 후보 중 하나를 저장으로 바꿀 수 있다', async ({ map }) => {
   await map.searchPlace(CROWDED_TOWN);
   await map.startReview();
   await map.answer('우리 아이 같아요');
@@ -229,10 +229,10 @@ test('여러 후보 중 하나를 보류로 바꿀 수 있다', async ({ map }) 
   await map.answer('우리 아이 같아요');
   await map.closeSheet();
   await map.openAnswered();
-  await map.tiles.first().click();
-  await map.answer('보류');
-  await map.closeCard();
-  expect(await sectionTitles(map)).toEqual(['같아요 1', '보류 1']);
+  await map.tiles.nth(1).click();
+  await map.answer('저장으로 변경');
+  await expect(map.toast).toContainText('저장으로 변경했어요');
+  expect(await sectionTitles(map)).toEqual(['같아요 1', '저장 1']);
 });
 
 test('응답한 공고를 보다가 공고 버튼을 누르거나 조건을 바꾸면 조건에 맞는 공고를 보여 준다', async ({

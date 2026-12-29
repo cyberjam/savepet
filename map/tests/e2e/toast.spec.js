@@ -20,22 +20,22 @@ test('되돌리기를 두 번 탭해도 뒤에 있던 하단 바와 사진은 �
 }) => {
   const answeredButton = page.locator('#answered-button');
   await map.startReview();
-  await map.answer('보류');
+  await map.answer('저장');
   await map.closeSheet();
   await map.openAnswered();
   await map.tiles.first().click();
   await map.answer('우리 아이 아니에요');
-  await expect(answeredButton).toHaveAccessibleName('후보');
+  await expect(answeredButton).toHaveAccessibleName('저장');
 
   await map.waitForDoubleTapGuard();
   const undoButton = map.toast.getByRole('button', { name: '되돌리기' });
   const [x, y] = await centerOf(undoButton);
   await page.touchscreen.tap(x, y);
-  await expect(answeredButton).toHaveAccessibleName('후보, 1마리');
+  await expect(answeredButton).toHaveAccessibleName('저장, 1마리');
   await page.touchscreen.tap(x, y);
   await map.waitForDoubleTapGuard();
   await expect(map.sheet).toBeHidden();
-  await expect(map.list).toContainText('내가 고른 공고');
+  await expect(map.list).toContainText('저장한 공고');
 });
 
 test('카드가 오른쪽에 뜨는 넓은 화면에서는 알림이 카드를 가리지 않는다', async ({

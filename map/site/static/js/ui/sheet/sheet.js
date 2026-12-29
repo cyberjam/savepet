@@ -29,9 +29,13 @@ const SHARE_ICON_SIZE = 21;
 const CARD_MIN_ZOOM = { OVERVIEW: 10, SEARCHING: 12.5 };
 const GUIDE_ZOOM = 11;
 
-const ANSWERED_MESSAGE = {
-  [VERDICT.REJECTED]: '지도에서 제외했어요',
-  [VERDICT.HELD]: '보류로 표시했어요',
+/** 응답 뒤 카드가 닫힐 때의 알림. 저장소를 막은 브라우저에서는 저장한 공고도 창을 닫으면 사라진다 */
+const describeAnswered = (verdict, previousVerdict, isSaved) => {
+  if (verdict === VERDICT.REJECTED) return '지도에서 제외했어요';
+  if (!isSaved) return '창을 닫으면 저장한 공고가 지워져요';
+  return previousVerdict === VERDICT.CANDIDATE
+    ? '저장으로 변경했어요'
+    : '저장했어요';
 };
 
 const RETURN_MESSAGE = '답하지 않은 공고를 다시 보여 드려요';
@@ -129,7 +133,7 @@ export class Sheet {
   /**
    * 공고를 한 건씩 확인하는 카드를 연다. 볼 공고가 없으면 대응 방법을 연다.
    * @param {ProtectedNotice[]} notices
-   * @param {string} title  '거리순', '우리 아이 후보'
+   * @param {string} title  '거리순', '저장한 공고'
    * @param {object} [options]  startIndex, newCount, isRejectedList, canChangeAnswer, isShared 는 ReviewSession 에 전달한다
    * @param {boolean} [options.endsWithGuide]  다 확인하면 닫지 않고 대응 방법으로 이어간다
    * @param {(session: ReviewSession) => void} [options.onView]  카드를 보여 줄 때마다 호출한다
@@ -397,10 +401,13 @@ export class Sheet {
     }
     this.#showNext();
     if (this.isOpen) return;
-    this.#app.toast(ANSWERED_MESSAGE[verdict], {
-      label: '되돌리기',
-      onSelect: () => this.#app.restoreVerdict(notice, previousVerdict),
-    });
+    this.#app.toast(
+      describeAnswered(verdict, previousVerdict, this.#app.isSaved),
+      {
+        label: '되돌리기',
+        onSelect: () => this.#app.restoreVerdict(notice, previousVerdict),
+      },
+    );
   }
 
   /** 제외를 취소한 공고에 바로 응답할 수 있게 카드를 그대로 둔다 */

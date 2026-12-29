@@ -22,7 +22,7 @@ const missingPeriod = '11월 20일~11월 24일';
 
 test('해당하는 동작만 우선순위가 높은 순서로 제안한다', () => {
   assert.deepEqual(labelsFor(), []);
-  assert.deepEqual(labelsFor({ heldCount: 1 }), ['보류한 1마리 다시 보기']);
+  assert.deepEqual(labelsFor({ heldCount: 1 }), ['저장한 1마리 다시 보기']);
   assert.deepEqual(
     labelsFor({
       candidateCount: 1,
@@ -34,7 +34,7 @@ test('해당하는 동작만 우선순위가 높은 순서로 제안한다', () 
       '연락처 보기',
       '공고 확인하기',
       '공식 사이트에서 조회',
-      '보류한 2마리 다시 보기',
+      '저장한 2마리 다시 보기',
     ],
   );
   assert.deepEqual(labelsFor({ missingPeriod, widerSearch }), [
@@ -69,7 +69,7 @@ test('강조색은 우선순위가 가장 높은 동작 하나에만 쓴다', ()
   ]);
 });
 
-test('실종 직후이거나 보류한 공고만 남았으면 강조하지 않는다', () => {
+test('실종 직후이거나 저장한 공고만 남았으면 강조하지 않는다', () => {
   const justLost = { unansweredCount: 3, isFieldSearchFirst: true };
   assert.deepEqual(primaryLabelsFor(justLost), []);
   assert.deepEqual(primaryLabelsFor({ heldCount: 2 }), []);

@@ -28,7 +28,7 @@
   /* 공고 종료 임박, 입양 예정 */
   --color-urgent: #d3261f;
 
-  /* 사용자가 지정하거나 보고 있는 것: 실종 위치, 선택한 핀, 보류 표시, 키보드 초점 */
+  /* 사용자가 지정하거나 보고 있는 것: 실종 위치, 선택한 핀, 저장 표시, 키보드 초점 */
   --color-focus: #1b6fb8;
 
   --color-text: #221c14;
@@ -65,6 +65,13 @@
   --map-rail: #a89f92;
   --map-label: #4c4335;
   --map-label-halo: rgba(255, 252, 244, 0.92);
+
+  /* 저장한 공고의 책갈피 모양. 아래쪽 가운데를 V 자로 비운다. 크기는 쓰는 곳에서 지정한다 */
+  --bookmark-mark: conic-gradient(
+    from 130deg at 50% 68%,
+    transparent 100deg,
+    var(--color-surface) 0
+  );
 
   /* 글자 크기 */
   --text-badge: 12px;

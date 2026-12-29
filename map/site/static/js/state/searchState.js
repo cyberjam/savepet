@@ -21,7 +21,7 @@ const KOREA = { minLng: 124, maxLng: 132, minLat: 33, maxLat: 39 };
  * - radiusKm 적용 중인 반경 / preferredRadiusKm 사용자가 선택한 반경
  * - isRadiusChosen 지금의 실종 위치에서 반경을 직접 선택했는지. 선택했으면 지명의 크기에 맞춰 넓히지 않는다
  * - expandedFromKm 결과가 없어 자동으로 넓혔을 때 원래 반경. 아니면 0
- * - verdicts 공고 id 별 응답 / candidateDetails 우리 아이 후보와 보류 공고의 id 별 CandidateDetails
+ * - verdicts 공고 id 별 응답 / candidateDetails 우리 아이 후보와 저장한 공고의 id 별 CandidateDetails
  * - otherSearchCandidateIds 다른 동물을 찾으며 표시한 후보(링크를 열기 전이나 위치가 다른 탭에서). 주소에 담지 않는다
  * - linkCandidateIds 직접 표시하지 않고 링크로 받은 후보
  * - knownNoticeIds 신규가 아닌 공고 id(null 은 첫 방문) / visitedPlaces 전에 지정한 위치의 VisitedPlace

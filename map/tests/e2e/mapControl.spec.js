@@ -159,7 +159,7 @@ test('핀을 눌러 연 카드는 그 공고만 보여 주고, 닫으면 보던 
   await map.pins.first().click();
   await expect(map.sheetTitle).not.toContainText('1 /');
   expect(await distanceFrom(page, start)).toBeGreaterThan(ROUNDING);
-  await map.answer('보류');
+  await map.answer('저장');
   await expect(map.sheet).toBeHidden();
   expect(await distanceFrom(page, start)).toBeLessThan(ROUNDING);
 

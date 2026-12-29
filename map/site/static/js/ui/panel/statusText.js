@@ -161,9 +161,9 @@ export const nextActions = (nearby) => {
 };
 
 /**
- * 사용자가 응답한 공고의 수. 자료에서 사라진 우리 아이 후보와 보류도 센다
+ * 사용자가 응답한 공고의 수. 자료에서 사라진 우리 아이 후보와 저장한 공고도 센다
  * @returns {{ markedCount: number, vanishedCount: number, hasAnswers: boolean }}
- *   markedCount 는 우리 아이 후보와 보류, vanishedCount 는 그중 지도에서 빠진 공고의 수
+ *   markedCount 는 우리 아이 후보와 저장한 공고, vanishedCount 는 그중 지도에서 빠진 공고의 수
  */
 export const summarizeAnswers = (finder) => {
   const sum = (count) =>
@@ -180,7 +180,7 @@ export const summarizeAnswers = (finder) => {
   };
 };
 
-/** 후보 버튼에서 화면 낭독기로 읽을 내용. 후보와 보류가 없으면 '' */
+/** 저장 버튼에서 화면 낭독기로 읽을 내용. 우리 아이 후보와 저장한 공고가 없으면 '' */
 export const describeAnswers = ({ markedCount, vanishedCount }) =>
   [
     markedCount > 0 && `${markedCount}마리`,

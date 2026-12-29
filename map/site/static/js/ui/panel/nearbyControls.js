@@ -93,7 +93,7 @@ export class NearbyControls {
 
   #answeredItem = new DockItem(this.#answeredButton, {
     iconNode: icon('bookmark'),
-    name: '후보',
+    name: '저장',
   });
 
   constructor(app) {
@@ -164,7 +164,7 @@ export class NearbyControls {
 
   #renderAnswered(answers) {
     const { markedCount, vanishedCount } = answers;
-    this.#answeredItem.render('후보', false, describeAnswers(answers));
+    this.#answeredItem.render('저장', false, describeAnswers(answers));
     this.#answeredButton.classList.toggle('needs-check', vanishedCount > 0);
     showBadge(this.#answeredButton, markedCount);
   }
