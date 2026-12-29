@@ -75,6 +75,8 @@ const ICONS = {
     style: OUTLINED,
   },
   close: { path: 'M6 6l12 12M18 6 6 18', style: OUTLINED },
+  plus: { path: 'M12 5.5v13M5.5 12h13', style: OUTLINED },
+  minus: { path: 'M5.5 12h13', style: OUTLINED },
   share: {
     path:
       'M12 15V4M8 7.5 12 3.5l4 4' +

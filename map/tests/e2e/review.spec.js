@@ -48,8 +48,9 @@ test('특징을 고르면 공고를 빼지 않고 비슷한 순으로 보여 준
   await expect(map.toast).toHaveText('모든 공고를 비슷한 순으로 보여 드려요');
   expect(await map.readCount()).toBe(count);
 
-  await expect(map.nextButton).toHaveText('비슷한 순 보기');
-  await map.startReview();
+  await map.openList();
+  await expect(map.list).toContainText('비슷한 순');
+  await map.reviewButton.click();
   await expect(map.sheetTitle).toContainText(`비슷한 순 1 / ${count}`);
 });
 

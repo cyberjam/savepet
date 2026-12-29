@@ -251,3 +251,25 @@ test('첫 방문에는 신규 표시를 하지 않는다', () => {
   });
   assert.equal(finder.newOnes().length, 0);
 });
+
+test('사진 목록에는 이미 응답한 공고도 넣는다', () => {
+  const near = createRecord({ northKm: 1 });
+  const farther = createRecord({ northKm: 3 });
+  const outside = createRecord({ northKm: 40 });
+  const finder = createFinder([outside, farther, near], {
+    place: YEONNAM,
+    radiusKm: 5,
+    verdicts: { [near.id]: VERDICT.REJECTED, [farther.id]: VERDICT.HELD },
+  });
+  assert.deepEqual(idsOf(finder.browsable()), [near.id, farther.id]);
+});
+
+test('실종 위치가 없으면 특징이 맞는 전국의 공고를 최신순으로 보여 준다', () => {
+  const older = createRecord({ noticeStart: '20261220', sex: 'male' });
+  const newer = createRecord({ noticeStart: '20261222', sex: 'male' });
+  const female = createRecord({ noticeStart: '20261223', sex: 'female' });
+  const finder = createFinder([older, female, newer], {
+    appearance: { sex: 'male' },
+  });
+  assert.deepEqual(idsOf(finder.browsable()), [newer.id, older.id]);
+});

@@ -21,7 +21,6 @@ const RADIUS_CHOICES = RADIUS_STEPS_KM.map((radiusKm) => ({
 
 const ACTION_ICONS = {
   [ACTION.REVIEW]: 'notice',
-  [ACTION.FIND_PLACE]: 'notice',
   [ACTION.WIDEN]: 'range',
   [ACTION.GUIDE]: 'phone',
 };
@@ -212,9 +211,8 @@ export class NearbyControls {
 
   #run({ type, radiusKm }) {
     if (type === ACTION.GUIDE) this.#app.openGuide();
-    else if (type === ACTION.FIND_PLACE) this.#app.searchBox.focus();
     else if (type === ACTION.WIDEN) this.#app.setRadius(radiusKm);
-    else this.#app.openNearby();
+    else this.#app.toggleList();
   }
 
   #renderQuestion(question) {

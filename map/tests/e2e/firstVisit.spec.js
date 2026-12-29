@@ -2,8 +2,6 @@ import { MapPage } from './support/mapPage.js';
 import { CROWDED_TOWN } from './support/sampleSite.js';
 import { expect, test } from './support/test.js';
 
-const GO_TO_SEARCH = ['#place-button', '#primary-action'];
-
 test('보호 중인 동물 수와 지역마다 모은 핀을 보여 준다', async ({
   map,
   page,
@@ -41,16 +39,11 @@ test('검색한 뒤와 같은 하단 바에 반경 대신 위치 버튼을 두�
   await expectDock('radius-button');
 });
 
-GO_TO_SEARCH.forEach((selector) =>
-  test(`${selector} 버튼을 누르면 실종 위치를 입력할 수 있다`, async ({
-    map,
-    page,
-  }) => {
-    await page.locator(selector).click();
-    await expect(map.searchInput).toBeFocused();
-    await expect(map.resultList).toContainText('동 또는 역 이름을 입력하세요');
-  }),
-);
+test('위치 버튼을 누르면 실종 위치를 입력할 수 있다', async ({ map, page }) => {
+  await page.locator('#place-button').click();
+  await expect(map.searchInput).toBeFocused();
+  await expect(map.resultList).toContainText('동 또는 역 이름을 입력하세요');
+});
 
 test('종류 버튼을 누를 때마다 전체 공고를 강아지, 고양이, 전체로 거른다', async ({
   map,

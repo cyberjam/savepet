@@ -12,7 +12,7 @@
     --zoom-space: calc(var(--touch-target) + 8px);
   }
 
-  #app.sheet-open {
+  #app:is(.sheet-open, .list-open) {
     --map-right: var(--sheet-space);
     --zoom-space: 0px;
   }
@@ -100,8 +100,8 @@
     height: 18px;
   }
 
-  /* 카드에 공고 공유와 보호소 연락처가 있다 */
-  .sheet-open #more-items {
+  /* 자리가 좁아진다. 카드에는 공고 공유와 보호소 연락처가 있다 */
+  :is(.sheet-open, .list-open) #more-items {
     display: none;
   }
 
@@ -242,7 +242,7 @@
   }
 
   #map-credit,
-  .sheet-open #map-credit {
+  :is(.sheet-open, .list-open) #map-credit {
     --credit-size: 18px;
 
     display: block;

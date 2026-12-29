@@ -1,6 +1,5 @@
 /** 현황판 문구. 알릴 내용을 고르고 문장으로 만든다 */
 import { LARGEST_RADIUS_KM } from '../../config.js';
-import { hasAppearance } from '../../domain/appearance.js';
 import { DEADLINE_LEVEL } from '../../domain/protectedNotice.js';
 import { FIRST_REFRESH_TEXT } from '../../domain/refreshSchedule.js';
 import { findWiderSearch } from '../../domain/searchRadius.js';
@@ -37,7 +36,6 @@ export const summarizeNearby = (app) => {
     answeredCount: finder.answeredNearby().length,
     candidateCount: finder.countAnswered(VERDICT.CANDIDATE),
     widerSearch: findWiderSearch(finder, state.radiusKm),
-    isSimilarFirst: hasAppearance(state.appearance),
     isTooEarly: isBeforeFirstNotice(app, unanswered),
     hasNoNews,
   };
@@ -97,23 +95,11 @@ export const missingConditionText = ({ species, lostDay }) => {
   return lostDay ? '' : '실종일을 선택하세요';
 };
 
-/**
- * 처음부터 볼 때가 아니면 어디부터 보여 주는지 알린다. 신규 공고, 보던 공고 순이고 해당하지 않으면 ''.
- * \u00a0 은 버튼이 좁아도 순번 앞에서만 줄이 바뀌게 하는 공백이다.
- */
-const startLabel = ({ newCount, resumeIndex, unansweredCount }) => {
-  if (newCount > 0) return `신규 ${newCount}마리 확인`;
-  if (resumeIndex === 0) return '';
-  const position = `${resumeIndex + 1}\u00a0/\u00a0${unansweredCount}`;
-  return `이어서\u00a0확인 (${position})`;
-};
-
 /** 현황판의 버튼을 눌렀을 때 할 일 */
 export const ACTION = {
   REVIEW: 'review',
   WIDEN: 'widen',
   GUIDE: 'guide',
-  FIND_PLACE: 'find-place',
 };
 
 const GUIDE_ACTION = {
@@ -122,14 +108,17 @@ const GUIDE_ACTION = {
   shortLabel: '보호소',
 };
 
-/** 실종 위치를 지정하기 전의 버튼. 인근 공고를 보려면 위치부터 정해야 한다 */
+/** 사진 목록을 여는 버튼(noticeList.js) */
+const reviewAction = (count) => ({
+  type: ACTION.REVIEW,
+  label: '공고 목록 보기',
+  shortLabel: '공고',
+  count,
+});
+
+/** 실종 위치를 지정하기 전의 버튼 */
 export const overviewActions = (count) => ({
-  primary: {
-    type: ACTION.FIND_PLACE,
-    label: '실종 위치를 지정하고 공고 확인',
-    shortLabel: '공고',
-    count,
-  },
+  primary: reviewAction(count),
   secondary: null,
 });
 
@@ -156,22 +145,17 @@ const actionWithoutNotices = (nearby) => {
  * count 는 하단 바의 버튼에 함께 적는 마리 수, shortLabel 은 휴대폰의 하단 바에 적는 문구다.
  */
 export const nextActions = (nearby) => {
-  const { unansweredCount, isTooEarly, isSimilarFirst } = nearby;
+  const { unansweredCount, isTooEarly } = nearby;
   if (unansweredCount === 0) {
     return { primary: actionWithoutNotices(nearby), secondary: null };
   }
-  const review = {
-    type: ACTION.REVIEW,
-    shortLabel: '공고',
-    count: unansweredCount,
-  };
+  const review = reviewAction(unansweredCount);
   if (isTooEarly) {
-    const label = startLabel(nearby) || `공고 ${unansweredCount}건 확인`;
+    const label = `공고 ${unansweredCount}건 보기`;
     return { primary: GUIDE_ACTION, secondary: { ...review, label } };
   }
-  const defaultLabel = isSimilarFirst ? '비슷한 순 보기' : '공고 확인하기';
   return {
-    primary: { ...review, label: startLabel(nearby) || defaultLabel },
+    primary: review,
     secondary: { ...GUIDE_ACTION, label: '관할 보호소 연락처·대응 방법' },
   };
 };

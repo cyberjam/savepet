@@ -118,8 +118,9 @@
   /* 겹침 순서. 지도 안에서 Leaflet 이 200~800 을 쓴다 */
   --layer-credit: 998;
   --layer-zoom: 999;
-  --layer-panel: 1000;
-  --layer-search: 1001;
+  --layer-list: 1000;
+  --layer-panel: 1001;
+  --layer-search: 1002;
   --layer-sheet: 1100;
   --layer-toast: 1200;
   --layer-cover: 1300;

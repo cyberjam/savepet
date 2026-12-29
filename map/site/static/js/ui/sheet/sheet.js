@@ -184,6 +184,11 @@ export class Sheet {
     if (this.isOpen) this.#redraw();
   }
 
+  /** 닫은 뒤 초점을 둘 요소를 바꾼다. 카드를 넘기면 목록에서 보던 사진이 달라진다 */
+  returnFocusTo(node) {
+    this.#returnFocusTo = node;
+  }
+
   close() {
     if (!this.isOpen) return;
     this.#session = null;

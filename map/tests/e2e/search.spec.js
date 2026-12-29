@@ -12,7 +12,7 @@ test('동 이름으로 실종 위치를 지정하면 주변 공고를 보여 준
   await map.searchInput.press('Enter');
 
   await expect(map.title).toHaveText(`${CROWDED_TOWN} 반경 10km`);
-  await expect(map.nextButton).toHaveText('공고 확인하기');
+  await expect(map.nextButton).toHaveText('공고 목록 보기');
   expect(await map.readCount()).toBeGreaterThan(0);
   await expect(page.locator('.lost-marker')).toBeVisible();
 });

@@ -279,13 +279,14 @@ export class SearchBox {
     );
   }
 
-  /** 입력창을 벗어나면 화면 낭독기가 읽던 자리를 잃으므로 결과가 적힌 현황판으로 포커스를 옮긴다 */
+  /** 입력창을 벗어나면 화면 낭독기가 읽던 자리를 잃으므로 결과가 적힌 현황판이나 목록으로 포커스를 옮긴다 */
   #choose(place) {
     const { message } = this.#result;
     this.#close();
     this.#input.blur();
     this.#app.setPlace(place.toPlace());
-    this.#panelTitle.focus({ preventScroll: true });
+    if (this.#app.noticeList.isOpen) this.#app.noticeList.focus();
+    else this.#panelTitle.focus({ preventScroll: true });
     if (message) this.#app.toast(message);
   }
 }

@@ -24,10 +24,14 @@ export class MapPage {
     this.count = page.locator('#panel-count');
     this.panelHandle = page.getByRole('button', { name: '안내 패널' });
     this.lostDayChoices = page.getByRole('group', { name: '실종일' });
-    /** 상황에 따라 '공고 확인하기', '비슷한 순 보기', '신규 3마리 확인', '보호소 연락처' 로 바뀐다 */
+    /** 상황에 따라 '공고 목록 보기', '30km로 넓히기', '보호소 연락처' 로 바뀐다 */
     this.nextButton = page.locator('#primary-action');
     this.toast = page.locator('#toast');
     this.pins = page.locator('.pin');
+    this.list = page.getByRole('region', { name: '공고 목록' });
+    this.tiles = this.list.locator('.tile');
+    /** '차례로 확인', '이어서 확인 (3 / 12)', '신규 3마리 확인' */
+    this.reviewButton = this.list.locator('.list-note button');
     this.sheet = page.getByRole('region', { name: '공고 상세' });
     this.sheetTitle = this.sheet.getByRole('heading', { level: 2 });
   }
@@ -167,9 +171,15 @@ export class MapPage {
     return Number(text.replace(/\D/g, ''));
   }
 
+  async openList() {
+    await this.nextButton.click();
+    await expect(this.list).toBeVisible();
+  }
+
   /** 인근 공고를 카드로 연다 */
   async startReview() {
-    await this.nextButton.click();
+    await this.openList();
+    await this.reviewButton.click();
     await expect(this.sheet).toBeVisible();
   }
 
@@ -191,9 +201,23 @@ export class MapPage {
     await this.answerRepeatedly(label, times - 1);
   }
 
+  /** 목록에서 연 카드였으면 목록도 닫아 지도로 돌아간다 */
   async closeSheet() {
+    await this.closeCard();
+    if (!(await this.list.isVisible())) return;
+    // 넓은 화면에서는 두 닫기 버튼이 같은 자리에 있다
+    await this.waitForDoubleTapGuard();
+    await this.closeList();
+  }
+
+  async closeCard() {
     await this.sheet.getByRole('button', { name: '닫기' }).click();
     await expect(this.sheet).toBeHidden();
+  }
+
+  async closeList() {
+    await this.list.getByRole('button', { name: '목록 닫기' }).click();
+    await expect(this.list).toBeHidden();
   }
 
   /** 다른 곳을 눌러 알림을 지운다. 5초 뒤에 저절로 사라진 것과 구분한다 */

@@ -507,7 +507,9 @@ path.search-area.faint {
 }
 
 .sheet-open #zoom-controls,
-.sheet-open #map-credit {
+.sheet-open #map-credit,
+.list-open #zoom-controls,
+.list-open #map-credit {
   display: none;
 }
 
