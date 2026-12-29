@@ -137,10 +137,6 @@
     display: flex;
   }
 
-  .chip-gap {
-    display: none;
-  }
-
   /* ── 실종 위치를 지정하기 전의 현황판 ── 공고 수와 버튼을 한 줄에 놓고, 안내문은 그 위에 띄운다 */
 
   #status-panel {
@@ -317,8 +313,7 @@
 
     /* 조건 사이의 구분선 */
     .has-dock #lost-day,
-    .has-dock #radius-choices,
-    .has-dock #features-toggle {
+    .has-dock #radius-choices {
       border-left: 1px solid var(--color-border);
       border-radius: 0;
       height: 32px;
@@ -342,7 +337,7 @@
       background: var(--color-urgent);
     }
 
-    .has-dock #lost-day:not(.selected)::after {
+    .has-dock #dock #lost-day:not(.selected)::after {
       top: 0;
       left: 31px;
     }
@@ -369,7 +364,7 @@
       clip-path: none;
     }
 
-    .has-dock #primary-action[data-badge]::before {
+    .has-dock #dock #primary-action[data-badge]::before {
       content: attr(data-count) '마리';
       position: static;
       padding: 0;
@@ -382,6 +377,15 @@
 
     .has-dock #primary-action::after {
       content: none;
+    }
+
+    .has-dock #dock #answered-button::before {
+      position: static;
+      order: 1;
+    }
+
+    .list-open[data-list='answered'] #answered-button {
+      color: var(--color-accent-text);
     }
 
     /* 공고를 여는 버튼과 헷갈리지 않게 테두리만 그린다 */

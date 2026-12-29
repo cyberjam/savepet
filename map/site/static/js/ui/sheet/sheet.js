@@ -130,7 +130,7 @@ export class Sheet {
    * 공고를 한 건씩 확인하는 카드를 연다. 볼 공고가 없으면 대응 방법을 연다.
    * @param {ProtectedNotice[]} notices
    * @param {string} title  '거리순', '우리 아이 후보'
-   * @param {object} [options]  startIndex, newCount, isRejectedList, isShared 는 ReviewSession 에 전달한다
+   * @param {object} [options]  startIndex, newCount, isRejectedList, canChangeAnswer, isShared 는 ReviewSession 에 전달한다
    * @param {boolean} [options.endsWithGuide]  다 확인하면 닫지 않고 대응 방법으로 이어간다
    * @param {(session: ReviewSession) => void} [options.onView]  카드를 보여 줄 때마다 호출한다
    */

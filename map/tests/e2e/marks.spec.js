@@ -8,8 +8,9 @@ const nextNoticeButton = (map) =>
 
 const undoButton = (map) => map.toast.getByRole('button', { name: '되돌리기' });
 
-const candidateButton = (page) =>
-  page.getByRole('button', { name: '우리 아이 후보 1마리' });
+/** 하단 바의 후보 버튼. 우리 아이 후보와 보류를 함께 센다 */
+const answeredButton = (page, name) =>
+  page.getByRole('button', { name, exact: true });
 
 /** 보호 중이던 공고가 입양된 자료를 준다 */
 const adopt = async (page, noticeNo) => {
@@ -24,28 +25,34 @@ const adopt = async (page, noticeNo) => {
   }));
 };
 
-/** 다시 찾아볼 공고로 표시하는 응답과, 그 공고를 다시 여는 버튼 */
+/** 다시 찾아볼 공고로 표시하는 응답과, 응답한 공고 목록에서 그 묶음의 제목 */
 const MARKS = [
   {
     answer: '우리 아이 같아요',
     verdict: 'candidate',
-    buttonName: '우리 아이 후보 1마리',
+    section: '같아요 1',
     removedMessage: '우리 아이 후보에서 지웠어요',
   },
   {
     answer: '보류',
     verdict: 'held',
-    buttonName: '보류한 1마리 다시 보기',
+    section: '보류 1',
     removedMessage: '보류 목록에서 지웠어요',
   },
 ];
 
-MARKS.forEach(({ answer, buttonName, removedMessage }) => {
+const openVanished = async (map) => {
+  await map.openAnswered();
+  await map.list
+    .getByRole('button', { name: '지도에서 빠진 1마리 상태 확인' })
+    .click();
+};
+
+MARKS.forEach(({ answer, section, removedMessage }) => {
   test(`'${answer}'로 표시한 공고의 보호가 끝나면 결과와 연락처를 알려 준다`, async ({
     map,
     page,
   }) => {
-    const markedButton = page.getByRole('button', { name: buttonName });
     await map.searchPlace(CROWDED_TOWN);
     await map.startReview();
     // '더보기'에 접혀 있어 보이는 글자로는 읽을 수 없다
@@ -54,8 +61,10 @@ MARKS.forEach(({ answer, buttonName, removedMessage }) => {
     await adopt(page, noticeNo);
     await map.reload();
 
-    await expect(markedButton).toContainText('상태 확인 필요');
-    await markedButton.click();
+    await expect(
+      answeredButton(page, '후보, 1마리, 1마리 상태 확인 필요'),
+    ).toBeVisible();
+    await openVanished(map);
     await expect(map.sheet).toContainText(noticeNo);
     await expect(map.sheet).toContainText('입양됐어요');
     const callLink = map.sheet.getByRole('link', { name: /에 전화 걸기$/ });
@@ -63,16 +72,16 @@ MARKS.forEach(({ answer, buttonName, removedMessage }) => {
 
     await map.sheet.getByRole('button', { name: '목록에서 지우기' }).click();
     await expect(map.sheet).toBeHidden();
-    await expect(markedButton).toBeHidden();
+    await expect(map.answeredSection(section)).toBeHidden();
     await expect(map.toast).toContainText(removedMessage);
     // 알림이 방금 누른 카드의 버튼 자리에 뜬다
     await map.waitForDoubleTapGuard();
     await undoButton(map).click();
-    await expect(markedButton).toBeVisible();
+    await expect(map.answeredSection(section)).toBeVisible();
   });
 });
 
-MARKS.forEach(({ answer, verdict, buttonName }) => {
+MARKS.forEach(({ answer, verdict }) => {
   test(`공고 정보 없이 저장된 예전 '${answer}' 응답은 공식 사이트로 안내한다`, async ({
     page,
   }) => {
@@ -85,7 +94,7 @@ MARKS.forEach(({ answer, verdict, buttonName }) => {
     const map = new MapPage(page);
     await map.open();
 
-    await page.getByRole('button', { name: buttonName }).click();
+    await openVanished(map);
     await expect(map.sheet).toContainText('저장된 연락처가 없어요');
     await expect(
       map.sheet.getByRole('link', { name: '공식 사이트에서 보기' }),
@@ -132,9 +141,10 @@ test('다른 탭에서 응답해도 보던 공고를 그대로 두고, 그 응�
   await expect(map.sheetTitle).toHaveText(title);
   await nextNoticeButton(map).click();
   await otherMap.reload();
+  await otherMap.openAnswered();
   await Promise.all(
-    ['제외 1마리', '보류 1마리', '우리 아이 후보 1마리'].map((name) =>
-      expect(otherMap.page.getByRole('button', { name })).toBeVisible(),
+    ['같아요 1', '보류 1', '아니에요 1'].map((section) =>
+      expect(otherMap.answeredSection(section)).toBeVisible(),
     ),
   );
 });
@@ -152,7 +162,9 @@ test('가려진 탭으로 돌아오면 그사이 다른 탭에서 저장한 응�
     localStorage.setItem(key, JSON.stringify({ ...saved, verdicts }));
     document.dispatchEvent(new Event('visibilitychange'));
   });
-  await expect(candidateButton(page)).toBeVisible();
+  await expect(
+    answeredButton(page, '후보, 1마리, 1마리 상태 확인 필요'),
+  ).toBeVisible();
 });
 
 test('카드를 닫았다가 다시 열면 보던 공고부터 이어서 본다', async ({ map }) => {
@@ -221,7 +233,7 @@ test('링크로 우리 아이 후보도 전달하고, 받는 쪽의 응답은 �
   await expect(familyMap.toast).toContainText(
     '링크의 우리 아이 후보 1마리를 추가했어요',
   );
-  await expect(candidateButton(familyPage)).toBeVisible();
+  await expect(answeredButton(familyPage, '후보, 1마리')).toBeVisible();
   await familyContext.close();
 });
 
@@ -241,23 +253,22 @@ test('다른 위치의 링크를 열면 전에 표시한 후보를 주소에서 
   await map.open(otherFamilyLink);
   await expect(map.title).toContainText(TOWN_WITH_CLOSED_NOTICE);
   await expect(page).not.toHaveURL(/candidates=/);
-  await expect(candidateButton(page)).toBeVisible();
+  await expect(answeredButton(page, '후보, 1마리')).toBeVisible();
   await undoButton(map).click();
   await expect(page).toHaveURL(ownAddress);
 });
 
 test('제외한 공고를 한 마리씩 취소하고, 모두 복원한 뒤에도 되돌릴 수 있다', async ({
   map,
-  page,
 }) => {
-  const rejectedChip = (count) =>
-    page.getByRole('button', { name: `제외 ${count}마리` });
   await map.searchPlace(CROWDED_TOWN);
   await map.startReview();
   await map.answerRepeatedly('우리 아이 아니에요', 3);
   await map.closeSheet();
 
-  await rejectedChip(3).click();
+  await map.openAnswered();
+  await expect(map.answeredSection('아니에요 3')).toBeVisible();
+  await map.tiles.first().click();
   await expect(map.sheetTitle).toContainText('제외 목록 1 / 3');
   await map.answer('제외 취소');
   await nextNoticeButton(map).click();
@@ -266,5 +277,5 @@ test('제외한 공고를 한 마리씩 취소하고, 모두 복원한 뒤에도
   await map.answer('모두 복원');
   await expect(map.toast).toContainText('제외한 2마리를 모두 복원했어요');
   await undoButton(map).click();
-  await expect(rejectedChip(2)).toBeVisible();
+  await expect(map.answeredSection('아니에요 2')).toBeVisible();
 });

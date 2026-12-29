@@ -22,10 +22,9 @@ export class DoubleTapGuard {
 
   /** 두 번째 탭으로 알림의 '되돌리기'가 사라지지 않게 다른 처리보다 먼저 확인한다 */
   constructor() {
-    const listen = (type, onEvent) =>
-      window.addEventListener(type, onEvent, { capture: true });
-    listen('click', (event) => this.#onClick(event));
-    listen('mousedown', (event) => this.#onMouseDown(event));
+    window.addEventListener('click', (event) => this.#onClick(event), {
+      capture: true,
+    });
   }
 
   /**
@@ -59,12 +58,6 @@ export class DoubleTapGuard {
   #onClick(event) {
     if (this.#isRepeated(event)) cancel(event);
     else this.#lastTap = positionOf(event);
-  }
-
-  /** 선택 목록은 click 보다 먼저 오는 mousedown 에서 열린다 */
-  #onMouseDown(event) {
-    const isSelect = event.target.closest('select') !== null;
-    if (isSelect && this.#isRepeated(event)) cancel(event);
   }
 
   #isRepeated(event) {

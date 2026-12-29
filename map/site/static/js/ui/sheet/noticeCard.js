@@ -187,7 +187,7 @@ const createBody = (app, session, photo) => {
 const createAnswerButtons = (app, session, { onAnswer, onNext }) => {
   const { current: notice, upcoming } = session;
   const isCalling = isCandidate(app, notice);
-  const canGoOn = isCalling && session.total > 1;
+  const canGoOn = isCalling && session.total > 1 && !session.canChangeAnswer;
   return [
     button('answer-no', '우리 아이 아니에요', () => onAnswer(VERDICT.REJECTED)),
     canGoOn
@@ -203,7 +203,7 @@ const createAnswerButtons = (app, session, { onAnswer, onNext }) => {
 
 /** 제외한 공고를 다시 볼 때. 한 마리만 남았으면 '모두 복원'이 필요 없다 */
 const createRestoreButtons = (app, { onRestore }) => [
-  app.finder.rejected().length > 1 &&
+  app.finder.answeredWith(VERDICT.REJECTED).length > 1 &&
     button('answer-hold', '모두 복원', () => app.restoreRejected()),
   button('answer-yes', '제외 취소', onRestore),
 ];

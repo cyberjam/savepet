@@ -14,13 +14,23 @@ const PRELOAD_MARGIN = '1200px';
 
 const SETTLE_MS = 200;
 
-/** 바둑판으로 붙여 놓은 사진. 두 손가락으로 열 수를 바꾼다 */
+/** 읽는 순서로 볼 때 사진이 그 점보다 앞에서 시작하는지 */
+const isBefore = (tile, { x, y }) => {
+  const { left, top, bottom } = tile.getBoundingClientRect();
+  return bottom <= y || (top <= y && left <= x);
+};
+
+/** 바둑판으로 붙여 놓은 사진. 두 손가락으로 열 수를 바꾼다. 묶음마다 제목을 달 수 있다 */
 export class PhotoGrid {
   #scroller;
 
   #createTile;
 
-  #notices = [];
+  /** 차례로 놓을 묶음의 제목(HTMLElement)과 공고 */
+  #entries = [];
+
+  /** 만든 사진. 순번은 제목을 뺀 공고의 순번과 같다 */
+  #tiles = [];
 
   #node = element('div', 'photo-grid');
 
@@ -50,18 +60,38 @@ export class PhotoGrid {
     this.#setColumns(DEFAULT_COLUMNS);
   }
 
-  /** 처음부터 다시 보여 준다 */
-  show(notices) {
-    this.#notices = notices;
+  /**
+   * 처음부터 다시 만든다
+   * @param {{ heading: HTMLElement|null, notices: ProtectedNotice[] }[]} sections
+   * @param {boolean} keepsPlace  스크롤하던 자리를 유지할지. 아니면 맨 위부터 보여 준다
+   */
+  show(sections, keepsPlace) {
+    const { scrollTop } = this.#scroller;
+    const shownCount = this.#node.childElementCount;
+    this.#entries = sections
+      .flatMap(({ heading, notices }) => [heading, ...notices])
+      .filter(Boolean);
+    this.#tiles = [];
     this.#node.replaceChildren();
-    this.#scroller.scrollTop = 0;
     this.#addChunk();
+    if (keepsPlace) this.#addUntil(shownCount);
+    this.#scroller.scrollTop = keepsPlace ? scrollTop : 0;
+  }
+
+  /** 스크롤하던 자리까지 다시 만든다 */
+  #addUntil(count) {
+    const end = Math.min(count, this.#entries.length);
+    while (this.#node.childElementCount < end) this.#addChunk();
+  }
+
+  get hasFocus() {
+    return this.#node.contains(document.activeElement);
   }
 
   /** 뒤쪽이라 아직 만들지 않았으면 거기까지 만든다 */
   tileAt(index) {
-    while (this.#node.childElementCount <= index) this.#addChunk();
-    return this.#node.children[index];
+    while (this.#tiles.length <= index) this.#addChunk();
+    return this.#tiles[index];
   }
 
   /** @param {number} change  늘릴 열 수. 음수면 줄여서 사진이 커진다 */
@@ -72,18 +102,22 @@ export class PhotoGrid {
 
   #addChunk() {
     const start = this.#node.childElementCount;
-    const added = this.#notices.slice(start, start + CHUNK_SIZE);
-    const tiles = added.map((notice, offset) =>
-      this.#createTile(notice, start + offset),
-    );
-    this.#node.append(...tiles);
+    const added = this.#entries.slice(start, start + CHUNK_SIZE);
+    this.#node.append(...added.map((entry) => this.#toNode(entry)));
     this.#watchEnd();
+  }
+
+  #toNode(entry) {
+    if (entry instanceof HTMLElement) return entry;
+    const tile = this.#createTile(entry, this.#tiles.length);
+    this.#tiles.push(tile);
+    return tile;
   }
 
   /** 이어 만든 뒤에도 끝이 보이면 다시 알리도록 새로 지켜본다 */
   #watchEnd() {
     this.#endObserver.unobserve(this.#end);
-    const hasMore = this.#node.childElementCount < this.#notices.length;
+    const hasMore = this.#node.childElementCount < this.#entries.length;
     if (hasMore) this.#endObserver.observe(this.#end);
   }
 
@@ -139,17 +173,13 @@ export class PhotoGrid {
     );
   }
 
-  /** 화면의 한 점에 가장 가까운 사진과, 그 점이 사진의 위에서 얼마나 내려와 있는지(0~1) */
+  /** 화면의 한 점에 있거나 바로 앞에 있는 사진과, 그 점이 사진의 위에서 얼마나 내려와 있는지(0~1) */
   #findAnchor(point) {
-    const { left, top, width } = this.#node.getBoundingClientRect();
-    // 사이 간격을 빼고 계산하면 아래로 갈수록 오차가 쌓여 다른 사진이 된다
-    const gap = parseFloat(getComputedStyle(this.#node).columnGap);
-    const size = (width + gap) / this.#columns;
-    const row = Math.max(0, (point.y - top) / size);
-    const column = Math.floor((point.x - left) / size);
-    const index = Math.floor(row) * this.#columns + column;
-    const tile = this.#node.children[index] ?? this.#node.lastElementChild;
-    return { point, tile, depth: row % 1 };
+    const passed = this.#tiles.filter((it) => isBefore(it, point));
+    const tile = passed.pop() ?? this.#tiles[0];
+    if (!tile) return { point, tile: null, depth: 0 };
+    const { top, height } = tile.getBoundingClientRect();
+    return { point, tile, depth: Math.max(0, (point.y - top) / height) };
   }
 
   /** 열 수를 바꿔도 손가락 아래의 사진이 같은 높이에 있게 스크롤하고, 거기를 중심으로 확대한다 */

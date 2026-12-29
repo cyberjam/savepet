@@ -12,7 +12,6 @@ import { EVENTS } from './state/metrics.js';
 import {
   acknowledgeNotice,
   answerNotice,
-  clearFilters,
   clearPlace,
   clearRejected,
   recordVerdict,
@@ -24,13 +23,13 @@ import {
 } from './state/transitions.js';
 import { AboutDialog } from './ui/aboutDialog.js';
 import { AddressBar } from './ui/addressBar.js';
+import { ANSWERED_TEXT } from './ui/answeredText.js';
 import { BackButton } from './ui/backButton.js';
 import { onDockLayoutChange } from './ui/dockLayout.js';
 import { copyText } from './ui/dom.js';
 import { DoubleTapGuard } from './ui/doubleTapGuard.js';
 import { FilterChips } from './ui/filterChips.js';
 import { isHomeScreenApp } from './ui/homeScreen.js';
-import { MARKED_TEXT } from './ui/markedText.js';
 import { describeOrder } from './ui/noticeList/listText.js';
 import { NoticeList } from './ui/noticeList/noticeList.js';
 import { Popovers } from './ui/popovers.js';
@@ -146,12 +145,6 @@ export class App {
     this.#updateAndFit(selectSpecies(this.catalog, this.state, species));
   }
 
-  /** 동물 종류와 외형 조건을 모두 해제한다 */
-  clearFilters() {
-    this.closeSheet();
-    this.#store.update(clearFilters(this.catalog, this.state));
-  }
-
   /** @param {{ lostDay: string, isLostEarlier: boolean }} selection */
   setLostDay(selection) {
     this.closeSheet();
@@ -205,29 +198,45 @@ export class App {
     });
   }
 
-  /** 조건에 맞는 공고의 사진 목록을 열거나 닫는다. 넓은 화면에서 카드에 가려져 있으면 카드를 닫고 보여 준다 */
-  toggleList() {
-    const isShown = this.noticeList.isOpen && !this.sheet.isOpen;
+  /**
+   * 사진 목록을 열거나 닫는다. 넓은 화면에서 카드에 가려져 있으면 카드를 닫고 보여 준다
+   * @param {string} kind  LIST 의 값
+   */
+  toggleList(kind) {
+    const isShown = this.noticeList.isShowing(kind) && !this.sheet.isOpen;
     this.closeSheet();
     if (isShown) this.noticeList.close();
-    else this.noticeList.open();
+    else this.noticeList.open(kind);
   }
 
   /**
    * 사진 목록에서 누른 공고부터 이어서 확인한다.
-   * 신규만 보고 닫으면 전에 보던 순번이 남도록, 맨 앞의 신규 공고는 '마지막으로 본 공고'로 기록하지 않는다
+   * 신규만 보고 닫으면 전에 보던 순번이 남도록, 신규 공고는 '마지막으로 본 공고'로 기록하지 않는다
    * @param {ProtectedNotice[]} notices
-   * @param {{ startIndex: number, newCount: number }} options
+   * @param {{ startIndex: number, newNotices: Set<ProtectedNotice> }} options
    */
-  openListed(notices, { startIndex, newCount }) {
+  openListed(notices, { startIndex, newNotices }) {
     const hasPlace = this.state.place !== null;
     this.#openInOrder(notices, {
       startIndex,
       endsWithGuide: hasPlace,
-      onView: ({ current, index }) => {
+      onView: ({ current }) => {
         this.#followInList(current);
-        if (hasPlace && index >= newCount) this.#recordLastViewed(current);
+        const isRecorded = hasPlace && !newNotices.has(current);
+        if (isRecorded) this.#recordLastViewed(current);
       },
+    });
+  }
+
+  /** 응답한 공고 목록에서 누른 공고부터, 같은 응답을 한 공고를 이어서 본다 */
+  openAnswered(notice) {
+    const verdict = this.finder.verdictOf(notice);
+    const notices = this.finder.answeredWith(verdict);
+    this.sheet.openReview(notices, ANSWERED_TEXT[verdict].reviewTitle, {
+      startIndex: notices.indexOf(notice),
+      isRejectedList: verdict === VERDICT.REJECTED,
+      canChangeAnswer: true,
+      onView: ({ current }) => this.#followInList(current),
     });
   }
 
@@ -277,14 +286,8 @@ export class App {
 
   /** 우리 아이 후보나 보류 공고 중 보호 중인 공고를 확인한다 */
   reviewMarked(verdict) {
-    const { reviewTitle } = MARKED_TEXT[verdict];
+    const { reviewTitle } = ANSWERED_TEXT[verdict];
     this.sheet.openReview(this.finder.answeredWith(verdict), reviewTitle);
-  }
-
-  openRejected() {
-    this.sheet.openReview(this.finder.rejected(), '제외 목록', {
-      isRejectedList: true,
-    });
   }
 
   openGuide() {
@@ -313,7 +316,7 @@ export class App {
 
   restoreRejected() {
     const previous = this.state;
-    const count = this.finder.rejected().length;
+    const count = this.finder.answeredWith(VERDICT.REJECTED).length;
     this.closeSheet();
     this.#store.update(clearRejected(previous));
     this.#toastWithUndo(`제외한 ${count}마리를 모두 복원했어요`, () =>
@@ -324,7 +327,7 @@ export class App {
   /** 지도에서 빠진 공고를 우리 아이 후보나 보류 목록에서 지운다 */
   removeMarked(notice) {
     const previous = this.state;
-    const { removedMessage } = MARKED_TEXT[this.finder.verdictOf(notice)];
+    const { removedMessage } = ANSWERED_TEXT[this.finder.verdictOf(notice)];
     this.#store.update(recordVerdict(previous, notice, undefined));
     this.sheet.refresh();
     this.#toastWithUndo(removedMessage, () => {

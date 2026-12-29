@@ -160,41 +160,37 @@ export const nextActions = (nearby) => {
   };
 };
 
-/** 지도에서 빠진 공고가 있을 때의 안내. 없으면 '' */
-const describeVanished = ({ totalCount, vanishedCount }) => {
-  if (vanishedCount === 0) return '';
-  return vanishedCount === totalCount
-    ? '상태 확인 필요'
-    : `${vanishedCount}마리 상태 확인 필요`;
+/**
+ * 사용자가 응답한 공고의 수. 자료에서 사라진 우리 아이 후보와 보류도 센다
+ * @returns {{ markedCount: number, vanishedCount: number, hasAnswers: boolean }}
+ *   markedCount 는 우리 아이 후보와 보류, vanishedCount 는 그중 지도에서 빠진 공고의 수
+ */
+export const summarizeAnswers = (finder) => {
+  const sum = (count) =>
+    [VERDICT.CANDIDATE, VERDICT.HELD].reduce(
+      (total, verdict) => total + count(verdict),
+      0,
+    );
+  const markedCount = sum((verdict) => finder.countAnswered(verdict));
+  return {
+    markedCount,
+    vanishedCount: sum((verdict) => finder.vanished(verdict).length),
+    hasAnswers:
+      markedCount > 0 || finder.answeredWith(VERDICT.REJECTED).length > 0,
+  };
 };
 
-/**
- * 우리 아이 후보 버튼의 문구. vanishedCount 는 totalCount 의 일부다.
- * prefix 는 좁은 하단 바 위에서 숨긴다(dock.css).
- */
-export const candidateLabel = (counts) => ({
-  prefix: '우리 아이 ',
-  text: `후보 ${counts.totalCount}마리`,
-  note: describeVanished(counts),
-});
-
-/** 보류 버튼의 문구 */
-export const heldLabel = (counts) => ({
-  text: `보류한 ${counts.totalCount}마리 다시 보기`,
-  note: describeVanished(counts),
-});
-
-/** 우리 아이 후보 버튼 옆에 두는 보류 버튼의 문구. 폭 360px 휴대폰에서도 한 줄에 들어가게 짧게 쓴다 */
-export const shortHeldLabel = ({ totalCount, vanishedCount }) => ({
-  text: `보류 ${totalCount}마리`,
-  note: vanishedCount > 0 ? '상태 확인' : '',
-});
+/** 후보 버튼에서 화면 낭독기로 읽을 내용. 후보와 보류가 없으면 '' */
+export const describeAnswers = ({ markedCount, vanishedCount }) =>
+  [
+    markedCount > 0 && `${markedCount}마리`,
+    vanishedCount > 0 && `${vanishedCount}마리 상태 확인 필요`,
+  ]
+    .filter(Boolean)
+    .join(', ');
 
 /** 배지가 하단 바를 넘지 않게 이보다 큰 수는 줄여 적는다 */
 const MAX_BADGE_COUNT = 999;
 
 export const badgeText = (count) =>
   count > MAX_BADGE_COUNT ? `${MAX_BADGE_COUNT}+` : `${count}`;
-
-/** 제외한 공고를 다시 여는 버튼의 문구 */
-export const rejectedLabel = (count) => `제외 ${count}마리`;

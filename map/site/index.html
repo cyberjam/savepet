@@ -223,8 +223,7 @@
         <div
           id="filter-chips"
           role="group"
-          aria-label="우리 아이 특징"
-          tabindex="-1"
+          aria-label="공고 조건"
         ></div>
       </div>
 
@@ -288,10 +287,6 @@
           새 공고가 반영됐어요 · 새로고침
         </button>
         <p id="panel-lead">지도를 확대하면 발견 위치에 표시돼요</p>
-        <div id="marked-notices" hidden>
-          <button type="button" id="candidates-button"></button>
-          <button type="button" id="held-button"></button>
-        </div>
         <div id="panel-summary" aria-live="polite" aria-atomic="true">
           <h1 id="panel-title" tabindex="-1"></h1>
           <div id="panel-count"></div>
@@ -303,7 +298,6 @@
         <div id="nearby-controls" hidden>
           <p id="condition-question"></p>
           <button type="button" id="secondary-action" hidden></button>
-          <button type="button" id="rejected-button" hidden></button>
           <div id="dock">
           <div class="control-row">
             <button
@@ -328,14 +322,8 @@
               id="radius-button"
             ></button>
             <div class="choice-group" id="radius-choices" role="group" aria-label="검색 반경"></div>
-            <button
-              type="button"
-              class="dock-item popover-toggle"
-              id="features-toggle"
-              aria-expanded="false"
-              aria-controls="filter-chips"
-            ></button>
             <button type="button" class="primary-button" id="primary-action"></button>
+            <button type="button" class="dock-item" id="answered-button"></button>
           </div>
           </div>
         </div>

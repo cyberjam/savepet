@@ -119,20 +119,21 @@ test('키보드로는 현재 썸네일만 거치고 방향키로 다른 공고�
   await expect(map.sheetTitle).toContainText('2 /');
 });
 
-test('지도를 두 번 탭해 카드를 닫아도 그 자리에 나타난 조건은 열리지 않는다', async ({
+test('지도를 두 번 탭해 카드를 닫아도 그 자리에 나타난 조건은 바뀌지 않는다', async ({
   map,
   page,
 }) => {
   // 가로로 든 휴대폰에서는 카드를 닫으면 지도를 누른 자리에 조건 칩이 나타난다
   await page.setViewportSize({ width: 900, height: 390 });
-  const colorSelect = page.getByLabel('색상', { exact: true });
-  const colorPoint = await centerOf(colorSelect);
+  await map.selectSpecies('고양이');
+  const allChip = page.locator('#filter-chips [name="species-all"]');
+  const chipPoint = await centerOf(allChip);
   await map.startReview();
-  await expect(colorSelect).toBeHidden();
-  await tapPointTwice(page, colorPoint);
+  await expect(allChip).toBeHidden();
+  await tapPointTwice(page, chipPoint);
   await expect(map.sheet).toBeHidden();
-  await expect(colorSelect).toBeVisible();
-  await expect(colorSelect).not.toBeFocused();
+  await expect(allChip).toBeVisible();
+  await expect(allChip).toHaveAttribute('aria-pressed', 'false');
 });
 
 test('짧게 스와이프하면 공고가 넘어가고 제목부터 읽는다', async ({

@@ -60,8 +60,7 @@ export class Popovers {
       this.close();
       if (!isOpen) this.#open(toggle);
     });
-    // 하나를 고르면 닫는다. 외형 조건은 버튼이 아니라 select 라서 이어서 고를 수 있다.
-    // 모양만 바꾸는 버튼(data-keeps-open)을 누르면 그대로 둔다
+    // 하나를 고르면 닫는다. 모양만 바꾸는 버튼(data-keeps-open)을 누르면 그대로 둔다
     // 고른 버튼이 대화상자를 열기 전에 닫아야, 대화상자를 닫을 때 초점이 돌아올 곳이 있다
     popoverOf(toggle).addEventListener(
       'click',

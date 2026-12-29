@@ -7,7 +7,6 @@
 
 .popover-toggle:not(.lost-day),
 .dock-item:not(.lost-day),
-#rejected-button,
 #guide-button,
 .lost-day > svg:first-child,
 .has-dock #panel-lead,
@@ -55,7 +54,6 @@
   }
 
   .has-dock #status-panel > *,
-  .has-dock #marked-notices button,
   .has-dock #nearby-controls > * {
     pointer-events: auto;
   }
@@ -71,15 +69,12 @@
     border-radius: var(--radius-pill);
   }
 
-  .has-dock #marked-notices,
   .has-dock #nearby-controls {
     display: contents;
   }
 
   .has-dock #panel-summary,
-  .has-dock #secondary-action,
-  .has-dock #rejected-button,
-  .has-dock #marked-notices button {
+  .has-dock #secondary-action {
     min-height: var(--pill-height);
     padding: 4px 14px;
     border-radius: var(--radius-pill);
@@ -88,15 +83,11 @@
   }
 
   /* 얇게 보여도 누르기 쉽게 위아래로 넓힌다 */
-  .has-dock #secondary-action,
-  .has-dock #rejected-button,
-  .has-dock #marked-notices button {
+  .has-dock #secondary-action {
     position: relative;
   }
 
-  .has-dock #secondary-action::after,
-  .has-dock #rejected-button::after,
-  .has-dock #marked-notices button::after {
+  .has-dock #secondary-action::after {
     content: '';
     position: absolute;
     inset: -4px 0;
@@ -106,34 +97,12 @@
     display: none;
   }
 
-  .has-dock #marked-notices button,
-  .has-dock #rejected-button {
-    flex: none;
-    order: -1;
-    padding-inline: 12px;
-  }
-
-  /* 화면 낭독기로는 읽는다 */
-  .has-dock .label-prefix {
-    position: absolute;
-    clip-path: inset(50%);
-  }
-
   .has-dock .wide-label {
     display: none;
   }
 
   .has-dock .short-label {
     display: inline;
-  }
-
-  .has-dock #candidates-button {
-    padding-left: 5px;
-  }
-
-  .has-dock #candidates-button > span {
-    width: 26px;
-    height: 26px;
   }
 
   .has-dock #panel-summary {
@@ -185,20 +154,11 @@
     transition: width 0.22s ease-out;
   }
 
-  .has-dock #rejected-button {
-    display: block;
-    font-weight: 700;
-  }
-
-  .has-dock #rejected-chip {
-    display: none;
-  }
-
   .has-dock .control-row {
     display: contents;
   }
 
-  /* ── 하단 바의 버튼 ── 고른 값은 글자로 알 수 있어 색을 바꾸지 않고, 주황은 공고 수에만 쓴다 */
+  /* ── 하단 바의 버튼 ── 고른 값은 글자로 알 수 있어 색을 바꾸지 않고, 주황은 공고 수와 열린 목록에만 쓴다 */
 
   .has-dock .dock-item {
     position: relative;
@@ -288,7 +248,7 @@
   }
 
   /* 숫자가 길어져도 자리가 바뀌지 않게 왼쪽 끝을 아이콘에 맞추고 오른쪽으로만 늘린다 */
-  .has-dock #primary-action[data-badge]::before {
+  .has-dock #dock [data-badge]::before {
     content: attr(data-badge);
     position: absolute;
     top: 0;
@@ -305,6 +265,17 @@
     letter-spacing: -0.02em;
     line-height: 17px;
     text-align: center;
+  }
+
+  /* 확인할 공고 수와 구분한다 */
+  .has-dock #dock #answered-button::before {
+    background: var(--color-text);
+    color: var(--color-surface);
+  }
+
+  /* 후보나 보류가 지도에서 빠져 상태를 확인해야 한다 */
+  .has-dock #dock #answered-button.needs-check::before {
+    background: var(--color-urgent);
   }
 
   .has-dock #primary-action::after {
@@ -324,76 +295,18 @@
     display: none;
   }
 
-  .has-dock:not(.searching) #filter-chips.open {
-    position: fixed;
-    right: var(--map-right);
-    bottom: calc(var(--edge-bottom) + var(--dock-height) + 8px);
-    left: var(--edge-left);
-    display: flex;
-    justify-self: stretch;
-    gap: 4px;
-    max-width: var(--dock-width);
-    margin: 0 auto;
-    padding: 38px 10px 10px;
-    border-radius: var(--radius-sheet);
-    background: var(--color-surface);
-    box-shadow: 0 6px 22px var(--color-shadow);
-  }
-
-  .has-dock #filter-chips:focus {
-    outline: none;
-  }
-
-  .has-dock #filter-chips .chip:not(.selected) {
-    background: var(--color-surface-soft);
-  }
-
-  /* 한 줄에 모두 놓는다. 고른 값이 길면 그 칩만 줄인다 */
-  .has-dock #filter-chips .chip {
-    flex: 1 0 auto;
-    justify-content: center;
-    gap: 3px;
-    padding: 0 4px;
-    box-shadow: none;
-  }
-
-  .has-dock #filter-chips .chip.selected {
-    flex-shrink: 1;
-    min-width: 40px;
-    padding: 0 6px;
-  }
-
-  .has-dock #filter-chips .chip.selected > svg {
-    display: none;
-  }
-
-  .has-dock #filter-chips .chip span {
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-
-  .has-dock .chip-caption {
-    position: absolute;
-    top: 12px;
-    left: 14px;
-    padding: 0;
-    background: none;
-  }
-
   /* 선택지가 안내와 겹쳐 보이지 않게 한다. 달라진 마리 수는 화면 낭독기로 계속 알린다 */
   .has-dock:has(.open:not(#more-items)) #panel-summary {
     opacity: 0;
     pointer-events: none;
   }
 
-  .has-dock:has(.open:not(#more-items)) #marked-notices,
-  .has-dock:has(.open:not(#more-items)) #rejected-button,
   .has-dock:has(.open:not(#more-items)) #secondary-action {
     visibility: hidden;
   }
 
   /*
-   * 알림을 안내 자리에 띄우는 동안 안내는 비치지 않게 하고, 후보와 보류 버튼은 윗줄로 올린다.
+   * 알림을 안내 자리에 띄우는 동안 안내는 비치지 않게 하고, 그 옆의 버튼은 윗줄로 올린다.
    * 안내는 화면 낭독기로 계속 알린다.
    */
   .has-dock:not(.sheet-open):has(#toast:not([hidden])) #panel-summary {
@@ -404,11 +317,5 @@
 
   .has-dock:not(.sheet-open):has(#toast:not([hidden])) #secondary-action {
     order: -1;
-  }
-
-  /* 특징은 이어서 고르므로 알림이 선택지를 가리지 않게 한다 */
-  #app.has-dock:has(#filter-chips.open) #toast {
-    top: calc(var(--edge-top) + var(--search-height) + 12px);
-    bottom: auto;
   }
 }

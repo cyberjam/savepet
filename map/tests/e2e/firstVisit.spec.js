@@ -23,11 +23,14 @@ test('검색한 뒤와 같은 하단 바에 반경 대신 위치 버튼을 두�
     page
       .locator('#dock button:visible')
       .evaluateAll((nodes) => nodes.map(({ id }) => id));
-  const others = ['species-toggle', 'lost-day', 'features-toggle'];
+  const others = [
+    'species-toggle',
+    'lost-day',
+    'primary-action',
+    'answered-button',
+  ];
   const expectDock = async (third) =>
-    expect(await readDock()).toEqual(
-      [...others, 'primary-action'].toSpliced(2, 0, third),
-    );
+    expect(await readDock()).toEqual(others.toSpliced(2, 0, third));
   await expectDock('place-button');
   await expect(page.locator('#species-toggle')).toHaveText('전체');
   await expect(page.locator('#place-button')).toHaveText('위치');
@@ -60,21 +63,6 @@ test('종류 버튼을 누를 때마다 전체 공고를 강아지, 고양이, �
   await toggle.click();
   await expect(map.title).toHaveText('보호 중인 동물');
   expect(await map.readCount()).toBe(total);
-});
-
-test('색상을 고르면 칩을 강조하고 공고를 거른다', async ({ map, page }) => {
-  const totalCount = await map.count.innerText();
-  await map.openPopover('filter-chips');
-  const colorSelect = page.getByRole('combobox', { name: '색상' });
-  const chip = page.locator('.chip', { has: colorSelect });
-  const plainBackground = await chip.evaluate(
-    (node) => getComputedStyle(node).backgroundColor,
-  );
-
-  await colorSelect.selectOption({ index: 1 });
-  await expect(map.count).not.toHaveText(totalCount);
-  await expect(chip).not.toHaveCSS('background-color', plainBackground);
-  await expect(page.locator('#features-toggle')).toHaveText('1개');
 });
 
 test('지도 정보에서 비공식 서비스라는 점과 개인정보 처리를 안내한다', async ({

@@ -10,11 +10,8 @@ test('실종 위치를 지정하면 하단 바에서 조건을 고르고, 다른
   await map.searchPlace(CROWDED_TOWN);
   await page.locator('#lost-day').click();
   await expect(map.lostDayChoices).toBeVisible();
-  await page.locator('#features-toggle').click();
-  await expect(map.lostDayChoices).toBeHidden();
-  await expect(page.getByLabel('색상')).toBeVisible();
   await page.touchscreen.tap(60, 200);
-  await expect(page.getByLabel('색상')).toBeHidden();
+  await expect(map.lostDayChoices).toBeHidden();
   await expect(map.sheet).toBeHidden();
 });
 
@@ -50,21 +47,6 @@ test('하단 바의 공고 버튼은 마리 수를 배지로 보여 준다', asy
   await expect(map.nextButton).toHaveAccessibleName(
     `공고 목록 보기, ${count}마리`,
   );
-});
-
-test('특징을 고르면 알림이 뜬 채로 다른 특징을 이어서 고를 수 있다', async ({
-  map,
-  page,
-}) => {
-  await map.searchPlace(CROWDED_TOWN);
-  await map.openPopover('filter-chips');
-  await page.getByLabel('색상').selectOption({ label: '흰색' });
-  await expect(map.toast).toBeVisible();
-  expect((await map.toast.boundingBox()).height).toBeLessThan(60);
-  await page.getByLabel('크기').click({ trial: true });
-  await page.getByLabel('색상').click({ trial: true });
-  await page.getByLabel('성별').selectOption('female');
-  await expect(page.locator('#features-toggle')).toHaveText('2개');
 });
 
 test('지도 정보를 닫으면 초점이 더보기 버튼으로 돌아온다', async ({
@@ -145,7 +127,8 @@ test('보류한 공고는 실종 조건을 바꿔도 다시 볼 수 있다', asy
   await map.answer('보류');
   await map.closeSheet();
   await page.getByRole('button', { name: '실종 위치 초기화' }).click();
-  await page.getByRole('button', { name: '보류한 1마리 다시 보기' }).click();
+  await map.openAnswered();
+  await map.tiles.first().click();
   await expect(map.sheetTitle).toContainText('보류 목록');
 });
 

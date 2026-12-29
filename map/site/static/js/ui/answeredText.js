@@ -1,7 +1,7 @@
-/** 우리 아이 후보와 보류 공고를 다시 볼 때 쓰는 문구 */
+/** 응답한 공고를 다시 볼 때 쓰는 문구 */
 import { VERDICT } from '../domain/verdict.js';
 
-export const MARKED_TEXT = {
+export const ANSWERED_TEXT = {
   [VERDICT.CANDIDATE]: {
     reviewTitle: '우리 아이 후보',
     vanishedTitle: '지도에서 빠진 우리 아이 후보',
@@ -14,4 +14,5 @@ export const MARKED_TEXT = {
     protectedLabel: '보호 중인 보류 공고',
     removedMessage: '보류 목록에서 지웠어요',
   },
+  [VERDICT.REJECTED]: { reviewTitle: '제외 목록' },
 };

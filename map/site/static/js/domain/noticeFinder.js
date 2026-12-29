@@ -1,5 +1,5 @@
 import { LARGEST_RADIUS_KM } from '../config.js';
-import { matchesAppearance, similarity } from './appearance.js';
+import { isSimilar, similarity } from './appearance.js';
 import { daysBetween } from './dates.js';
 import { toFingerprint } from './fingerprint.js';
 import { countsAsAfterLoss } from './foundDay.js';
@@ -20,8 +20,10 @@ const isSameDistrict = (noticeDistrict, placeDistrict) => {
   return noticeDistrict === placeDistrict || noticeDistrict === province;
 };
 
+/** 사진 목록에서 나눈 '비슷한 공고'와 '그 외'의 순서와 같게 한다(searchedList.js) */
 const compareReviewItems = (a, b) =>
   Number(b.isNew) - Number(a.isNew) ||
+  Number(b.isSimilar) - Number(a.isSimilar) ||
   b.likeness - a.likeness ||
   a.reachKm - b.reachKm;
 
@@ -54,15 +56,9 @@ export class NoticeFinder {
     return isSpecies && this.#isFoundAfterLoss(notice);
   }
 
-  /**
-   * 지도에 표시할 공고.
-   * 외형 조건은 전체 보기에서만 필터로 쓴다. 보호소 표기에 오기가 있어,
-   * 실종 위치를 지정한 뒤에는 제외하지 않고 정렬에만 반영한다.
-   */
+  /** 지도에 표시할 공고인지 */
   isListed(notice) {
-    if (this.#isRejected(notice) || !this.matchesSearch(notice)) return false;
-    const { place, appearance } = this.#state;
-    return place !== null || matchesAppearance(notice, appearance);
+    return !this.#isRejected(notice) && this.matchesSearch(notice);
   }
 
   listed() {
@@ -106,16 +102,11 @@ export class NoticeFinder {
    * 실종 위치를 지정하기 전에는 전국의 공고를 최신순으로 보여 준다
    */
   browsable() {
-    const { place, appearance } = this.#state;
     const { notices } = this.#catalog;
-    if (place) {
+    if (this.#state.place) {
       return this.#sortForReview(notices.filter((it) => this.isRelevant(it)));
     }
-    return notices
-      .filter(
-        (it) => this.matchesSearch(it) && matchesAppearance(it, appearance),
-      )
-      .sort(compareNewest);
+    return notices.filter((it) => this.matchesSearch(it)).sort(compareNewest);
   }
 
   /** 공고의 순서를 정하는 실종 조건의 지문. 조건을 구별할 수만 있으면 되므로 원문은 저장하지 않는다 */
@@ -162,11 +153,12 @@ export class NoticeFinder {
     return idsAnswered(this.#state.verdicts, verdict).length;
   }
 
-  /** 그 응답을 한 보호 중인 공고. 조건을 바꿔도 찾을 수 있게 검색 범위와 무관하게 전부 */
+  /** 그 응답을 한 보호 중인 공고. 최근에 응답한 것부터, 조건을 바꿔도 찾을 수 있게 검색 범위와 무관하게 전부 */
   answeredWith(verdict) {
-    return this.#catalog.notices.filter(
-      (notice) => this.verdictOf(notice) === verdict,
-    );
+    return idsAnswered(this.#state.verdicts, verdict)
+      .reverse()
+      .map((id) => this.#catalog.find(id))
+      .filter(Boolean);
   }
 
   /**
@@ -180,12 +172,9 @@ export class NoticeFinder {
       .map((id) => ({ id, ...candidateDetails[id] }));
   }
 
-  /** '우리 아이 아니에요'로 제외한 공고. 잘못 누른 공고를 찾기 쉽게 최근에 제외한 것부터 */
-  rejected() {
-    return idsAnswered(this.#state.verdicts, VERDICT.REJECTED)
-      .reverse()
-      .map((id) => this.#catalog.find(id))
-      .filter(Boolean);
+  /** 사용자가 고른 외형과 어긋나지 않는 공고인지 */
+  isSimilar(notice) {
+    return isSimilar(notice, this.#state.appearance);
   }
 
   similarityOf(notice) {
@@ -253,6 +242,7 @@ export class NoticeFinder {
     return {
       notice,
       isNew: this.isNew(notice),
+      isSimilar: this.isSimilar(notice),
       likeness: this.#likeness(notice),
       reachKm: this.#reachKm(notice),
     };

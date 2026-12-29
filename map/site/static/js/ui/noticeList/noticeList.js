@@ -2,17 +2,19 @@ import { formatNumber } from '../../domain/korean.js';
 import { button, element, setChildren } from '../dom.js';
 import { icon } from '../icons.js';
 import { isPageZoomed } from '../pageZoom.js';
-import { summarizeNearby } from '../panel/statusText.js';
 import { listenToPullDown } from '../sheet/pullDown.js';
+import { AnsweredList } from './answeredList.js';
 import { blockCoveredMap } from './coveredMap.js';
-import {
-  describeList,
-  describeOrder,
-  describeRemaining,
-  describeReview,
-} from './listText.js';
+import { FeatureRow } from './featureRow.js';
+import { LIST } from './listKind.js';
 import { NoticeTile } from './noticeTile.js';
 import { PhotoGrid } from './photoGrid.js';
+import { SearchedList } from './searchedList.js';
+
+const CONTENT = {
+  [LIST.SEARCHED]: SearchedList,
+  [LIST.ANSWERED]: AnsweredList,
+};
 
 const createIconButton = (label, iconName, onClick) => {
   const node = button('icon-button', icon(iconName, 22), onClick);
@@ -20,8 +22,11 @@ const createIconButton = (label, iconName, onClick) => {
   return node;
 };
 
+const hasContent = ({ heading, notices }) =>
+  heading !== null || notices.length > 0;
+
 /**
- * 조건에 맞는 공고를 사진으로 훑어보는 목록. 사진을 누르면 그 위에 카드가 열리고, 닫으면 보던 자리로 돌아온다.
+ * 실종 조건에 맞거나 응답한 공고를 사진으로 훑어보는 목록. 사진을 누르면 그 위에 카드가 열리고, 닫으면 보던 자리로 돌아온다.
  * 휴대폰에서는 지도를 덮고, 넓은 화면에서는 카드처럼 오른쪽에 뜬다(noticeList.css).
  */
 export class NoticeList {
@@ -41,18 +46,21 @@ export class NoticeList {
 
   #grid;
 
-  #empty = element('p', 'list-empty', '조건에 맞는 공고가 없어요');
+  #featureRow;
 
-  #notices = [];
+  #empty = element('p', 'list-empty');
 
-  /** 만든 사진(NoticeTile). 순번은 #notices 와 같다 */
+  /** LIST 의 값 */
+  #kind = LIST.SEARCHED;
+
+  /** 보여 주고 있는 SearchedList 나 AnsweredList. 아직 만들지 않았으면 null */
+  #content = null;
+
+  /** 마지막으로 그렸을 때의 실종 조건 */
+  #searchKey;
+
+  /** 만든 사진(NoticeTile). 순번은 #content.notices 와 같다 */
   #tiles = [];
-
-  /** 목록을 만들 때 맨 앞에 모아 둔 신규 공고의 수 */
-  #newCount = 0;
-
-  /** 목록을 만들 때의 실종 조건. 그대로면 응답해도 순서를 바꾸지 않는다 */
-  #searchKey = null;
 
   /** 뒤로 가기로 닫는 화면의 등록을 취소하는 함수. 열려 있지 않으면 null */
   #releaseBack = null;
@@ -64,7 +72,8 @@ export class NoticeList {
   constructor(app) {
     this.#app = app;
     this.#header = this.#createHeader();
-    this.#scroller.append(this.#header, this.#empty);
+    this.#featureRow = new FeatureRow(app);
+    this.#scroller.append(this.#header, this.#featureRow.node, this.#empty);
     this.#grid = new PhotoGrid(this.#scroller, (notice, index) =>
       this.#createTile(notice, index),
     );
@@ -81,17 +90,25 @@ export class NoticeList {
     return !this.#node.hidden;
   }
 
-  open() {
-    if (this.isOpen) return;
-    this.#releaseBack = this.#app.backButton.open(() => this.close());
-    this.#returnFocusTo = document.activeElement;
-    this.#root.classList.add('list-open');
-    this.#node.hidden = false;
-    this.#searchKey = null;
+  /** 그 종류의 목록이 열려 있는지 */
+  isShowing(kind) {
+    return this.isOpen && this.#kind === kind;
+  }
+
+  /** @param {string} kind  LIST 의 값. 다른 목록이 열려 있으면 바꾼다 */
+  open(kind) {
+    if (this.isShowing(kind)) return;
+    const { activeElement } = document;
+    if (!this.#node.contains(activeElement)) {
+      this.#returnFocusTo = activeElement;
+    }
+    const isSwitched = this.isOpen;
+    if (!isSwitched) this.#show();
+    this.#setKind(kind);
     this.render();
     this.#app.doubleTapGuard.start();
     this.focus();
-    if (this.#isBesideMap) this.#app.mapView.refitUnmoved();
+    if (!isSwitched && this.#isBesideMap) this.#app.mapView.refitUnmoved();
   }
 
   close() {
@@ -111,16 +128,12 @@ export class NoticeList {
     this.#heading.focus({ preventScroll: true });
   }
 
-  /** 실종 조건이 바뀌었으면 처음부터 다시 보여 주고, 아니면 응답과 신규 표시만 바꾼다 */
+  /** 보여 줄 공고가 달라졌으면 사진을 다시 만들고, 아니면 응답과 신규 표시만 바꾼다 */
   render() {
     if (!this.isOpen) return;
-    const { searchKey } = this.#app.finder;
-    if (searchKey === this.#searchKey) {
-      this.#tiles.forEach((tile) => tile.render());
-    } else {
-      this.#searchKey = searchKey;
-      this.#rebuild();
-    }
+    this.#followSearch();
+    if (!this.#content || this.#content.isOutdated) this.#rebuild();
+    else this.#tiles.forEach((tile) => tile.render());
     this.#renderHeader();
   }
 
@@ -129,8 +142,9 @@ export class NoticeList {
    * @returns {HTMLElement|null}  그 공고의 사진. 목록에 없으면 null
    */
   reveal(notice) {
-    const index = this.#notices.indexOf(notice);
-    if (!this.isOpen || index < 0) return null;
+    if (!this.isOpen) return null;
+    const index = this.#content.notices.indexOf(notice);
+    if (index < 0) return null;
     const tile = this.#grid.tileAt(index);
     if (!this.#isInView(tile)) tile.scrollIntoView({ block: 'center' });
     return tile;
@@ -147,24 +161,50 @@ export class NoticeList {
     return isScrolled || isPageZoomed() ? null : this.#node;
   }
 
+  #show() {
+    this.#releaseBack = this.#app.backButton.open(() => this.close());
+    this.#root.classList.add('list-open');
+    this.#node.hidden = false;
+    this.#searchKey = this.#app.finder.searchKey;
+  }
+
+  #setKind(kind) {
+    this.#kind = kind;
+    this.#root.dataset.list = kind;
+    this.#content = null;
+  }
+
+  /** 응답한 공고를 보다가 실종 조건을 바꾸면, 그 조건에 맞는 공고를 보여 준다 */
+  #followSearch() {
+    const { searchKey } = this.#app.finder;
+    const isChanged = searchKey !== this.#searchKey;
+    this.#searchKey = searchKey;
+    if (isChanged) this.#setKind(LIST.SEARCHED);
+  }
+
+  /** 응답을 바꿔 묶음만 달라졌으면 보던 자리를 유지한다 */
   #rebuild() {
-    const { finder } = this.#app;
-    this.#notices = finder.browsable();
-    this.#newCount = this.#notices.filter((it) => finder.isNew(it)).length;
-    // 보던 사진이 없어지므로 초점을 제목으로 옮긴다
-    if (this.#scroller.contains(document.activeElement)) this.focus();
+    const isSameList = this.#content !== null;
+    this.#content = new CONTENT[this.#kind](this.#app);
+    this.#moveFocusFromTiles();
     this.#tiles = [];
-    this.#grid.show(this.#notices);
-    this.#empty.hidden = this.#notices.length > 0;
+    this.#grid.show(this.#content.sections, isSameList);
+    this.#empty.hidden = this.#content.sections.some(hasContent);
+    this.#empty.textContent = this.#content.emptyText;
+  }
+
+  /** 보던 사진이 없어지므로 초점과, 카드를 닫으면 초점이 돌아올 곳을 제목으로 옮긴다 */
+  #moveFocusFromTiles() {
+    if (this.#grid.hasFocus) this.focus();
+    if (this.#app.sheet.isOpen) this.#app.sheet.returnFocusTo(this.#heading);
   }
 
   #createTile(notice, index) {
-    const tile = new NoticeTile(this.#app, notice, () =>
-      this.#app.openListed(this.#notices, {
-        startIndex: index,
-        newCount: this.#newCount,
-      }),
-    );
+    const { showsVerdict } = this.#content;
+    const tile = new NoticeTile(this.#app, notice, {
+      showsVerdict,
+      onSelect: () => this.#content.open(index),
+    });
     this.#tiles.push(tile);
     return tile.node;
   }
@@ -203,35 +243,15 @@ export class NoticeList {
   }
 
   #renderHeader() {
-    const { state } = this.#app;
+    const { title, count, note, hasFeatures } = this.#content;
     setChildren(
       this.#heading,
-      describeList(state),
-      ' ',
-      element('b', '', formatNumber(this.#notices.length)),
+      title,
+      ...(count === null ? [] : [' ', element('b', '', formatNumber(count))]),
     );
-    const { text, action } = state.place
-      ? this.#describeNext()
-      : {
-          text: '위치를 지정하면 거리순',
-          action: button('', '위치 지정', () => this.#app.searchBox.focus()),
-        };
-    setChildren(
-      this.#note,
-      element('span', '', `${describeOrder(state)} · ${text}`),
-      action,
-    );
-  }
-
-  /** 남은 공고 수와, 이어서 할 일의 버튼 */
-  #describeNext() {
-    const nearby = summarizeNearby(this.#app);
-    const text = describeRemaining(nearby.unansweredCount);
-    const action =
-      nearby.unansweredCount > 0
-        ? button('', describeReview(nearby), () => this.#app.openNearby())
-        : button('', '보호소 연락처', () => this.#app.openGuide());
-    return { text, action };
+    setChildren(this.#note, element('span', '', note.text), note.action);
+    this.#featureRow.node.hidden = !hasFeatures;
+    if (hasFeatures) this.#featureRow.render();
   }
 
   /** 위에 카드나 대화상자가 떠 있으면 그것부터 닫는다. 그래서 Sheet 보다 먼저 만들어야 한다 */

@@ -67,19 +67,6 @@ const EXACT_LOCATION_KM = 0.6;
 const VAGUE_LOCATION_KM = 2.5;
 
 const UNKNOWN_BREED = '기타';
-const VAGUE_BREED = /믹스|기타|한국 고양이/;
-
-/** 품종을 특정하지 않은 이름인지. 보호소는 품종을 모르면 대개 이렇게 적는다 */
-export const isVagueBreed = (breed) => VAGUE_BREED.test(breed);
-
-/** 보호소마다 다르게 적는 품종 이름을 하나로 묶는다 */
-const BREED_FAMILIES = [
-  { pattern: /푸들/, family: '푸들' },
-  { pattern: /리트리버/, family: '리트리버' },
-  { pattern: /^(한국 고양이|믹스묘|코숏|숏헤어)/, family: '한국 고양이·믹스' },
-  { pattern: /^진도/, family: '진도견' },
-  { pattern: /^웰시/, family: '웰시코기' },
-];
 
 /** 보호 중인 공고(ProtectedNotice)와 보호가 끝난 공고(ClosedNotice)의 공통 부분 */
 export class Notice {
@@ -101,24 +88,12 @@ export class Notice {
       : this.breed;
   }
 
-  get breedFamily() {
-    const match = BREED_FAMILIES.find(({ pattern }) =>
-      pattern.test(this.breed),
-    );
-    return match ? match.family : this.breed;
-  }
-
   /** '믹스견 · 갈색 · 수컷 · 4.5kg' */
   get summary() {
     const weight = this.weightKg === null ? '' : `${this.weightKg}kg`;
     return [this.breedLabel, this.color, SEX_LABEL[this.sex], weight]
       .filter(Boolean)
       .join(' · ');
-  }
-
-  /** 보호소가 품종을 특정하지 않은 공고 */
-  get hasVagueBreed() {
-    return isVagueBreed(this.breed);
   }
 
   /** 상세 위치를 찾아 발견 장소에 표시한 공고 */

@@ -84,6 +84,10 @@ html:has(.list-open) {
   }
 }
 
+.list-note span {
+  text-wrap: balance;
+}
+
 .list-note {
   display: flex;
   align-items: center;
@@ -117,6 +121,127 @@ html:has(.list-open) {
   padding: 48px 16px;
   color: var(--color-text-soft);
   text-align: center;
+  text-wrap: balance;
+}
+
+/* ── 우리 아이 특징 ── */
+
+.feature-row,
+.color-dots {
+  display: flex;
+  align-items: center;
+}
+
+.feature-row {
+  gap: 6px;
+  padding: 0 16px 10px;
+}
+
+/* 점은 30px 로 보이고, 누르는 자리는 점 사이의 빈 곳까지 넓힌다. 좁으면 글자가 잘리지 않게 점 사이를 줄인다 */
+.color-dot {
+  display: grid;
+  flex: 0 1 36px;
+  place-items: center;
+  min-width: 32px;
+  height: var(--touch-target);
+}
+
+.color-dots {
+  flex: 0 1 auto;
+  min-width: 0;
+  margin-left: -3px;
+}
+
+.color-dot::before {
+  content: '';
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--dot);
+  box-shadow: inset 0 0 0 1px rgba(128, 118, 100, 0.55);
+}
+
+.color-dot[aria-pressed='true']::before {
+  width: 26px;
+  height: 26px;
+  box-shadow:
+    0 0 0 2.5px var(--color-surface),
+    0 0 0 5px var(--color-accent);
+}
+
+[name='color-white'] {
+  --dot: #f4efe6;
+}
+
+[name='color-black'] {
+  --dot: #15130f;
+}
+
+[name='color-brown'] {
+  --dot: linear-gradient(135deg, #7a4a22 0 34%, #d79a45 34% 67%, #f1dfb8 67%);
+}
+
+[name='color-gray'] {
+  --dot: #8d8f93;
+}
+
+[name='color-striped'] {
+  --dot: repeating-linear-gradient(115deg, #a8743d 0 4px, #4a2f18 4px 7px);
+}
+
+[name='color-calico'] {
+  --dot: conic-gradient(
+    from 30deg,
+    #f4efe6 0 34%,
+    #1b1814 34% 66%,
+    #cf8436 66%
+  );
+}
+
+.feature {
+  position: relative;
+  flex: 1 0 auto;
+  max-width: 120px;
+  height: 36px;
+  padding: 0 6px;
+  border-radius: var(--radius-pill);
+  background: var(--color-surface-soft);
+  font-size: var(--text-label);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+@media (max-width: 339px) {
+  .color-dot {
+    min-width: 28px;
+  }
+
+  .color-dot::before {
+    width: 25px;
+    height: 25px;
+  }
+
+  .color-dot[aria-pressed='true']::before {
+    width: 21px;
+    height: 21px;
+  }
+
+  .feature {
+    padding: 0 4px;
+    font-size: var(--text-pill);
+  }
+}
+
+/* 얇게 보여도 누르기 쉽게 위아래로 넓힌다 */
+.feature::after {
+  content: '';
+  position: absolute;
+  inset: -4px 0;
+}
+
+.feature.selected {
+  background: var(--color-accent-wash);
+  color: var(--color-accent-text);
 }
 
 /* ── 사진 ── */
@@ -127,6 +252,40 @@ html:has(.list-open) {
   display: grid;
   grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
   gap: var(--tile-gap);
+}
+
+/* 묶음의 제목 */
+.list-section {
+  display: flex;
+  flex-wrap: wrap;
+  grid-column: 1 / -1;
+  align-items: baseline;
+  gap: 2px 8px;
+  padding: 12px 16px 8px;
+  font-size: var(--text-body);
+  font-weight: 700;
+}
+
+.list-section h3 {
+  flex: 1;
+  font: inherit;
+}
+
+.list-section small {
+  color: var(--color-text-soft);
+  font-size: var(--text-pill);
+  font-weight: 500;
+}
+
+/* 지도에서 빠진 공고 */
+.list-section button {
+  min-height: 32px;
+  padding: 0 12px;
+  border-radius: var(--radius-pill);
+  background: var(--color-accent-wash);
+  color: var(--color-accent-text);
+  font-size: var(--text-pill);
+  font-weight: 700;
 }
 
 .tile {
@@ -213,19 +372,14 @@ html:has(.list-open) {
   }
 
   .list-open #panel-summary,
-  .list-open #marked-notices,
-  .list-open #rejected-button,
   .list-open #secondary-action,
   .list-open #update-button {
     visibility: hidden;
   }
 
-  .list-open #marked-notices button {
-    pointer-events: none;
-  }
-
   /* 다시 누르면 닫힌다 */
-  .list-open #primary-action:not(.opens-guide) {
+  .list-open[data-list='searched'] #primary-action:not(.opens-guide),
+  .list-open[data-list='answered'] #answered-button {
     background: var(--color-accent-wash);
   }
 }

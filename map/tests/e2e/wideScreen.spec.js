@@ -50,7 +50,6 @@ test('카드를 열면 하단 바와 검색창이 남은 지도의 가운데로 
   expect(middleOf(dock)).toBeCloseTo(sheet.x / 2, 0);
   expect(middleOf(search)).toBeCloseTo(sheet.x / 2, 0);
   expect(dock.x + dock.width).toBeLessThan(sheet.x);
-  await expect(page.locator('#filter-chips')).toBeHidden();
 });
 
 test('검색 결과를 검색창 바로 아래에 맞춘다', async ({ map, page }) => {
@@ -122,10 +121,10 @@ test('카드를 연 채 선택지를 띄우고 Escape 를 누르면 선택지만
 }) => {
   await map.searchPlace(CROWDED_TOWN);
   await map.startReview();
-  await map.openPopover('filter-chips');
-  await expect(page.locator('#filter-chips')).toBeVisible();
+  await map.openPopover('lost-day-choices');
+  await expect(map.lostDayChoices).toBeVisible();
   await page.keyboard.press('Escape');
-  await expect(page.locator('#filter-chips')).toBeHidden();
+  await expect(map.lostDayChoices).toBeHidden();
   await expect(map.sheet).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(map.sheet).toBeHidden();
