@@ -17,6 +17,64 @@ test('동 이름으로 실종 위치를 지정하면 주변 공고를 보여 준
   await expect(page.locator('.lost-marker')).toBeVisible();
 });
 
+test('시·군·구로 검색하면 경계에서 잰 범위를 그리고 정확한 위치를 권한다', async ({
+  map,
+  page,
+}) => {
+  await map.searchPlace('서초구');
+  await expect(map.title).toHaveText(/^서초구 및 반경 \d+km$/);
+  await expect(map.toast).toContainText('동·역 이름으로 검색하면');
+  await expect(page.locator('path.search-border')).toBeVisible();
+  await expect(page.locator('.lost-marker')).toHaveCount(0);
+
+  await map.selectRadius(3);
+  const narrow = await map.readSearchAreaWidth();
+  const border = await page.locator('path.search-border').boundingBox();
+  expect(narrow).toBeGreaterThan(border.width);
+
+  // 저장된 조건으로 다시 열어도 같은 범위를 그린다
+  await map.reload();
+  await expect(page.locator('path.search-border')).toBeVisible();
+});
+
+test('범위를 늦게 받는 동안 취소한 시·군·구는 나중에도 지정하지 않는다', async ({
+  map,
+  page,
+}) => {
+  let sendArea;
+  const isReleased = new Promise((resolve) => {
+    sendArea = resolve;
+  });
+  await page.route('**/base/areas/**', async (route) => {
+    await isReleased;
+    await route.continue();
+  });
+  await map.searchPlace(CROWDED_TOWN);
+  await map.searchInput.fill('서초구');
+  const response = page.waitForResponse('**/base/areas/**');
+  await map.searchResults.first().click();
+  await expect(map.searchInput).toHaveValue('서초구 (서울)');
+  await page.locator('#clear-place').click();
+  await expect(map.toast).toContainText('실종 위치를 초기화했어요');
+
+  sendArea();
+  await response;
+  await expect(map.toast).toContainText('실종 위치를 초기화했어요');
+  await expect(page.locator('path.search-area')).toHaveCount(0);
+});
+
+test.describe('시·군·구의 범위를 받지 못하면', () => {
+  test.use({ failsOnProblem: false });
+
+  test('중심에서 반경을 잰 원을 그린다', async ({ map, page }) => {
+    await page.route('**/base/areas/**', (route) => route.abort());
+    await map.searchPlace('서초구');
+    await expect(page.locator('path.search-area')).toBeVisible();
+    await expect(page.locator('path.search-border')).toHaveCount(0);
+    await expect(page.locator('.lost-marker')).toBeVisible();
+  });
+});
+
 test('찾을 수 없는 이름이면 다시 입력하도록 안내한다', async ({ map }) => {
   await map.searchInput.fill('없는지명');
   await expect(map.resultList).toContainText('검색 결과가 없어요');

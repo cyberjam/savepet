@@ -42,8 +42,7 @@ test('검색 범위 이름은 지명의 종류와 반경에 따라 달라진다'
   );
   assert.equal(
     describeArea(place('경기 고양시 덕양구', DISTRICT), 10),
-    '고양시 및 반경 10km',
+    '덕양구 및 반경 10km',
   );
-  assert.equal(describeArea(place('세종', DISTRICT), 5), '세종 전체');
-  assert.equal(describeArea(place('세종', DISTRICT), 10), '세종 및 반경 10km');
+  assert.equal(describeArea(place('세종', DISTRICT), 5), '세종 및 반경 5km');
 });

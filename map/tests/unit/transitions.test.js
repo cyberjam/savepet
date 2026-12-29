@@ -3,6 +3,8 @@ import { afterEach, beforeEach, mock, test } from 'node:test';
 
 import { NO_APPEARANCE } from '../../site/static/js/domain/appearance.js';
 import { NoticeFinder } from '../../site/static/js/domain/noticeFinder.js';
+import { PLACE_TYPE } from '../../site/static/js/domain/place.js';
+import { SearchAreas } from '../../site/static/js/domain/searchAreas.js';
 import { VERDICT } from '../../site/static/js/domain/verdict.js';
 import {
   fromShareHash,
@@ -55,6 +57,37 @@ const reopenLink = (state) => fromShareHash(toShareHash(createState(state)));
 
 beforeEach(freezeToday);
 afterEach(() => mock.timers.reset());
+
+test('범위를 받지 못하고 지정한 시·군·구는, 다음에 받아도 이전 공고가 신규로 바뀌지 않는다', async () => {
+  const mapo = { ...YEONNAM, name: '서울 마포구', type: PLACE_TYPE.DISTRICT };
+  const inBand = createRecord({ northKm: 32, district: '경기도 고양시' });
+  const outline = [
+    [126, 37],
+    [128, 37],
+    [128, 38],
+    [126, 38],
+  ];
+  const searchAreas = new SearchAreas(async () => ({
+    border: [outline],
+    outlines: { 3: [outline], 5: [outline], 10: [outline], 30: [outline] },
+  }));
+  const catalog = createCatalog([inBand], { searchAreas });
+  const newCountOf = (state) =>
+    new NoticeFinder(catalog, createState(state)).newOnes().length;
+
+  const saved = createState(selectPlace(catalog, createState(), mapo));
+  await searchAreas.load(mapo);
+  assert.equal(newCountOf(saved), 0);
+  // 다른 위치를 보고 돌아와도 같은 기준을 쓴다
+  const away = { ...saved, ...selectPlace(catalog, saved, THIRD_TOWN) };
+  const returned = { ...away, ...selectPlace(catalog, away, mapo) };
+  assert.equal(returned.isKnownFromBorder, false);
+  assert.equal(newCountOf(returned), 0);
+  assert.equal(
+    selectPlace(catalog, createState(), mapo).isKnownFromBorder,
+    true,
+  );
+});
 
 test('다음 방문에서 그사이 올라온 공고만 신규가 된다', () => {
   const { catalog, saved, added, newIdsAfter } = createNextVisit();

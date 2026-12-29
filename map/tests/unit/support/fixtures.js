@@ -4,6 +4,7 @@ import { NO_APPEARANCE } from '../../../site/static/js/domain/appearance.js';
 import { NoticeCatalog } from '../../../site/static/js/domain/noticeCatalog.js';
 import { PLACE_TYPE } from '../../../site/static/js/domain/place.js';
 import { RegionIndex } from '../../../site/static/js/domain/regionIndex.js';
+import { SearchAreas } from '../../../site/static/js/domain/searchAreas.js';
 import { createInitialState } from '../../../site/static/js/state/searchState.js';
 
 /** 테스트의 오늘: 한국 시간 2026-12-25 10:00 */
@@ -81,7 +82,7 @@ const LABELS = [
 ];
 const DISTRICTS = ['서울 마포구', '제주 제주시'];
 
-export const createCatalog = (records, { meta, more } = {}) =>
+export const createCatalog = (records, { meta, more, searchAreas } = {}) =>
   new NoticeCatalog({
     core: {
       meta: {
@@ -94,6 +95,7 @@ export const createCatalog = (records, { meta, more } = {}) =>
       notices: records,
     },
     regionIndex: new RegionIndex(LABELS, DISTRICTS),
+    searchAreas: searchAreas ?? new SearchAreas(),
     loadMoreRecords: async () => more ?? { closed: [], officialShelters: [] },
   });
 

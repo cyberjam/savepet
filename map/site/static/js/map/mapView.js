@@ -56,6 +56,10 @@ const COUNTRY_MAX_ZOOM = REGION_VIEW_MAX_ZOOM - 0.1;
 /** 지역 핀을 눌렀을 때의 줌. 이보다 낮으면 다시 지역별로 모이고, 높으면 어느 지역인지 알기 어렵다 */
 const REGION_ZOOM = { minZoom: REGION_VIEW_MAX_ZOOM, maxZoom: 11 };
 
+/** @param {Ring[]} rings  Ring 은 [경도, 위도]의 배열 */
+const boundsOf = (rings) =>
+  L.latLngBounds(rings.flat().map(([lng, lat]) => [lat, lng]));
+
 /** 버튼을 한 번 누르거나 지도를 더블 탭할 때 바뀌는 줌 */
 const ZOOM_STEP = 1;
 
@@ -157,14 +161,14 @@ export class MapView {
   }
 
   /**
-   * 검색 반경과 extraPoints 가 모두 보이게 맞춘다.
-   * @param {{ place: Place, radiusKm: number, extraPoints?: {lng, lat}[] }} area
+   * 검색 범위가 모두 보이게 맞춘다.
+   * @param {{ place: Place, radiusKm: number, searchArea: SearchArea|null }} search
    * @param {{ animate: boolean }} [motion]
    */
-  showSearchArea({ place, radiusKm, extraPoints = [] }, motion) {
-    const diameter = 2 * radiusKm * METERS_PER_KM;
-    const bounds = L.latLng(place).toBounds(diameter);
-    extraPoints.forEach((point) => bounds.extend(point));
+  showSearchArea({ place, radiusKm, searchArea }, motion) {
+    const bounds = searchArea
+      ? boundsOf(searchArea.outline(radiusKm))
+      : L.latLng(place).toBounds(2 * radiusKm * METERS_PER_KM);
     const padding = searchAreaPadding(this.#screen);
     const limits = { maxZoom: SEARCH_AREA_MAX_ZOOM };
     this.#fit(place, this.#viewFitting(bounds, padding, limits), motion);

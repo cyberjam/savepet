@@ -7,9 +7,10 @@
 | `geocoding_reference` | `ref/` | 지오코딩 기준 데이터. 발견 장소 문구를 좌표로 바꿀 때 조회하는 지명, 도로, 주소, 시설 |
 | `base_map_tiles` | `site/static/base/far.json`, `near/` | 지도 바탕의 물, 숲, 도로, 철도, 행정구역 경계. `near/` 에는 역과 마을 이름도 있다 |
 | `place_names` | `site/static/base/labels.json`, `places.json`, `regions.json` | 행정구역의 지도 글자, 실종 위치 검색에 쓰는 지명, 시·군·구 목록 |
+| `search_areas` | `site/static/base/areas/` | 시·군·구로 검색할 때의 검색 범위. 경계와, 경계에서 3·5·10·30km 넓힌 영역의 윤곽 |
 | `train_face_classifier` | `pipeline/models/human_face_classifier.onnx` | 사람 얼굴 분류 모델. 준비와 실행 방법은 파일 첫머리에 있다 |
 
-아래 내용은 `train_face_classifier` 를 뺀 세 도구에 해당합니다. 세 도구는 다음 모듈을 함께 씁니다.
+아래 내용은 `train_face_classifier` 를 뺀 네 도구에 해당합니다. 네 도구는 다음 모듈을 함께 씁니다.
 
 | 모듈 | 역할 |
 |---|---|
@@ -30,11 +31,13 @@ pip install -r tools/requirements.txt -r requirements-dev.txt
 python -m tools.geocoding_reference ~/map-sources
 python -m tools.base_map_tiles ~/map-sources
 python -m tools.place_names ~/map-sources
+python -m tools.search_areas
 ```
 
 - `~/map-sources` 는 원자료(약 140MB)를 받아 둘 폴더입니다. 저장소 밖에 둡니다. 이미 받은 파일은 다시 받지 않으므로, `sources.py` 의 열이나 조건을 고쳤으면 그 파일을 지우고 실행합니다.
-- 처음에는 내려받기를 포함해 세 도구에 5분 안팎이 걸립니다.
+- 처음에는 내려받기를 포함해 네 도구에 5분 안팎이 걸립니다.
 - `place_names` 는 `near/` 의 파일 목록을 `regions.json` 에 적으므로 `base_map_tiles` 다음에 실행합니다.
+- `search_areas` 는 원자료를 받지 않고 `ref/` 의 읍·면·동 경계를 쓰므로 `geocoding_reference` 다음에 실행합니다.
 - 결과는 저장소의 파일을 덮어씁니다. 다른 폴더에 쓰려면 `--output` 을 지정합니다. `base_map_tiles` 와 `place_names` 에는 같은 폴더를 지정합니다.
 
 ## 원자료
@@ -91,7 +94,7 @@ admdongkor README 의 '파일 버젼' 목록에서 `BOUNDARY_VERSION` 뒤에 추
 
 ### 3. 자료 다시 만들기
 
-`sources.py` 의 `BOUNDARY_VERSION` 과 `OVERTURE_RELEASE` 를 고치고 세 도구를 차례로 실행합니다. `place_names` 는 덮어쓸 `regions.json` 과 비교해 없어진 시·군·구와 새로 생긴 시·군·구를 출력합니다. 다시 실행하면 이미 바뀐 파일과 비교하므로 처음 출력한 목록을 남겨 둡니다. 표와 자료는 한 PR 에서 함께 바꿉니다. 이름이 어긋나면 `tests/unit/regionTables.test.js` 가 실패합니다.
+`sources.py` 의 `BOUNDARY_VERSION` 과 `OVERTURE_RELEASE` 를 고치고 네 도구를 차례로 실행합니다. `place_names` 는 덮어쓸 `regions.json` 과 비교해 없어진 시·군·구와 새로 생긴 시·군·구를 출력합니다. 다시 실행하면 이미 바뀐 파일과 비교하므로 처음 출력한 목록을 남겨 둡니다. 표와 자료는 한 PR 에서 함께 바꿉니다. 이름이 어긋나면 `tests/unit/regionTables.test.js` 가 실패합니다.
 
 ### 4. 시·군·구 별칭 수정
 

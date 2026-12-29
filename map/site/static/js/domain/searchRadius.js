@@ -10,7 +10,7 @@ const MAX_PLACE_SIZE_KM = 10;
 /** 고양이는 이동 거리가 짧아 이보다 멀리 자동으로 넓히지 않는다 */
 const MAX_CAT_RADIUS_KM = 10;
 
-/** 시·군·구는 거리와 무관하게 소속 공고를 모두 포함하므로 크기에 맞추지 않는다 */
+/** 시·군·구는 경계에서 반경을 재므로 크기에 맞추지 않는다 */
 const radiusToCover = (place) =>
   isDistrict(place)
     ? 0

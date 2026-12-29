@@ -6,11 +6,15 @@ import {
   loadCoreRecords,
   loadMoreRecords,
   loadNearTiles,
+  loadSearchArea,
 } from './data/loader.js';
 import { NoticeCatalog } from './domain/noticeCatalog.js';
+import { isSamePosition } from './domain/place.js';
 import { RegionIndex } from './domain/regionIndex.js';
+import { SearchAreas } from './domain/searchAreas.js';
 import { isWide } from './map/visibleArea.js';
 import { Metrics } from './state/metrics.js';
+import { fromShareHash } from './state/shareLink.js';
 import { Store } from './state/store.js';
 import { addToHomeScreenWithAddress } from './ui/homeScreen.js';
 
@@ -39,12 +43,28 @@ const loadAll = async () => {
   return { buildInfo, core, labels, far, regions };
 };
 
-const createApp = ({ buildInfo, core, labels, far, regions }) =>
-  new App({
-    store: new Store(),
+/** 저장된 실종 위치나 링크의 위치가 시·군·구면, 첫 화면부터 그 범위를 보여 줄 수 있게 함께 받는다 */
+const loadFirstAreas = async (store) => {
+  const searchAreas = new SearchAreas(loadSearchArea);
+  const savedPlace = store.state.place;
+  const linkedPlace = fromShareHash(window.location.hash)?.place;
+  const isLinkedElsewhere =
+    linkedPlace && !isSamePosition(savedPlace, linkedPlace);
+  await Promise.all([
+    searchAreas.load(savedPlace),
+    isLinkedElsewhere && searchAreas.load(linkedPlace),
+  ]);
+  return searchAreas;
+};
+
+const createApp = ({ store, searchAreas, records }) => {
+  const { buildInfo, core, labels, far, regions } = records;
+  return new App({
+    store,
     catalog: new NoticeCatalog({
       core,
       regionIndex: new RegionIndex(labels, regions.districts),
+      searchAreas,
       loadMoreRecords: () => loadMoreRecords(buildInfo),
     }),
     buildInfo,
@@ -54,6 +74,7 @@ const createApp = ({ buildInfo, core, labels, far, regions }) =>
     }),
     baseMap: { labels, far, regions, loadNear: loadNearTiles },
   });
+};
 
 const foldMapCreditLater = () => {
   if (isWide({ width: window.innerWidth, height: window.innerHeight })) return;
@@ -64,7 +85,12 @@ const foldMapCreditLater = () => {
 
 /** 자료를 받아 화면을 만들고 로딩 화면을 닫는다 */
 export const startApp = async () => {
-  const app = createApp(await loadAll());
+  const store = new Store();
+  const [records, searchAreas] = await Promise.all([
+    loadAll(),
+    loadFirstAreas(store),
+  ]);
+  const app = createApp({ store, searchAreas, records });
   document.getElementById('loading').hidden = true;
   app.start();
   foldMapCreditLater();

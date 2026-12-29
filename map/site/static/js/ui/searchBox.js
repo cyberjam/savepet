@@ -1,5 +1,5 @@
 import { loadBaseData } from '../data/loader.js';
-import { describePlace } from '../domain/place.js';
+import { describePlace, isDistrict } from '../domain/place.js';
 import { PlaceIndex } from '../domain/placeIndex.js';
 import { normalizeText } from '../domain/placeQuery.js';
 import {
@@ -29,6 +29,7 @@ const HINT = {
   SEARCHING: '검색 중…',
   NOT_FOUND: `검색 결과가 없어요. 동 또는 역 이름으로 검색하세요(예: 연남동, 홍대입구역). ${MAP_GUIDE}`,
   LOAD_FAILED: `지명 데이터를 불러오지 못했어요. ${MAP_GUIDE}`,
+  NARROWER: '동·역 이름으로 검색하면 범위가 좁아져요',
   NAMESAKES: '동일한 지명이 여러 곳에 있어요. 해당 지역을 선택하세요.',
 };
 
@@ -54,6 +55,9 @@ export class SearchBox {
   #searchId = 0;
 
   #result = NO_RESULT;
+
+  /** 선택한 위치의 검색 범위를 받는 중인지 */
+  #isChoosing = false;
 
   /** 동명 지역이 있다고 이미 되물은 검색어 */
   #questionedName = '';
@@ -111,6 +115,7 @@ export class SearchBox {
   }
 
   #onInput({ isComposing }) {
+    this.#app.cancelPlaceRequest();
     this.#search(this.#input.value, { isComposing });
     this.#updateClearButton();
   }
@@ -132,13 +137,14 @@ export class SearchBox {
 
   /** 선택하지 않고 벗어나면 입력을 취소하고 지정된 위치를 다시 표시한다 */
   #onLeave() {
-    if (document.activeElement === this.#input) return;
+    if (this.isFocused || this.#isChoosing) return;
     this.#close();
     this.#showPlaceName();
     this.#updateClearButton();
   }
 
   #clear() {
+    this.#app.cancelPlaceRequest();
     if (this.#app.state.place) this.#app.clearPlace();
     this.#input.value = '';
     this.#close();
@@ -279,14 +285,25 @@ export class SearchBox {
     );
   }
 
+  /** 범위를 받는 동안에도 선택한 이름을 보여 준다 */
+  async #requestPlace(place) {
+    this.#input.value = describePlace(place);
+    this.#isChoosing = true;
+    const isApplied = await this.#app.setPlace(place);
+    this.#isChoosing = false;
+    if (!isApplied) this.#onLeave();
+    return isApplied;
+  }
+
   /** 입력창을 벗어나면 화면 낭독기가 읽던 자리를 잃으므로 결과가 적힌 현황판이나 목록으로 포커스를 옮긴다 */
-  #choose(place) {
+  async #choose(place) {
     const { message } = this.#result;
     this.#close();
     this.#input.blur();
-    this.#app.setPlace(place.toPlace());
+    if (!(await this.#requestPlace(place.toPlace()))) return;
     if (this.#app.noticeList.isOpen) this.#app.noticeList.focus();
     else this.#panelTitle.focus({ preventScroll: true });
-    if (message) this.#app.toast(message);
+    const hint = isDistrict(place) ? HINT.NARROWER : '';
+    if (message || hint) this.#app.toast(message || hint);
   }
 }

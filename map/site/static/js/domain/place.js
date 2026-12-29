@@ -16,9 +16,6 @@ export const PLACE_TYPE = {
   POINT: 'point',
 };
 
-/** 시·도 전체처럼 넓은 지명은 이 반경 안에서만 '전체'로 부른다 */
-const WHOLE_REGION_RADIUS_KM = 5;
-
 export const isDistrict = (place) => place.type === PLACE_TYPE.DISTRICT;
 
 export const isSamePosition = (place, other) =>
@@ -44,12 +41,6 @@ export const describePlace = (place) => {
 
 /** 검색 범위 이름. '연남동 반경 10km', '고양시 및 반경 10km' */
 export const describeArea = (place, radiusKm) => {
-  if (!isDistrict(place)) return `${shortPlaceName(place)} 반경 ${radiusKm}km`;
-
-  const words = place.name.split(' ');
-  if (words.length === 1 && radiusKm <= WHOLE_REGION_RADIUS_KM) {
-    return `${words[0]} 전체`;
-  }
-  const city = words.length > 1 ? words[1] : words[0];
-  return `${city} 및 반경 ${radiusKm}km`;
+  const and = isDistrict(place) ? ' 및' : '';
+  return `${shortPlaceName(place)}${and} 반경 ${radiusKm}km`;
 };

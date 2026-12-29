@@ -427,10 +427,13 @@ path.search-area {
   stroke-width: 2.5;
 }
 
-/* 시·군·구보다 작은 원은 검색 범위를 오해하게 하므로 숨긴다(lostMarker.js) */
-path.search-area.faint {
-  fill-opacity: 0;
-  stroke-opacity: 0;
+/* 시·군·구로 검색했을 때 반경을 재기 시작하는 경계(lostMarker.js) */
+path.search-border {
+  fill: none;
+  stroke: var(--color-focus);
+  stroke-opacity: 0.75;
+  stroke-width: 1.5;
+  stroke-dasharray: 4 5;
 }
 
 /* ── 지도 위의 버튼과 출처 ── 현황판 높이(--panel-height)만큼 띄운다 */

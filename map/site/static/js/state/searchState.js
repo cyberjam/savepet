@@ -24,6 +24,7 @@ const KOREA = { minLng: 124, maxLng: 132, minLat: 33, maxLat: 39 };
  * - verdicts 공고 id 별 응답 / candidateDetails 우리 아이 후보와 저장한 공고의 id 별 CandidateDetails
  * - otherSearchCandidateIds 다른 동물을 찾으며 표시한 후보(링크를 열기 전이나 위치가 다른 탭에서). 주소에 담지 않는다
  * - linkCandidateIds 직접 표시하지 않고 링크로 받은 후보
+ * - isKnownFromBorder knownNoticeIds 를 시·군·구의 경계에서 잰 범위로 모았는지
  * - knownNoticeIds 신규가 아닌 공고 id(null 은 첫 방문) / visitedPlaces 전에 지정한 위치의 VisitedPlace
  * - lastViewed 인근 공고를 확인하며 마지막으로 본 공고와 그때의 조건(NoticeFinder.searchKey). 없으면 null
  * - knownAddresses 이 기기에서 쓰거나 연 주소의 지문(knownAddresses.js)
@@ -43,6 +44,7 @@ export const createInitialState = () => ({
   otherSearchCandidateIds: [],
   linkCandidateIds: [],
   knownNoticeIds: null,
+  isKnownFromBorder: false,
   visitedPlaces: [],
   lastViewed: null,
   knownAddresses: [],
@@ -139,6 +141,7 @@ export const restoreState = (saved) => {
     knownNoticeIds: Array.isArray(source.knownNoticeIds)
       ? source.knownNoticeIds
       : null,
+    isKnownFromBorder: source.isKnownFromBorder === true,
     lastViewed: source.lastViewed ?? null,
     knownAddresses: toList(source.knownAddresses),
   };
