@@ -58,7 +58,7 @@ export const guideLead = (situation) =>
 const describeNextStep = ({ stage, candidateCount, isFieldSearchFirst }) => {
   if (candidateCount > 0) {
     return joinText(
-      `‘우리 아이 같아요’로 표시한 공고가 ${candidateCount}건 있어요.`,
+      `‘같아요’로 표시한 공고가 ${candidateCount}건 있어요.`,
       '보호소에 먼저 문의하세요.',
     );
   }

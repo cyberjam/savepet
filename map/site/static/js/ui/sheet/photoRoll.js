@@ -1,6 +1,6 @@
 /** 공고 사진을 좌우로 넘겨 보는 영역 */
 import { DIRECTION } from '../../domain/reviewSession.js';
-import { button, element, prefersReducedMotion } from '../dom.js';
+import { button, element, prefersReducedMotion, setChildren } from '../dom.js';
 import { PhotoPage } from './photoPage.js';
 
 /** 공고에 이만큼 머물렀을 때만 둘째 사진을 요청한다. 빠르게 넘긴 공고에는 요청하지 않는다 */
@@ -111,7 +111,7 @@ export class PhotoRoll {
   #labelPageButton() {
     const position = this.#pageIndex + 1;
     const total = this.#pages.length;
-    this.pageButton.textContent = `사진 ${position}/${total}`;
+    setChildren(this.pageButton, element('span', '', `${position} / ${total}`));
     this.pageButton.setAttribute(
       'aria-label',
       `사진 ${total}장 중 ${position}번째, 다른 사진 보기`,

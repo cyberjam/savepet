@@ -61,18 +61,8 @@ html:has(.sheet-open) {
   transform: translateX(-50%);
 }
 
-/* 화면이 좁거나 글자가 크면 되돌리기가 제목 아래 줄로 내려간다 */
-.title-line {
-  display: flex;
-  flex: 1;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0 12px;
-  min-width: 0;
-}
-
 .sheet-header h2 {
-  flex: 1 1 10em;
+  flex: 1;
   min-width: 0;
   font-size: var(--text-body);
   font-weight: 700;
@@ -99,17 +89,12 @@ html:has(.sheet-open) {
   line-height: 17px;
 }
 
-.undo {
-  flex: none;
-  min-height: var(--touch-target);
-  padding: 0 8px 0 0;
-  border-radius: var(--radius-control);
-  color: var(--color-text-soft);
-  font-size: var(--text-action);
+.sheet-header .skipped-badge {
+  color: var(--color-accent-text);
   font-weight: 700;
 }
 
-/* ── 공고 목록: 여러 건을 넘겨 볼 때의 썸네일과 이전·다음 버튼 ── */
+/* ── 공고 목록: 여러 건을 넘겨 볼 때의 썸네일과 이동, 되돌리기 버튼 ── */
 
 .notice-strip {
   display: flex;
@@ -118,11 +103,11 @@ html:has(.sheet-open) {
   padding: 0 6px 8px;
 }
 
-.notice-strip .icon-button {
+.notice-strip .arrow {
   width: 40px;
 }
 
-.notice-strip .icon-button:disabled {
+.notice-strip .arrow:disabled {
   opacity: 0.25;
   cursor: default;
 }
@@ -341,20 +326,39 @@ html:has(.sheet-open) {
   pointer-events: auto;
 }
 
+/* 사진을 덜 가리게 순번만 작게 보이고, 누르는 영역은 넓게 둔다 */
 .page-button {
   position: absolute;
-  right: 10px;
-  bottom: 10px;
-  min-height: 40px;
-  padding: 0 14px;
-  border-radius: var(--radius-pill);
-  background: var(--color-photo-control);
-  color: var(--color-on-photo);
-  font-size: var(--text-note);
-  font-weight: 700;
+  right: 0;
+  bottom: 0;
+  display: grid;
+  place-items: end;
+  min-width: 64px;
+  min-height: 52px;
+  padding: 10px;
 }
 
-.zoom-mark,
+.page-button span {
+  padding: 0 10px;
+  border-radius: 12px;
+  background: var(--color-photo-control);
+  color: var(--color-on-photo);
+  font-size: var(--text-pill);
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  line-height: 24px;
+}
+
+/* 사진 영역의 모서리에 붙어 있어 버튼에 그리면 테두리가 잘린다 */
+.page-button:focus-visible {
+  outline: none;
+}
+
+.page-button:focus-visible span {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
 .close-mark {
   position: absolute;
   display: none;
@@ -362,15 +366,6 @@ html:has(.sheet-open) {
   border-radius: 50%;
   background: var(--color-photo-control);
   color: var(--color-on-photo);
-}
-
-.photo-viewer.zoomable .zoom-mark {
-  top: 10px;
-  right: 10px;
-  display: grid;
-  width: 34px;
-  height: 34px;
-  pointer-events: none;
 }
 
 /* ── 사진 크게 보기 ── */
@@ -384,10 +379,6 @@ html:has(.sheet-open) {
   background: var(--color-photo-backdrop);
   cursor: zoom-out;
   touch-action: auto;
-}
-
-.photo-viewer.enlarged .zoom-mark {
-  display: none;
 }
 
 .photo-viewer.enlarged .close-mark {
@@ -407,60 +398,134 @@ html:has(.sheet-open) {
 /* ── 전화 안내 ── */
 
 .call-box {
-  display: grid;
-  gap: 4px;
-  padding: 16px;
+  padding: 14px 6px 14px 14px;
   border-radius: var(--radius-block);
   background: var(--color-accent-wash);
 }
 
-.call-box strong {
-  font-size: 27px;
-  font-variant-numeric: tabular-nums;
-  letter-spacing: -0.02em;
-  line-height: 1.25;
-}
-
-.call-box small {
-  color: var(--color-text-soft);
-  font-size: var(--text-note);
-}
-
-.copy-actions {
+.call-box ol {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 8px;
-  margin: 6px 0;
+  gap: 12px;
+  counter-reset: step;
+  list-style: none;
 }
 
-.copy-actions button,
-.copy-actions a {
-  display: grid;
-  place-items: center;
-  min-height: 46px;
-  padding: 4px 8px;
-  border-radius: var(--radius-control);
-  background: var(--color-surface);
-  color: var(--color-text);
-  font-size: var(--text-action);
+.call-box li {
+  position: relative;
+  padding-left: 38px;
+  counter-increment: step;
+}
+
+.call-box li::before {
+  content: counter(step);
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1.5px var(--color-accent);
+  color: var(--color-accent-text);
+  font-size: var(--text-caption);
   font-weight: 700;
+  line-height: 26px;
   text-align: center;
-  text-decoration: none;
 }
 
-.copy-actions a {
+/* 지금 할 일인 첫 단계만 채운다 */
+.call-box li:first-child::before {
   background: var(--color-accent);
   color: var(--color-on-accent);
 }
 
-.found-button {
-  min-height: 46px;
-  margin-top: 6px;
-  border-radius: var(--radius-control);
-  box-shadow: inset 0 0 0 1.5px var(--color-accent);
-  color: var(--color-accent-text);
+/* 다음 단계로 이어지는 선 */
+.call-box li:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  top: 30px;
+  bottom: -8px;
+  left: 12px;
+  width: 2px;
+  background: var(--color-accent);
+  opacity: 0.35;
+}
+
+.step-title {
+  display: block;
+  font-size: 17px;
+  line-height: 26px;
+}
+
+.call-box p {
+  color: var(--color-text-soft);
   font-size: var(--text-action);
+}
+
+.call-box .unsaved-note {
+  margin: 12px 8px 0 0;
+}
+
+.number-row {
+  display: flex;
+  align-items: center;
+  min-height: 50px;
+}
+
+.number-row div {
+  flex: 1;
+  min-width: 0;
+}
+
+.number-row small {
+  display: block;
+  color: var(--color-text-soft);
+  font-size: var(--text-pill);
+  line-height: 1.35;
+}
+
+/* 폭 320px 에서도 번호가 한 줄에 들어가게 줄인다 */
+.number-row a,
+.number-row b {
+  display: block;
+  color: inherit;
   font-weight: 700;
+  letter-spacing: -0.02em;
+  text-decoration: none;
+}
+
+.number-row a {
+  position: relative;
+  font-size: clamp(20px, 6.7vw, 26px);
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+/* 보호소 이름까지 눌러도 전화가 걸리게 누르는 영역을 넓힌다 */
+.number-row a::after {
+  content: '';
+  position: absolute;
+  inset: -18px 0 -4px;
+}
+
+.number-row b {
+  font-size: clamp(14.5px, 4.5vw, 16px);
+  line-height: 1.35;
+}
+
+.found-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-height: var(--touch-target);
+  margin: -6px 0;
+  color: var(--color-accent-text);
+  font-size: var(--text-body);
+  font-weight: 700;
+}
+
+.found-message {
+  text-align: center;
 }
 
 /* ── 공고 정보 ── */
@@ -672,47 +737,70 @@ html:has(.sheet-open) {
 /* ── 응답 버튼 ── */
 
 .sheet-footer {
-  display: grid;
   flex: none;
-  grid-template-columns: 1fr 1fr;
-  gap: 8px;
-  padding: 10px 18px 14px;
-  border-top: 1px solid var(--color-border);
+  padding: 8px 18px 14px;
 }
 
 .sheet-footer button,
 .sheet-footer a {
-  display: grid;
-  place-items: center;
-  min-height: 50px;
-  padding: 0 10px;
-  border-radius: var(--radius-box);
   font-weight: 700;
   text-align: center;
   text-decoration: none;
 }
 
-/* 대부분의 공고에 누르는 버튼이라 가장 크게 둔다 */
-.sheet-footer .answer-no {
-  grid-column: 1 / -1;
-  min-height: 56px;
+/* 지도와 목록의 하단 바(dock.css)가 이어지는 것처럼 보이게 모양을 맞춘다 */
+.answer-bar {
+  --answer-height: 54px;
+
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  padding: 5px;
+  border-radius: calc(var(--answer-height) / 2 + 5px);
   background: var(--color-surface-soft);
-  font-size: var(--text-strong);
 }
 
-/* 제외한 공고가 하나뿐이면 '제외 취소'만 있다 */
-.sheet-footer .answer-yes:only-child {
-  grid-column: 1 / -1;
+.answer-bar > * {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-height: var(--answer-height);
+  border-radius: calc(var(--answer-height) / 2);
+  font-size: var(--text-pill);
+  line-height: 1.2;
 }
 
-.answer-hold {
-  box-shadow: inset 0 0 0 1.5px var(--color-border);
-  color: var(--color-text-soft);
-}
-
-.answer-yes {
+.main-answer,
+.call-shelter {
   background: var(--color-accent);
   color: var(--color-on-accent);
+}
+
+/* 공유받은 공고의 버튼. 이름이 길어 두 줄로 나눈다 */
+.shared-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.shared-actions > * {
+  display: grid;
+  place-items: center;
+  min-height: 50px;
+  padding: 0 10px;
+  border-radius: var(--radius-box);
+}
+
+.search-around {
+  grid-column: 1 / -1;
+  background: var(--color-surface-soft);
+}
+
+.share-notice {
+  box-shadow: inset 0 0 0 1.5px var(--color-border);
+  color: var(--color-text-soft);
 }
 
 /* ── 화면 크기별 배치 ── */
@@ -739,16 +827,27 @@ html:has(.sheet-open) {
   }
 
   .sheet-footer {
-    padding: 8px 18px 10px;
+    padding: 6px 18px 10px;
   }
 
-  .sheet-footer button,
-  .sheet-footer a {
+  .answer-bar {
+    --answer-height: 48px;
+  }
+
+  .shared-actions > * {
     min-height: 46px;
   }
+}
 
-  .sheet-footer .answer-no {
-    min-height: 50px;
+/* 카드가 화면 아래에 붙는 휴대폰에서는 사진을 밀거나 썸네일을 눌러 넘긴다 */
+@media (max-width: 819px) and (min-height: 521px),
+  (max-width: 559px) and (max-height: 520px) {
+  .notice-strip {
+    padding-left: 13px;
+  }
+
+  .notice-strip .arrow {
+    display: none;
   }
 }
 
@@ -841,25 +940,37 @@ html:has(.sheet-open) {
     padding: 8px 12px;
   }
 
-  .sheet-footer button,
-  .sheet-footer a {
+  /* 사진과 정보를 볼 높이를 남기려고 아이콘을 뺀다 */
+  .answer-bar {
+    --answer-height: 44px;
+
+    padding: 3px;
+  }
+
+  .answer-bar svg {
+    display: none;
+  }
+
+  .answer-bar > *,
+  .shared-actions > * {
+    font-size: var(--text-label);
+  }
+
+  .shared-actions > * {
     min-height: 46px;
     padding: 0 4px;
-    font-size: var(--text-label);
   }
 }
 
 @media (min-width: 320px) and (max-height: 520px) {
-  .sheet-footer {
+  .shared-actions {
     grid-auto-columns: 1fr;
     grid-auto-flow: column;
     grid-template-columns: none;
   }
 
-  .sheet-footer .answer-no {
+  .search-around {
     grid-column: auto;
-    min-height: 46px;
-    font-size: var(--text-label);
   }
 }
 
@@ -870,7 +981,47 @@ html:has(.sheet-open) {
     gap: 0;
   }
 
-  .call-box strong {
-    font-size: 20px;
+  .sheet-header {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+
+  .sheet-header h2 {
+    flex-basis: 100%;
+  }
+
+  .answer-bar > * {
+    font-size: var(--text-pill);
+  }
+
+  /* 번호가 중간에서 끊기지 않게 단계 표시의 들여쓰기는 제목에만 남긴다 */
+  .call-box li {
+    padding-left: 0;
+  }
+
+  .call-box li:not(:last-child)::after {
+    display: none;
+  }
+
+  .step-title {
+    padding-left: 34px;
+  }
+}
+
+@media (max-width: 239px) {
+  .answer-bar > * {
+    font-size: var(--text-badge);
+  }
+
+  .number-row {
+    flex-wrap: wrap;
+  }
+
+  .number-row div {
+    flex-basis: 100%;
+  }
+
+  .number-row a {
+    font-size: 17px;
   }
 }

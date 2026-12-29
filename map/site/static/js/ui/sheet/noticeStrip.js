@@ -28,8 +28,10 @@ const createThumb = ({ notice, index, isCurrent, verdict }, onSelect) => {
 };
 
 const createArrow = ({ iconName, label, targetIndex }, onSelect) => {
-  const arrow = button('icon-button', icon(iconName, ARROW_ICON_SIZE), () =>
-    onSelect(targetIndex),
+  const arrow = button(
+    'icon-button arrow',
+    icon(iconName, ARROW_ICON_SIZE),
+    () => onSelect(targetIndex),
   );
   arrow.setAttribute('aria-label', label);
   arrow.disabled = targetIndex === null;
@@ -39,9 +41,11 @@ const createArrow = ({ iconName, label, targetIndex }, onSelect) => {
 /**
  * 응답하지 않고 다른 공고로 이동할 수 있게 한다.
  * @param {ReviewSession} session
- * @param {(index: number) => void} onSelect
+ * @param {object} options
+ * @param {(index: number) => void} options.onSelect
+ * @param {HTMLElement|false} options.undoButton  되돌릴 응답이 없으면 false
  */
-export const createNoticeStrip = (session, onSelect) => {
+export const createNoticeStrip = (session, { onSelect, undoButton }) => {
   const thumbs = session.neighbors.map((item) => createThumb(item, onSelect));
   const previous = {
     iconName: 'prev',
@@ -59,6 +63,7 @@ export const createNoticeStrip = (session, onSelect) => {
     createArrow(previous, onSelect),
     element('div', 'thumbs', ...thumbs),
     createArrow(next, onSelect),
+    undoButton,
   );
 };
 

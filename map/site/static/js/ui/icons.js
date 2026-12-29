@@ -72,6 +72,17 @@ const ICONS = {
     style: OUTLINED,
   },
   close: { path: 'M6 6l12 12M18 6 6 18', style: OUTLINED },
+  check: { path: 'm5 12.5 4.6 4.6L19 7.5', style: OUTLINED },
+  copy: {
+    path:
+      'M10.5 8.5h7a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-7a2 2 0 0 1-2-2v-7' +
+      'a2 2 0 0 1 2-2ZM5.5 15.5h-1v-9a2 2 0 0 1 2-2h9v1',
+    style: OUTLINED,
+  },
+  undo: {
+    path: 'M9 14 4 9l5-5M4 9h10.5a5.5 5.5 0 0 1 0 11H11',
+    style: OUTLINED,
+  },
   plus: { path: 'M12 5.5v13M5.5 12h13', style: OUTLINED },
   minus: { path: 'M5.5 12h13', style: OUTLINED },
   share: {
@@ -83,12 +94,6 @@ const ICONS = {
   down: { path: 'm7 10 5 5 5-5', style: OUTLINED },
   next: { path: 'm10 7 5 5-5 5', style: OUTLINED },
   prev: { path: 'm14 7-5 5 5 5', style: OUTLINED },
-  zoomIn: {
-    path:
-      'M17 10.5a6.5 6.5 0 1 1-13 0 6.5 6.5 0 0 1 13 0Z' +
-      'm-1.7 4.8 5.2 5.2M10.5 7.9v5.2M7.9 10.5h5.2',
-    style: OUTLINED,
-  },
 };
 
 export const createSvgNode = (tag, attributes) => {

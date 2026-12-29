@@ -9,7 +9,7 @@ const FAILURE_MESSAGE = '사진을 불러오지 못했어요.';
 /** 찾는 내용이 있는 공고가 나올 때까지 카드를 넘긴다 */
 const findCardWith = async (map, target) => {
   if (await target.isVisible()) return;
-  await map.sheet.getByRole('button', { name: '다음 공고' }).click();
+  await map.showNextNotice();
   await findCardWith(map, target);
 };
 
@@ -90,7 +90,7 @@ test.describe('사진을 받지 못했을 때', () => {
 
     await page.unroute(SECOND_PHOTOS);
     await pageButton.click();
-    await expect(pageButton).toHaveText(/^사진 2\//);
+    await expect(pageButton).toHaveText(/^2 \//);
     await expect(map.sheet.getByText(FAILURE_MESSAGE)).toHaveCount(0);
   });
 

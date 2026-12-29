@@ -112,7 +112,7 @@ export const describePeriod = ({ noticeStart, noticeEnd }) =>
 /** 사진 바로 아래에 붙이는 표시. '공고 7일 남음' */
 export const describeDaysLeft = (notice) => {
   const daysLeft = notice.daysLeft();
-  if (daysLeft < 0) return '공고 종료 · 아직 보호 중';
+  if (daysLeft < 0) return '공고 종료';
   if (daysLeft === 0) return '공고 오늘 종료';
   return `공고 ${daysLeft}일 남음`;
 };
@@ -141,10 +141,10 @@ export const afterPeriodNote = (notice) =>
 // ── 공고 넘기기 ────────────────────────────────────────────
 
 /** 마지막 공고에서 더 넘기려고 할 때의 알림 */
-export const describeLastNotice = (unansweredCount) =>
-  unansweredCount === 0
+export const describeLastNotice = (skippedCount) =>
+  skippedCount === 0
     ? '마지막 공고예요'
-    : `마지막 공고예요. 답하지 않은 공고가 ${unansweredCount}건 있어요`;
+    : `마지막 공고예요. 건너뛴 공고가 ${skippedCount}건 있어요`;
 
 // ── 공유 메시지 ────────────────────────────────────────────
 

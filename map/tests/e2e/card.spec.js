@@ -7,6 +7,8 @@ const DOUBLE_TAP_GAP_MS = 600;
 const FLICK_MS = 80;
 const PINCH_MS = 400;
 const PC_SIZE = { width: 1280, height: 800 };
+/** 360px 휴대폰에서 화면을 200% 로 확대했을 때의 크기 */
+const ZOOMED_SIZE = { width: 180, height: 370 };
 
 const tapPointTwice = async (page, [x, y]) => {
   await page.touchscreen.tap(x, y);
@@ -109,6 +111,7 @@ test('키보드로는 현재 썸네일만 거치고 방향키로 다른 공고�
   map,
   page,
 }) => {
+  await page.setViewportSize(PC_SIZE);
   await map.startReview();
   await page.locator('.thumb[aria-current]').focus();
   await page.keyboard.press('Tab');
@@ -198,7 +201,7 @@ test('사진을 확대한 채 카드를 닫아도 지도에서 오므려 화면�
   await expectPageScale(page).toBeLessThan(1.1);
 });
 
-test('마지막 공고에서 더 넘기면 알려 주고, 답하면 답하지 않은 공고로 돌아간다', async ({
+test('마지막 공고에서 더 넘기면 알려 주고, 답하면 건너뛴 공고로 돌아간다', async ({
   map,
   page,
 }) => {
@@ -207,16 +210,17 @@ test('마지막 공고에서 더 넘기면 알려 주고, 답하면 답하지 �
   await page.locator('.thumb').last().click();
   await swipeText(page, [-80, 0]);
   await expect(map.toast).toHaveText(
-    `마지막 공고예요. 답하지 않은 공고가 ${count}건 있어요`,
+    `마지막 공고예요. 건너뛴 공고가 ${count - 1}건 있어요`,
   );
 
   await map.answer('저장');
-  await expect(map.toast).toHaveText('답하지 않은 공고를 다시 보여 드려요');
-  await expect(map.sheetTitle).toContainText('1 /');
+  await expect(map.sheetTitle).toContainText(`건너뛴 공고 1 / ${count}`);
+  await map.sheet.getByRole('button', { name: '되돌리기' }).click();
+  await expect(map.sheetTitle).toContainText(`거리순 ${count} / ${count}`);
 });
 
 test.describe('화면을 200% 로 확대했을 때', () => {
-  test.use({ viewport: { width: 180, height: 370 } });
+  test.use({ viewport: ZOOMED_SIZE });
 
   test('사진을 크게 보고 보호소에 전화할 수 있다', async ({ map, page }) => {
     await map.startReview();
@@ -224,10 +228,29 @@ test.describe('화면을 200% 로 확대했을 때', () => {
     await page.locator('.photo-viewer').tap();
     await page.keyboard.press('Escape');
     await map.answer('우리 아이 같아요');
-    const callBox = page.locator('.call-box');
-    await expect(callBox.locator('strong')).toBeInViewport({ ratio: 1 });
-    await callBox.getByRole('link', { name: '전화 걸기' }).click({
-      trial: true,
-    });
+    const phoneNumber = page
+      .locator('.call-box')
+      .getByRole('link', { name: '전화 걸기' });
+    await expect(phoneNumber).toBeInViewport({ ratio: 1 });
+    await phoneNumber.click({ trial: true });
   });
+});
+
+test('화면을 200% 로 확대해도 공고 하나의 제목과 전화번호를 읽을 수 있다', async ({
+  map,
+  page,
+}) => {
+  await map.openSingleNotice(CROWDED_TOWN);
+  await page.setViewportSize(ZOOMED_SIZE);
+  await map.answer('우리 아이 같아요');
+  await expect(
+    map.sheet.getByRole('button', { name: '되돌리기' }),
+  ).toBeVisible();
+
+  const { width } = await map.sheetTitle.boundingBox();
+  expect(width).toBeGreaterThan(120);
+  const isCut = await page
+    .locator('.number-row a')
+    .evaluate((node) => node.scrollWidth > node.clientWidth);
+  expect(isCut).toBe(false);
 });

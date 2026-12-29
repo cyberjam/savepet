@@ -153,7 +153,8 @@ textarea,
 }
 
 /* 전화번호는 한 번 눌러 전체를 선택할 수 있게 한다 */
-.call-box strong,
+.number-row a,
+.number-row b,
 .phone-line strong {
   -webkit-user-select: all;
   user-select: all;

@@ -45,8 +45,21 @@ test('사진을 크게 보고 닫을 수 있다', async ({ map, page }) => {
   await expect(map.sheet).toBeVisible();
 });
 
-test('응답하지 않고 다른 공고로 넘길 수 있다', async ({ map }) => {
+test('휴대폰에서는 썸네일을 눌러 다른 공고로 넘긴다', async ({ map }) => {
   await map.startReview();
+  await expect(
+    map.sheet.getByRole('button', { name: '다음 공고' }),
+  ).toBeHidden();
+  await map.showNextNotice();
+  await expect(map.sheetTitle).toContainText('2 /');
+  await map.showPreviousNotice();
+  await expect(map.sheetTitle).toContainText('1 /');
+});
+
+test('넓은 화면에서는 버튼으로도 다른 공고로 넘긴다', async ({ map, page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await map.startReview();
+  await map.waitForDoubleTapGuard();
   await map.sheet.getByRole('button', { name: '다음 공고' }).click();
   await expect(map.sheetTitle).toContainText('2 /');
   await map.sheet.getByRole('button', { name: '이전 공고' }).click();
@@ -133,14 +146,30 @@ test('응답을 되돌릴 수 있다', async ({ map }) => {
   await expect(map.sheetTitle).toContainText('1 /');
 });
 
+test('핀으로 연 공고 하나의 응답도 되돌릴 수 있다', async ({ map, page }) => {
+  await map.openSingleNotice(CROWDED_TOWN);
+  await map.answer('우리 아이 같아요');
+  await expect(page.locator('.call-box')).toBeVisible();
+  await map.sheet.getByRole('button', { name: '되돌리기' }).click();
+  await expect(page.locator('.call-box')).toHaveCount(0);
+  await expect(
+    map.sheet.getByRole('button', { name: '우리 아이 같아요' }),
+  ).toBeVisible();
+});
+
 test('같아요로 응답하면 전화할 때 필요한 정보를 안내한다', async ({ map }) => {
   await map.startReview();
   await map.answer('우리 아이 같아요');
-  await expect(map.sheet).toContainText('전화해 공고번호를 알려 주세요');
+  await expect(map.sheet).toContainText('전화해서 공고번호 알리기');
   await expect(
     map.sheet.getByRole('link', { name: '전화 걸기' }).first(),
   ).toHaveAttribute('href', 'tel:00000000000');
 
+  await expect(map.sheet).not.toContainText('기록이 지워져요');
+
+  await map.sheet.getByRole('button', { name: '전화번호 복사' }).click();
+  await expect(map.toast).toHaveText('전화번호를 복사했어요');
+  expect(await map.readClipboard()).toBe('000-0000-0000');
   await map.sheet.getByRole('button', { name: '공고번호 복사' }).click();
   await expect(map.toast).toHaveText('공고번호를 복사했어요');
   expect(await map.readClipboard()).toMatch(/^예시-/);
@@ -172,7 +201,7 @@ test('마지막 후보에서 같은 자리를 다시 눌러도 후보로 남는�
   await map.openGuide();
   await map.sheet.getByRole('button', { name: '연락처 보기' }).click();
   await showNext();
-  await expect(map.sheetTitle).toContainText('우리 아이 같아요 2 / 2');
+  await expect(map.sheetTitle).toContainText('‘같아요’ 공고 2 / 2');
   await map.waitForDoubleTapGuard();
   await footer.getByRole('button', { name: '마치기' }).click();
   await expect(map.sheet).toBeHidden();
