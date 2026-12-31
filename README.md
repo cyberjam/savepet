@@ -1,5 +1,5 @@
 <p align="center">
-  <a href="https://cyberjam.github.io/savepet/"><img src="docs/readme/hero.webp" alt="구해줘 댕냥쓰. 실종 강아지·고양이, 옆 동네 보호소까지 한 번에 검색"></a>
+  <a href="https://cyberjam.github.io/savepet/"><img src="docs/readme/hero.webp" alt="구해줘 댕냥쓰. 실종 댕냥이 옆동네 보호소까지 한번에 검색"></a>
 </p>
 
 <p align="center">
@@ -17,7 +17,7 @@
 </p>
 
 <p align="center">
-  <img src="docs/readme/compare.webp" width="560" alt="보호 중인 강아지·고양이. 서초구만 보면 5마리, 옆 동네까지 보면 130마리">
+  <img src="docs/readme/compare.webp" width="560" alt="보호 중인 강아지·고양이. 서초구만 보면 5마리, 옆동네까지 보면 130마리">
 </p>
 
 <p align="center">
