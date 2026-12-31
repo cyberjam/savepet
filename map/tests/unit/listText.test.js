@@ -8,6 +8,7 @@ import {
   describeList,
   describeMark,
   describeOrder,
+  describeOthers,
   describePhotoGap,
   describeReview,
   describeSearched,
@@ -51,6 +52,12 @@ test('정렬 순서는 실종 위치와 특징에 따라 정한다', () => {
   assert.equal(orderOf({ place: YEONNAM }), '거리순');
   const appearance = { sex: 'male' };
   assert.equal(orderOf({ place: YEONNAM, appearance }), '비슷한 순');
+});
+
+test('특징이 다른 공고의 안내에는 물은 특징만 적는다', () => {
+  const noteFor = (species) => describeOthers(createState({ species }));
+  assert.equal(noteFor(null), '색상·크기·성별이 잘못 등록됐을 수 있어요');
+  assert.equal(noteFor('cat'), '색상·성별이 잘못 등록됐을 수 있어요');
 });
 
 test('목록의 안내는 특징을 고르면 순서가 바뀐다는 것과, 거르지 않았다는 것을 알린다', () => {
@@ -104,7 +111,7 @@ test('사진의 표시는 응답, 신규, 종료 임박 순으로 하나만 적�
   };
   const urgent = createRecord({ noticeEnd: '20261225' });
   const isUrgentFirst = markOf(urgent);
-  assert.match(isUrgentFirst, /오늘 종료|일 남음/);
+  assert.match(isUrgentFirst, /^공고 (오늘 종료|\d일 남음)$/);
   assert.equal(markOf(urgent, { knownNoticeIds: [] }), '신규');
   const verdicts = { [urgent.id]: VERDICT.HELD };
   assert.equal(markOf(urgent, { knownNoticeIds: [], verdicts }), '저장');

@@ -1,3 +1,4 @@
+import { addDays, today } from '../../site/static/js/domain/dates.js';
 import { editResponse } from './support/editResponse.js';
 import { CROWDED_TOWN, TOWN_WITH_CLOSED_NOTICE } from './support/sampleSite.js';
 import { expect, test } from './support/test.js';
@@ -68,7 +69,9 @@ test('지도를 움직이는 동안 하단 바가 줄어들고, 멈추면 되돌
 }) => {
   await map.searchPlace(CROWDED_TOWN);
   const dock = page.locator('#dock');
+  const panel = page.locator('#status-panel');
   const { width } = await dock.boundingBox();
+  const box = await panel.boundingBox();
   await moveFingers(page, {
     from: [[60, 300]],
     to: [[100, 340]],
@@ -77,6 +80,8 @@ test('지도를 움직이는 동안 하단 바가 줄어들고, 멈추면 되돌
   });
   await expect(map.status).toBeHidden();
   expect((await dock.boundingBox()).width).toBeLessThan(width);
+  // 지도를 맞추는 자리는 그대로여야 한다
+  expect(await panel.boundingBox()).toEqual(box);
   await expect(map.nextButton).toBeVisible();
   await expect(map.status).toBeVisible();
   await expect.poll(async () => (await dock.boundingBox()).width).toBe(width);
@@ -175,6 +180,28 @@ test('공고가 없으면 보호소 연락처를 권하고, 지도를 움직이�
 
   await map.nextButton.click();
   await expect(map.sheetTitle).toHaveText('검색 결과 없음');
+});
+
+test('실종 직후에는 하단 바의 첫 줄에 보호소 연락처를 함께 보여 준다', async ({
+  map,
+  page,
+}) => {
+  const foundDay = addDays(today(), -1);
+  await reopenWithNotices(map, page, (notice) => ({ ...notice, foundDay }));
+  await map.selectLostDay(0);
+  await expect(map.status).toHaveText('실종일 이후 공고 없음');
+  await expect(map.nextButton).toHaveText('공고 목록 보기');
+  const contact = page.getByRole('button', {
+    name: '보호소 연락처',
+    exact: true,
+  });
+  const button = await contact.boundingBox();
+  const status = await map.status.boundingBox();
+  expect(button.x).toBeGreaterThan(status.x + status.width);
+  expect(button.y).toBeLessThan(status.y);
+  expect(button.y + button.height).toBeGreaterThan(status.y + status.height);
+  await contact.click();
+  await expect(map.sheet).toContainText('보호소');
 });
 
 test('고양이가 10km 안에 없으면 버튼으로 반경을 넓힌다', async ({

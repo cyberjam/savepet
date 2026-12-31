@@ -52,26 +52,26 @@ const statusOf = ({ lostDay = '', meta = {}, ...facts } = {}) =>
     ...facts,
   });
 
-test('따로 알릴 일이 없으면 기준 시각만 적는다', () => {
-  assert.equal(statusOf(), '09:17 기준');
+test('따로 알릴 일이 없으면 갱신 시각만 적는다', () => {
+  assert.equal(statusOf(), '09:17 갱신');
 });
 
 test('신규와 공고 종료 임박을 먼저 알린다', () => {
   assert.equal(
     statusOf({ newCount: 3, urgentCount: 2 }),
-    '신규 3마리 · 종료 임박 2마리 · 09:17 기준',
+    '지난 방문 이후 신규 3마리 · 공고 종료 임박 2마리 · 09:17 갱신',
   );
 });
 
 test('다시 방문했는데 신규 공고가 없으면 없다고 알린다', () => {
-  const status = '신규 없음 · 09:17 기준';
+  const status = '지난 방문 이후 신규 없음 · 09:17 갱신';
   assert.equal(statusOf({ hasNoNews: true }), status);
 });
 
 test('반경을 자동으로 넓혔으면 이유를 알린다', () => {
   assert.equal(
     statusOf({ expandedFromKm: 5 }),
-    '5km 내 결과가 없어 반경 확대 · 09:17 기준',
+    '5km 내 공고가 없어 10km로 확대 · 09:17 갱신',
   );
 });
 
@@ -79,14 +79,57 @@ test('두 줄을 넘기는 내용은 뺀다', () => {
   const lostDay = '20260920';
   assert.equal(
     statusOf({ lostDay, newCount: 3, urgentCount: 2, expandedFromKm: 5 }),
-    '신규 3마리 · 9월 25일 이전 공고는 미포함 · 종료 임박 2마리',
+    '지난 방문 이후 신규 3마리 · 5km 내 공고가 없어 10km로 확대 · 공고 종료 임박 2마리',
+  );
+});
+
+test('휴대폰의 하단 바에는 한 줄에 들어가는 내용만 적는다', () => {
+  const onPhone = (facts) => statusOf({ isPhone: true, ...facts });
+  assert.equal(
+    onPhone({ newCount: 3, urgentCount: 2 }),
+    '지난 방문 이후 신규 3마리 · 공고 종료 임박 2마리',
+  );
+  assert.equal(
+    onPhone({ lostDay: '20261110', urgentCount: 1 }),
+    '공고 종료 임박 1마리 · 09:17 갱신',
+  );
+  // 종료 임박은 핀에도 적혀 있지만, 반경이 바뀐 이유는 여기에만 적는다
+  assert.equal(
+    onPhone({ expandedFromKm: 5, urgentCount: 1 }),
+    '5km 내 공고가 없어 10km로 확대 · 09:17 갱신',
+  );
+});
+
+test('휴대폰에서도 확인할 공고가 없거나 갱신이 지연됐으면 이유를 빼지 않는다', () => {
+  const onPhone = (facts) => statusOf({ isPhone: true, ...facts });
+  assert.equal(
+    onPhone({ lostDay: '20261110', unansweredCount: 0 }),
+    '30km 안에 공고 없음 · 11월 24일 이전 발견은 보호 중만 표시 · 09:17 갱신',
+  );
+  assert.equal(
+    onPhone({ meta: DELAYED, newCount: 3 }),
+    '갱신 지연 · 12월 24일 08:36 기준 · 지난 방문 이후 신규 3마리',
+  );
+});
+
+test('휴대폰에서 보호소 연락처 버튼이 옆에 있으면 상태줄을 더 짧게 적는다', () => {
+  const besideButton = (facts) =>
+    statusOf({ isPhone: true, isTooEarly: true, ...facts });
+  assert.equal(besideButton(), '실종일 이후 공고 없음');
+  assert.equal(
+    besideButton({ meta: DELAYED }),
+    '갱신 지연 · 실종일 이후 공고 없음',
+  );
+  assert.equal(
+    besideButton({ unansweredCount: 0 }),
+    '실종일 이후 공고 없음 · 09:17 갱신',
   );
 });
 
 test('보호 중인 공고만 있는 기간에 실종됐으면 알린다', () => {
   assert.equal(
     statusOf({ lostDay: '20261110', urgentCount: 1 }),
-    '11월 24일 이전은 보호 중만 표시 · 종료 임박 1마리 · 09:17 기준',
+    '공고 종료 임박 1마리 · 11월 24일 이전 발견은 보호 중만 표시 · 09:17 갱신',
   );
 });
 
@@ -105,8 +148,8 @@ test('마지막 수집 이후에 실종됐으면 공고가 언제 반영되는�
   );
 });
 
-test('실종 직후에는 아직 공고가 없을 수 있다고 알린다', () => {
-  const status = '실종 직후라 아직 공고가 없을 수 있어요 · 09:17 기준';
+test('실종 직후에는 실종일 이후의 공고가 아직 없다고 알린다', () => {
+  const status = '실종일 이후 공고 없음 · 09:17 갱신';
   assert.equal(statusOf({ isTooEarly: true }), status);
   assert.equal(statusOf({ isTooEarly: true, unansweredCount: 0 }), status);
 });
@@ -115,15 +158,15 @@ test('확인할 공고가 없으면 이유를 먼저 알린다', () => {
   const emptyStatus = (facts) => statusOf({ unansweredCount: 0, ...facts });
   assert.equal(
     emptyStatus({ answeredCount: 7, expandedFromKm: 5 }),
-    '7마리 확인 완료 · 09:17 기준',
+    '7마리 확인 완료 · 09:17 갱신',
   );
   assert.equal(
     emptyStatus({ widerSearch: { radiusKm: 30, count: 3 } }),
-    '10km 안에 공고 없음 · 09:17 기준',
+    '10km 안에 공고 없음 · 09:17 갱신',
   );
   assert.equal(
     emptyStatus({ widerSearch: null }),
-    '30km 안에 공고 없음 · 09:17 기준',
+    '30km 안에 공고 없음 · 09:17 갱신',
   );
 });
 
@@ -209,28 +252,31 @@ const GUIDE = {
   shortLabel: '보호소',
 };
 
+const REVIEW = {
+  type: ACTION.REVIEW,
+  label: '공고 목록 보기',
+  shortLabel: '공고',
+  count: 12,
+};
+
 test('확인할 공고가 있으면 공고 확인을 먼저 권한다', () => {
   assert.deepEqual(buttonsFor(), [
-    {
-      type: ACTION.REVIEW,
-      label: '공고 목록 보기',
-      shortLabel: '공고',
-      count: 12,
-    },
-    { ...GUIDE, label: '관할 보호소 연락처·대응 방법' },
+    REVIEW,
+    { ...GUIDE, label: '관할 보호소 연락처·대응 방법', isInMenu: true },
   ]);
 });
 
 test('실종 직후면 보호소 연락처를 먼저 권한다', () => {
   assert.deepEqual(buttonsFor({ isTooEarly: true }), [
     GUIDE,
-    {
-      type: ACTION.REVIEW,
-      label: '공고 12건 보기',
-      shortLabel: '공고',
-      count: 12,
-    },
+    { ...REVIEW, label: '공고 12건 보기' },
   ]);
+});
+
+test('휴대폰에서는 실종 직후에도 공고 버튼을 제자리에 두고 보호소 연락처를 함께 보여 준다', () => {
+  const buttonsOnPhone = (facts) => buttonsFor({ isPhone: true, ...facts });
+  assert.deepEqual(buttonsOnPhone({ isTooEarly: true }), [REVIEW, GUIDE]);
+  assert.deepEqual(buttonsOnPhone(), buttonsFor());
 });
 
 test('확인할 공고가 없으면 반경을 넓히고, 넓혀도 없으면 보호소에 연락하게 한다', () => {
@@ -241,7 +287,7 @@ test('확인할 공고가 없으면 반경을 넓히고, 넓혀도 없으면 보
     {
       type: ACTION.WIDEN,
       label: '30km로 넓히기',
-      shortLabel: '30km로',
+      shortLabel: '30km 확대',
       count: 3,
       radiusKm: 30,
     },

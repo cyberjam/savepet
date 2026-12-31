@@ -1,42 +1,20 @@
 /** 공유 링크나 북마크를 열었을 때의 알림. 바뀐 것이 없으면 '' */
-import { SPECIES_LABEL } from '../domain/notice.js';
-import { isSamePosition, shortPlaceName } from '../domain/place.js';
+import { isSamePosition } from '../domain/place.js';
 import { idsAnswered, VERDICT } from '../domain/verdict.js';
 import { hasSameSearch } from '../state/shareLink.js';
-import { describeLostDay } from './lostDayText.js';
 
-const describeSpecies = (species) => SPECIES_LABEL[species] ?? '종류 미지정';
+/** 화면에 적는 조건. 위치는 이름 대신 좌표로 비교한다 */
+const SHOWN_CONDITIONS = ['species', 'lostDay', 'isLostEarlier', 'radiusKm'];
 
-const describeLoss = (state) =>
-  state.lostDay ? `${describeLostDay(state)} 실종` : '실종일 미지정';
+const looksSame = (saved, linked) =>
+  isSamePosition(saved.place, linked.place) &&
+  SHOWN_CONDITIONS.every((key) => saved[key] === linked[key]);
 
-const hasSameLostDay = (saved, linked) =>
-  saved.lostDay === linked.lostDay &&
-  saved.isLostEarlier === linked.isLostEarlier;
-
-/** 저장된 조건 중에서 링크와 다른 것. 위치가 다르면 나머지는 적지 않는다 */
-const describeDifference = (saved, linked) => {
-  if (!isSamePosition(saved.place, linked.place)) {
-    return shortPlaceName(saved.place);
-  }
-  return [
-    saved.species !== linked.species && describeSpecies(saved.species),
-    !hasSameLostDay(saved, linked) && describeLoss(saved),
-    saved.radiusKm !== linked.radiusKm && `${saved.radiusKm}km`,
-  ]
-    .filter(Boolean)
-    .join(', ');
-};
-
-/**
- * 북마크에 담긴 조건 대신 그 뒤에 바꾼 조건을 유지했을 때.
- * \u2060 은 좁은 화면에서 괄호 뒤의 조사만 다음 줄로 넘어가지 않게 하는 보이지 않는 문자다.
- */
-export const describeKeptSearch = (saved, linked) => {
-  if (hasSameSearch(saved, linked)) return '';
-  const difference = describeDifference(saved, linked);
-  return difference && `저장된 조건(${difference})\u2060으로 열었어요`;
-};
+/** 북마크에 담긴 조건 대신 그 뒤에 바꾼 조건을 유지했을 때 */
+export const describeKeptSearch = (saved, linked) =>
+  hasSameSearch(saved, linked) || looksSame(saved, linked)
+    ? ''
+    : '최근 검색 조건으로 열었어요';
 
 const countCandidates = ({ verdicts }) =>
   idsAnswered(verdicts, VERDICT.CANDIDATE).length;

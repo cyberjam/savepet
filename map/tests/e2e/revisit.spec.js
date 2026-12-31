@@ -78,7 +78,7 @@ test('북마크로 다시 열면 나중에 고친 조건을 유지하고, 링크
   await page.goto('about:blank');
   await map.open(bookmark);
   expect(await readLossConditions(map)).toEqual(conditions);
-  await expect(map.toast).toContainText(/^저장된 조건\(.+ 실종, 5km\)/);
+  await expect(map.toast).toContainText('최근 검색 조건으로 열었어요');
   await map.toast.getByRole('button', { name: '링크 조건 적용' }).click();
   expect(await readLossConditions(map)).toEqual(bookmarked);
 });
@@ -156,12 +156,19 @@ test('화면을 켜 둔 사이 새 공고가 반영되면 새로고침을 안내
   const map = new MapPage(page);
   await page.clock.install();
   await map.open();
+  const panel = page.locator('#status-panel');
+  const box = await panel.boundingBox();
 
   await publishNextBuild(page);
   await returnAfterHalfHour(page);
   const updateButton = page.getByRole('button', {
-    name: '새 공고가 반영됐어요 · 새로고침',
+    name: '새 공고가 반영됐어요 새로고침',
   });
+  await expect(updateButton).toBeVisible();
+  // 지난 자료로 적은 안내를 대신한다
+  await expect(page.locator('#panel-summary')).toHaveCSS('opacity', '0');
+  expect(await panel.boundingBox()).toEqual(box);
+
   await updateButton.click();
   await map.waitUntilReady();
   await expect(updateButton).toBeHidden();

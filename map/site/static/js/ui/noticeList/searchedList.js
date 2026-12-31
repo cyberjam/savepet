@@ -3,12 +3,11 @@ import { button, element } from '../dom.js';
 import { summarizeNearby } from '../panel/statusText.js';
 import {
   describeList,
+  describeOthers,
   describeReview,
   describeSearched,
   describeSection,
 } from './listText.js';
-
-const OTHERS_NOTE = '등록 정보가 다를 수 있으니 함께 확인하세요';
 
 const createSection = (title, notices, note) => ({
   heading: element(
@@ -34,7 +33,9 @@ const divide = ({ state, finder }) => {
   const others = notices.filter((notice) => !finder.isSimilar(notice));
   return [
     createSection('비슷한 공고', similar),
-    ...(others.length > 0 ? [createSection('그 외', others, OTHERS_NOTE)] : []),
+    ...(others.length > 0
+      ? [createSection('그 외', others, describeOthers(state))]
+      : []),
   ];
 };
 

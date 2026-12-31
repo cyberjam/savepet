@@ -69,7 +69,7 @@ export class AnsweredList {
   get note() {
     if (this.sections.length === 0) return { text: '', action: null };
     const text = this.#app.isSaved
-      ? '누르면 응답을 바꿀 수 있어요'
+      ? '사진을 누르면 저장·제외 변경'
       : '이 브라우저에서는 창을 닫으면 기록이 지워져요';
     return { text, action: null };
   }

@@ -1,9 +1,13 @@
 /** 사진 목록의 문구 */
 import { formatMonthDay, formatShortDay } from '../../domain/dates.js';
 import { formatDistance } from '../../domain/geo.js';
-import { formatNumber, shortenRegion } from '../../domain/korean.js';
+import {
+  formatNumber,
+  shortenRegion,
+  withParticle,
+} from '../../domain/korean.js';
 import { SPECIES_LABEL } from '../../domain/notice.js';
-import { hasAppearance } from '../../domain/appearance.js';
+import { criteriaFor, hasAppearance } from '../../domain/appearance.js';
 import { isDistrict, shortPlaceName } from '../../domain/place.js';
 import { DEADLINE_LEVEL } from '../../domain/protectedNotice.js';
 import { VERDICT } from '../../domain/verdict.js';
@@ -51,6 +55,12 @@ export const describeSearched = (state, { totalCount, unansweredCount }) => {
 /** '같아요 2', '그 외 12' */
 export const describeSection = (title, count) =>
   `${title} ${formatNumber(count)}`;
+
+/** 고른 특징과 다른 공고도 보여 주는 이유. 고양이에게는 크기를 묻지 않는다 */
+export const describeOthers = ({ species }) => {
+  const labels = criteriaFor(species).map(({ label }) => label);
+  return `${withParticle(labels.join('·'), '이', '가')} 잘못 등록됐을 수 있어요`;
+};
 
 // ── 사진 한 장 ─────────────────────────────────────────────
 

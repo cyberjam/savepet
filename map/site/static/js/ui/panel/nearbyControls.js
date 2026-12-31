@@ -204,12 +204,9 @@ export class NearbyControls {
     this.#renderPrimary(primary);
     this.#secondaryButton.hidden = secondary === null;
     if (secondary) {
-      this.#secondaryButton.textContent = secondary.label;
-      // 하단 바가 있는 화면에서는 '더보기'에 같은 버튼이 있어 숨긴다(dock.css)
-      this.#secondaryButton.classList.toggle(
-        'opens-guide',
-        secondary.type === ACTION.GUIDE,
-      );
+      const { label, isInMenu = false } = secondary;
+      this.#secondaryButton.textContent = label;
+      this.#secondaryButton.classList.toggle('in-menu', isInMenu);
     }
   }
 

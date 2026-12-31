@@ -109,14 +109,6 @@ export const pinAccuracyNote = (notice) => {
 export const describePeriod = ({ noticeStart, noticeEnd }) =>
   `${formatMonthDay(noticeStart)} ~ ${formatMonthDay(noticeEnd)}`;
 
-/** 사진 바로 아래에 붙이는 표시. '공고 7일 남음' */
-export const describeDaysLeft = (notice) => {
-  const daysLeft = notice.daysLeft();
-  if (daysLeft < 0) return '공고 종료';
-  if (daysLeft === 0) return '공고 오늘 종료';
-  return `공고 ${daysLeft}일 남음`;
-};
-
 /**
  * 바로 전화해야 하는 이유. 서두르지 않아도 되면 ''
  * @param {string} collectedDay  보호 중임을 마지막으로 확인한 날

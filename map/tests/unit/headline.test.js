@@ -103,7 +103,7 @@ test('실종 위치를 지정하면 검색 범위와 확인할 공고 수를 적
   const nearby = summarizeNearby(app);
   assert.deepEqual(describeNearby(nearby), {
     title: '연남동 반경 5km',
-    status: '09:17 기준',
+    status: '09:17 갱신',
     count: 12,
     unit: '마리',
     isRemaining: false,

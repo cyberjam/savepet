@@ -41,10 +41,12 @@
 
   /* 반투명 바탕(glass.css): 뒤가 비치는 색과 테두리 */
   --glass-fill: rgba(255, 255, 255, 0.84);
-  --glass-rim: inset 0 0 0 0.5px rgba(90, 70, 40, 0.12);
+  --glass-line: rgba(90, 70, 40, 0.12);
+  --glass-rim: inset 0 0 0 0.5px var(--glass-line);
   --glass-text-soft: #574d40;
   --glass-text-faint: #6a5f51;
   --glass-accent-text: #985000;
+  --glass-accent-wash: rgba(255, 160, 0, 0.2);
   --glass-border: rgba(90, 70, 40, 0.18);
 
   /* 사진 확대 화면. 밝기 설정과 무관하게 어둡다 */
@@ -167,10 +169,11 @@
     --color-shadow: rgba(0, 0, 0, 0.5);
 
     --glass-fill: rgba(38, 35, 31, 0.82);
-    --glass-rim: inset 0 0 0 0.5px rgba(255, 255, 255, 0.09);
+    --glass-line: rgba(255, 255, 255, 0.09);
     --glass-text-soft: #e2d9cb;
     --glass-text-faint: #cdc3b3;
     --glass-accent-text: #ffcf82;
+    --glass-accent-wash: rgba(255, 171, 31, 0.2);
     --glass-border: rgba(255, 255, 255, 0.18);
 
     --map-sea: #12303a;
