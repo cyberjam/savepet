@@ -8,7 +8,6 @@ import {
   composeShareMessage,
   describeAge,
   describeColor,
-  describeDaysLeft,
   describeDistance,
   describeFoundDay,
   describeLastNotice,
@@ -153,7 +152,7 @@ test('핀 위치가 실제 발견 장소와 다를 수 있으면 이유를 알�
 test('공고 종료가 임박했거나 이미 종료됐으면 전화를 재촉한다', () => {
   const describe = (noticeEnd) => {
     const notice = createNotice({ noticeEnd });
-    return [describeDaysLeft(notice), reasonToCall(notice, TODAY)];
+    return [notice.daysLeftText, reasonToCall(notice, TODAY)];
   };
   assert.deepEqual(describe('20261228'), ['공고 3일 남음', '']);
   assert.deepEqual(describe('20261227'), [

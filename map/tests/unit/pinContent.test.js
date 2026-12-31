@@ -35,8 +35,8 @@ const activeClasses = ({ classes }) =>
 
 test('공고 하나인 핀은 품종, 위치, 남은 기간을 읽어 준다', () => {
   const content = describeRecords([createRecord({ noticeEnd: '20261227' })]);
-  assert.equal(content.ariaLabel, '믹스견, 예시동, 2일 남음');
-  assert.equal(content.deadlineLabel, '2일 남음');
+  assert.equal(content.ariaLabel, '믹스견, 예시동, 공고 2일 남음');
+  assert.equal(content.deadlineLabel, '공고 2일 남음');
   assert.equal(content.countLabel, '');
   assert.deepEqual(activeClasses(content), ['urgent']);
 });

@@ -15,7 +15,6 @@ import {
 } from './callBox.js';
 import {
   afterPeriodNote,
-  describeDaysLeft,
   describeDistance,
   describeFoundDay,
   describeNeutered,
@@ -92,7 +91,7 @@ const isEndingSoon = (notice) =>
 
 const createDeadlineLabel = (notice) => {
   const className = isEndingSoon(notice) ? 'deadline urgent' : 'deadline';
-  return element('span', className, describeDaysLeft(notice));
+  return element('span', className, notice.daysLeftText);
 };
 
 const createCallNote = (notice, reason) => {

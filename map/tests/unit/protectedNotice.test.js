@@ -23,11 +23,11 @@ test('공고 종료까지 남은 기간에 따라 상태가 바뀐다', () => {
   });
   assert.deepEqual(deadlineOf('20261225'), {
     level: URGENT,
-    label: '오늘 종료',
+    label: '공고 오늘 종료',
   });
   assert.deepEqual(deadlineOf('20261227'), {
     level: URGENT,
-    label: '2일 남음',
+    label: '공고 2일 남음',
   });
   assert.deepEqual(deadlineOf('20261228'), { level: NORMAL, label: '' });
 });

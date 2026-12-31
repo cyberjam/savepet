@@ -7,7 +7,7 @@ import { VERDICT } from '../../domain/verdict.js';
 
 const SEPARATOR = ' · ';
 /** 폭 360px 휴대폰에서 두 줄에 들어가는 글자 수 */
-const MAX_STATUS_LENGTH = 44;
+const MAX_STATUS_LENGTH = 60;
 
 const isUrgent = (notice) => notice.deadline().level === DEADLINE_LEVEL.URGENT;
 
@@ -54,43 +54,47 @@ const describeEmptyResult = ({ answeredCount, radiusKm, widerSearch }) => {
   return `${widerSearch ? radiusKm : LARGEST_RADIUS_KM}km 안에 공고 없음`;
 };
 
-/** 갱신이 지연됐을 때는 언제 데이터인지 날짜까지 적는다 */
-const describeCollectedAt = ({ isStale, collectedText, collectedTime }) =>
-  `${isStale ? collectedText : collectedTime} 기준`;
+/** 갱신이 지연됐으면 다른 내용보다 먼저, 언제 데이터인지 날짜까지 적는다 */
+const listDelay = ({ isStale, collectedText }) =>
+  isStale ? ['갱신 지연', `${collectedText} 기준`] : [];
 
-export const describeLostAfterCollection = ({ isStale, collectedText }) =>
-  isStale
-    ? `갱신 지연 · ${collectedText} 기준 · 이후 공고는 다음 갱신 때 반영돼요`
+export const describeLostAfterCollection = (coverage) =>
+  coverage.isStale
+    ? [...listDelay(coverage), '이후 공고는 다음 갱신 때 반영돼요'].join(
+        SEPARATOR,
+      )
     : `당일 공고는 ${FIRST_REFRESH_TEXT}부터 반영돼요`;
 
 /** 실종일 이후의 공고 가운데 데이터에 없는 것 */
 const describeMissing = ({ missingPeriod, missingClosedPeriod }) => {
   if (missingPeriod) return `${missingPeriod} 공고는 미포함`;
-  return missingClosedPeriod && `${missingClosedPeriod}은 보호 중만 표시`;
+  return missingClosedPeriod && `${missingClosedPeriod} 발견은 보호 중만 표시`;
 };
 
 /** 확인할 공고가 있는지, 새로 올라왔는지처럼 가장 먼저 알릴 내용 */
 const describeResult = (nearby) => {
-  if (nearby.newCount > 0) return `신규 ${nearby.newCount}마리`;
-  if (nearby.isTooEarly) return '실종 직후라 아직 공고가 없을 수 있어요';
-  if (nearby.unansweredCount === 0) return describeEmptyResult(nearby);
-  return nearby.hasNoNews && '신규 없음';
+  const { newCount, isTooEarly, unansweredCount, hasNoNews } = nearby;
+  if (newCount > 0) return `지난 방문 이후 신규 ${newCount}마리`;
+  if (isTooEarly) return '실종일 이후 공고 없음';
+  if (unansweredCount === 0) return describeEmptyResult(nearby);
+  return hasNoNews && '지난 방문 이후 신규 없음';
 };
 
 /** 실종 위치를 지정한 뒤의 상태줄 */
 export const nearbyStatus = (nearby) => {
-  const { coverage, unansweredCount, urgentCount, expandedFromKm } = nearby;
+  const { coverage, unansweredCount, urgentCount } = nearby;
+  const { expandedFromKm, radiusKm } = nearby;
   if (coverage.isLostAfterCollection) {
     return describeLostAfterCollection(coverage);
   }
   const isExpanded = unansweredCount > 0 && expandedFromKm > 0;
   return joinByPriority([
+    ...listDelay(coverage),
     describeResult(nearby),
-    coverage.isStale && '갱신 지연',
+    isExpanded && `${expandedFromKm}km 내 공고가 없어 ${radiusKm}km로 확대`,
+    urgentCount > 0 && `공고 종료 임박 ${urgentCount}마리`,
     describeMissing(coverage),
-    urgentCount > 0 && `종료 임박 ${urgentCount}마리`,
-    isExpanded && `${expandedFromKm}km 내 결과가 없어 반경 확대`,
-    describeCollectedAt(coverage),
+    !coverage.isStale && `${coverage.collectedTime} 갱신`,
   ]);
 };
 
@@ -140,7 +144,7 @@ const actionWithoutNotices = (nearby) => {
   return {
     type: ACTION.WIDEN,
     label: `${radiusKm}km로 넓히기`,
-    shortLabel: `${radiusKm}km로`,
+    shortLabel: `${radiusKm}km 확대`,
     count,
     radiusKm,
   };

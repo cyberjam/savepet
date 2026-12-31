@@ -52,26 +52,26 @@ const statusOf = ({ lostDay = '', meta = {}, ...facts } = {}) =>
     ...facts,
   });
 
-test('따로 알릴 일이 없으면 기준 시각만 적는다', () => {
-  assert.equal(statusOf(), '09:17 기준');
+test('따로 알릴 일이 없으면 갱신 시각만 적는다', () => {
+  assert.equal(statusOf(), '09:17 갱신');
 });
 
 test('신규와 공고 종료 임박을 먼저 알린다', () => {
   assert.equal(
     statusOf({ newCount: 3, urgentCount: 2 }),
-    '신규 3마리 · 종료 임박 2마리 · 09:17 기준',
+    '지난 방문 이후 신규 3마리 · 공고 종료 임박 2마리 · 09:17 갱신',
   );
 });
 
 test('다시 방문했는데 신규 공고가 없으면 없다고 알린다', () => {
-  const status = '신규 없음 · 09:17 기준';
+  const status = '지난 방문 이후 신규 없음 · 09:17 갱신';
   assert.equal(statusOf({ hasNoNews: true }), status);
 });
 
 test('반경을 자동으로 넓혔으면 이유를 알린다', () => {
   assert.equal(
     statusOf({ expandedFromKm: 5 }),
-    '5km 내 결과가 없어 반경 확대 · 09:17 기준',
+    '5km 내 공고가 없어 10km로 확대 · 09:17 갱신',
   );
 });
 
@@ -79,14 +79,14 @@ test('두 줄을 넘기는 내용은 뺀다', () => {
   const lostDay = '20260920';
   assert.equal(
     statusOf({ lostDay, newCount: 3, urgentCount: 2, expandedFromKm: 5 }),
-    '신규 3마리 · 9월 25일 이전 공고는 미포함 · 종료 임박 2마리',
+    '지난 방문 이후 신규 3마리 · 5km 내 공고가 없어 10km로 확대 · 공고 종료 임박 2마리',
   );
 });
 
 test('보호 중인 공고만 있는 기간에 실종됐으면 알린다', () => {
   assert.equal(
     statusOf({ lostDay: '20261110', urgentCount: 1 }),
-    '11월 24일 이전은 보호 중만 표시 · 종료 임박 1마리 · 09:17 기준',
+    '공고 종료 임박 1마리 · 11월 24일 이전 발견은 보호 중만 표시 · 09:17 갱신',
   );
 });
 
@@ -105,8 +105,8 @@ test('마지막 수집 이후에 실종됐으면 공고가 언제 반영되는�
   );
 });
 
-test('실종 직후에는 아직 공고가 없을 수 있다고 알린다', () => {
-  const status = '실종 직후라 아직 공고가 없을 수 있어요 · 09:17 기준';
+test('실종 직후에는 실종일 이후의 공고가 아직 없다고 알린다', () => {
+  const status = '실종일 이후 공고 없음 · 09:17 갱신';
   assert.equal(statusOf({ isTooEarly: true }), status);
   assert.equal(statusOf({ isTooEarly: true, unansweredCount: 0 }), status);
 });
@@ -115,15 +115,15 @@ test('확인할 공고가 없으면 이유를 먼저 알린다', () => {
   const emptyStatus = (facts) => statusOf({ unansweredCount: 0, ...facts });
   assert.equal(
     emptyStatus({ answeredCount: 7, expandedFromKm: 5 }),
-    '7마리 확인 완료 · 09:17 기준',
+    '7마리 확인 완료 · 09:17 갱신',
   );
   assert.equal(
     emptyStatus({ widerSearch: { radiusKm: 30, count: 3 } }),
-    '10km 안에 공고 없음 · 09:17 기준',
+    '10km 안에 공고 없음 · 09:17 갱신',
   );
   assert.equal(
     emptyStatus({ widerSearch: null }),
-    '30km 안에 공고 없음 · 09:17 기준',
+    '30km 안에 공고 없음 · 09:17 갱신',
   );
 });
 
@@ -241,7 +241,7 @@ test('확인할 공고가 없으면 반경을 넓히고, 넓혀도 없으면 보
     {
       type: ACTION.WIDEN,
       label: '30km로 넓히기',
-      shortLabel: '30km로',
+      shortLabel: '30km 확대',
       count: 3,
       radiusKm: 30,
     },

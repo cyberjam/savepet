@@ -86,7 +86,7 @@ test('달력을 밀면 두 달 전 날짜를 고를 수 있고, 다시 열면 �
   await expect(lostDayButton(page)).not.toHaveClass(/selected/);
 
   await dayButton(map, 60).click();
-  await expect(map.toast).toContainText('보호 중인 경우만 표시해요');
+  await expect(map.toast).toContainText('이전 발견은 보호 중만 표시해요');
   await map.dismissToast();
   await lostDayButton(page).click();
   await calendarToggle(page).click();

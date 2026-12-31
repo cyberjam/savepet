@@ -115,8 +115,7 @@ test('실종일이 일러 표시하지 못하는 공고가 있으면 무엇이 �
   const textFor = (lostDay) => describeUnlisted(lostDay, collected);
   assert.equal(textFor(''), '');
   assert.equal(textFor('20261125'), '');
-  const onlyProtected =
-    '11월 25일 전에 발견된 동물은 보호 중인 경우만 표시해요';
+  const onlyProtected = '11월 24일 이전 발견은 보호 중만 표시해요';
   assert.equal(textFor('20261124'), onlyProtected);
   assert.equal(textFor('20260926'), onlyProtected);
   assert.equal(textFor('20260925'), '9월 26일 이후에 발견된 동물만 있어요');

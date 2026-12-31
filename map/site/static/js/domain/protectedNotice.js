@@ -53,18 +53,23 @@ export class ProtectedNotice extends Notice {
     return daysBetween(today(), this.noticeEnd);
   }
 
+  /** '공고 7일 남음'. 무엇이 끝나는지 알 수 있게 '공고'를 함께 적는다 */
+  get daysLeftText() {
+    const daysLeft = this.daysLeft();
+    if (daysLeft < 0) return '공고 종료';
+    return daysLeft === 0 ? '공고 오늘 종료' : `공고 ${daysLeft}일 남음`;
+  }
+
   /**
-   * 종료가 얼마나 가까운지(level)와 핀에 표시할 문구(label). 여유가 있으면 문구는 ''
+   * 종료가 얼마나 가까운지(level)와 핀과 사진에 표시할 문구(label). 여유가 있으면 문구는 ''
    * 공고가 끝나도 동물은 보호소에 있다. '공고 종료'라고 적으면 이미 끝난 일로 읽힌다
    */
   deadline() {
     const daysLeft = this.daysLeft();
     const { ENDED, URGENT, NORMAL } = DEADLINE_LEVEL;
     if (daysLeft < 0) return { level: ENDED, label: '보호 중' };
-    if (daysLeft === 0) return { level: URGENT, label: '오늘 종료' };
-    if (daysLeft <= URGENT_DAYS) {
-      return { level: URGENT, label: `${daysLeft}일 남음` };
-    }
-    return { level: NORMAL, label: '' };
+    return daysLeft <= URGENT_DAYS
+      ? { level: URGENT, label: this.daysLeftText }
+      : { level: NORMAL, label: '' };
   }
 }
