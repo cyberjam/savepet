@@ -95,6 +95,20 @@ test('하단 바의 공고 버튼은 태블릿에서도 PC 에서도 마리 수�
   expect(await readCountLabel()).toBe(`"${count}"`);
 });
 
+test('새 공고가 반영됐다는 안내는 상태줄과 나란히 두지 않고 위에 둔다', async ({
+  map,
+  page,
+}) => {
+  await map.searchPlace(CROWDED_TOWN);
+  await page
+    .locator('#update-button')
+    .evaluate((button) => button.removeAttribute('hidden'));
+  const update = await boxOf(page, '#update-button');
+  const status = await boxOf(page, '#panel-summary');
+  expect(bottomOf(update)).toBeLessThanOrEqual(status.y);
+  expect(middleOf(update)).toBeCloseTo(middleOf(status), 0);
+});
+
 /** 하단 바가 선택지를 펼치는 폭과 그보다 좁은 폭 */
 [820, 932, 1036, 1060].forEach((width) => {
   test(`폭 ${width}px 에서 하단 바가 확대·축소 버튼을 가리지 않는다`, async ({

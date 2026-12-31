@@ -180,9 +180,9 @@ export class MapPage {
     return width;
   }
 
-  /** 현황판의 큰 숫자 */
+  /** 현황판의 큰 숫자. 지도를 움직이는 동안 숨겨도 읽는다 */
   async readCount() {
-    const text = await this.count.innerText();
+    const text = await this.count.textContent();
     return Number(text.replace(/\D/g, ''));
   }
 

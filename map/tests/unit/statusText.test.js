@@ -83,6 +83,49 @@ test('두 줄을 넘기는 내용은 뺀다', () => {
   );
 });
 
+test('휴대폰의 하단 바에는 한 줄에 들어가는 내용만 적는다', () => {
+  const onPhone = (facts) => statusOf({ isPhone: true, ...facts });
+  assert.equal(
+    onPhone({ newCount: 3, urgentCount: 2 }),
+    '지난 방문 이후 신규 3마리 · 공고 종료 임박 2마리',
+  );
+  assert.equal(
+    onPhone({ lostDay: '20261110', urgentCount: 1 }),
+    '공고 종료 임박 1마리 · 09:17 갱신',
+  );
+  // 종료 임박은 핀에도 적혀 있지만, 반경이 바뀐 이유는 여기에만 적는다
+  assert.equal(
+    onPhone({ expandedFromKm: 5, urgentCount: 1 }),
+    '5km 내 공고가 없어 10km로 확대 · 09:17 갱신',
+  );
+});
+
+test('휴대폰에서도 확인할 공고가 없거나 갱신이 지연됐으면 이유를 빼지 않는다', () => {
+  const onPhone = (facts) => statusOf({ isPhone: true, ...facts });
+  assert.equal(
+    onPhone({ lostDay: '20261110', unansweredCount: 0 }),
+    '30km 안에 공고 없음 · 11월 24일 이전 발견은 보호 중만 표시 · 09:17 갱신',
+  );
+  assert.equal(
+    onPhone({ meta: DELAYED, newCount: 3 }),
+    '갱신 지연 · 12월 24일 08:36 기준 · 지난 방문 이후 신규 3마리',
+  );
+});
+
+test('휴대폰에서 보호소 연락처 버튼이 옆에 있으면 상태줄을 더 짧게 적는다', () => {
+  const besideButton = (facts) =>
+    statusOf({ isPhone: true, isTooEarly: true, ...facts });
+  assert.equal(besideButton(), '실종일 이후 공고 없음');
+  assert.equal(
+    besideButton({ meta: DELAYED }),
+    '갱신 지연 · 실종일 이후 공고 없음',
+  );
+  assert.equal(
+    besideButton({ unansweredCount: 0 }),
+    '실종일 이후 공고 없음 · 09:17 갱신',
+  );
+});
+
 test('보호 중인 공고만 있는 기간에 실종됐으면 알린다', () => {
   assert.equal(
     statusOf({ lostDay: '20261110', urgentCount: 1 }),
@@ -209,28 +252,31 @@ const GUIDE = {
   shortLabel: '보호소',
 };
 
+const REVIEW = {
+  type: ACTION.REVIEW,
+  label: '공고 목록 보기',
+  shortLabel: '공고',
+  count: 12,
+};
+
 test('확인할 공고가 있으면 공고 확인을 먼저 권한다', () => {
   assert.deepEqual(buttonsFor(), [
-    {
-      type: ACTION.REVIEW,
-      label: '공고 목록 보기',
-      shortLabel: '공고',
-      count: 12,
-    },
-    { ...GUIDE, label: '관할 보호소 연락처·대응 방법' },
+    REVIEW,
+    { ...GUIDE, label: '관할 보호소 연락처·대응 방법', isInMenu: true },
   ]);
 });
 
 test('실종 직후면 보호소 연락처를 먼저 권한다', () => {
   assert.deepEqual(buttonsFor({ isTooEarly: true }), [
     GUIDE,
-    {
-      type: ACTION.REVIEW,
-      label: '공고 12건 보기',
-      shortLabel: '공고',
-      count: 12,
-    },
+    { ...REVIEW, label: '공고 12건 보기' },
   ]);
+});
+
+test('휴대폰에서는 실종 직후에도 공고 버튼을 제자리에 두고 보호소 연락처를 함께 보여 준다', () => {
+  const buttonsOnPhone = (facts) => buttonsFor({ isPhone: true, ...facts });
+  assert.deepEqual(buttonsOnPhone({ isTooEarly: true }), [REVIEW, GUIDE]);
+  assert.deepEqual(buttonsOnPhone(), buttonsFor());
 });
 
 test('확인할 공고가 없으면 반경을 넓히고, 넓혀도 없으면 보호소에 연락하게 한다', () => {

@@ -53,6 +53,10 @@
   font-weight: 700;
 }
 
+#update-button span::before {
+  content: '· ';
+}
+
 #panel-lead {
   color: var(--color-text-soft);
   font-size: var(--text-note);
@@ -258,8 +262,8 @@
   }
 }
 
-/* 지도를 움직이면 제목, 마리 수, 주요 버튼만 한 줄로 남긴다(panelFold.js) */
-@media (max-width: 819px), (max-height: 520px) {
+/* 지도를 움직이면 제목, 마리 수, 주요 버튼만 한 줄로 남긴다(panelFold.js). 하단 바는 dockPhone.css */
+@media (max-height: 520px) {
   #status-panel.folded {
     grid-template-columns: minmax(0, 1fr) auto;
     align-items: center;

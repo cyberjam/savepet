@@ -3,6 +3,7 @@
 @media (max-width: 819px) and (min-height: 521px) {
   .has-dock {
     --search-height: 44px;
+    --bar-width: min(100vw - 48px, 456px);
   }
 
   /* 하단 바 아래에 지도 출처를 적을 자리를 남긴다 */
@@ -10,12 +11,138 @@
     --edge-bottom: max(22px, env(safe-area-inset-bottom));
   }
 
+  /* ── 하단 바 ── 안내 한 줄과 버튼을 한 판에 담는다. 폭은 글자 수와 관계없이 같다 */
+
+  .has-dock #status-panel {
+    gap: 0;
+    width: var(--bar-width);
+  }
+
+  .has-dock #dock {
+    flex: none;
+    width: 100%;
+    transition: width 0.22s ease-out;
+  }
+
+  /* 안내를 숨길 때는 판만 줄이고 현황판의 높이는 그대로 두어, 지도를 맞추는 자리가 달라지지 않게 한다 */
+  .has-dock #status-panel::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    width: 100%;
+    margin-inline: auto;
+    pointer-events: auto;
+    transition:
+      top 0.22s ease-out,
+      width 0.22s ease-out;
+  }
+
+  /* 판의 모서리와, 안내와 버튼 사이의 구분선 */
+  .has-dock #status-panel::before,
+  #app.has-dock:not(.sheet-open) #toast {
+    border-radius: 24px;
+    background-image: linear-gradient(var(--glass-line), var(--glass-line));
+    background-position: center bottom var(--dock-height);
+    background-repeat: no-repeat;
+    background-size: calc(100% - 32px) 1px;
+  }
+
+  .has-dock #status-panel.folded::before,
+  .list-open #status-panel::before,
+  .has-dock:has(.open:not(#more-items)) #status-panel::before {
+    top: calc(100% - var(--dock-height));
+  }
+
+  /* ── 하단 바의 첫 줄 ── 글은 왼쪽, 버튼은 오른쪽에 둔다 */
+
+  .has-dock #panel-summary,
+  .has-dock #update-button {
+    min-height: 40px;
+    padding: 8px 8px 4px 18px;
+  }
+
+  .has-dock #panel-summary {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+
+  .has-dock #secondary-action {
+    margin: 4px 8px 0 0;
+  }
+
+  .has-dock #secondary-action,
+  .has-dock #update-button span,
+  #app.has-dock:not(.sheet-open) #toast button {
+    flex: none;
+    min-height: 0;
+    padding: 0 12px;
+    border-radius: var(--radius-pill);
+    background: var(--glass-accent-wash);
+    color: var(--color-accent-text);
+    font-weight: 700;
+    line-height: 28px;
+  }
+
+  /* 새 공고가 반영됐으면 지난 자료로 적은 안내 대신 새로고침을 권한다. 안내는 화면 낭독기로 계속 알린다 */
+  .has-dock #update-button {
+    display: flex;
+    flex: 1 0 100%;
+    align-items: center;
+    justify-content: space-between;
+    background: none;
+    color: var(--color-text);
+    font-size: var(--text-pill);
+    font-weight: 600;
+    text-align: left;
+  }
+
+  .has-dock #update-button span::before {
+    content: none;
+  }
+
+  .has-dock #update-button:not([hidden]) ~ #panel-summary {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .has-dock #update-button:not([hidden]) ~ #nearby-controls #secondary-action {
+    display: none;
+  }
+
+  /* 알림. 판과 같은 모양으로 버튼 뒤까지 깔아 판을 대신한다. 글이 두 줄이면 위로 늘어난다 */
+  #app.has-dock:not(.sheet-open) #toast {
+    z-index: calc(var(--layer-panel) - 1);
+    bottom: var(--edge-bottom);
+    justify-content: space-between;
+    width: var(--bar-width);
+    max-width: none;
+    min-height: calc(40px + var(--dock-height));
+    padding: 4px 8px var(--dock-height) 18px;
+  }
+
+  .has-dock:has(#toast:not([hidden])) #status-panel::before {
+    content: none;
+  }
+
+  /* 좁은 화면에서 두 줄이 되면 낱말 하나만 남지 않게 고르게 나눈다 */
+  .has-dock #panel-status,
+  #app.has-dock:not(.sheet-open) #toast p {
+    text-wrap: balance;
+  }
+
+  .has-dock:has(.open:not(#more-items), #toast:not([hidden]))
+    :is(#secondary-action, #update-button) {
+    visibility: hidden;
+  }
+
   /* ── 검색창 ── */
 
   .has-dock #search-form {
     position: relative;
     width: 100%;
-    max-width: var(--dock-width);
+    max-width: 480px;
     margin-inline: auto;
     border-radius: calc(var(--search-height) / 2);
     transition: width 0.22s ease-out;
@@ -92,20 +219,23 @@
 
   /* ── 지도를 움직이는 동안 ── 아이콘과 마리 수만 남긴다 */
 
-  .has-dock .folded #panel-summary,
-  .has-dock .folded #update-button {
-    display: none;
+  .has-dock .folded :is(#panel-summary, #secondary-action, #update-button) {
+    visibility: hidden;
+  }
+
+  /* 되돌아올 때 아이콘이 옆 버튼 자리로 밀리지 않을 만큼만 줄인다 */
+  .has-dock #status-panel.folded {
+    --dock-height: 46px;
+    --side: 29px;
+  }
+
+  .has-dock #status-panel.folded::before,
+  .has-dock .folded #dock {
+    width: calc(100% - 2 * var(--side));
   }
 
   .has-dock .folded #dock {
-    --dock-height: 46px;
-
-    /* 되돌아올 때 아이콘이 옆 버튼 자리로 밀리지 않을 만큼만 줄인다 */
-    width: calc(100% - 82px);
-  }
-
-  .has-dock .folded #dock > :first-child {
-    display: contents;
+    margin: 8px var(--side) 0;
   }
 
   /* 글자를 숨기므로 실종일도 다른 버튼과 폭을 맞춘다 */
@@ -155,16 +285,8 @@
 }
 
 @media (max-width: 339px) and (min-height: 521px) {
-  .has-dock #panel-summary {
-    padding-inline: 8px;
-  }
-
-  .has-dock #dock {
-    width: 100%;
-  }
-
-  .has-dock .folded #dock {
-    width: calc(100% - 58px);
+  .has-dock {
+    --bar-width: calc(100vw - 24px);
   }
 
   .has-dock .dock-item {

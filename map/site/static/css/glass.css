@@ -15,23 +15,11 @@
   --color-border: var(--glass-border);
 }
 
-@media (min-height: 521px) {
-  .has-dock #dock,
-  .has-dock #panel-summary,
-  .has-dock #secondary-action,
-  #app:not(.sheet-open) #toast {
-    background: var(--glass-fill);
-    box-shadow:
-      var(--glass-rim),
-      0 6px 22px var(--color-shadow);
-    -webkit-backdrop-filter: blur(22px);
-    backdrop-filter: blur(22px);
-  }
-}
-
 @media (max-width: 819px) and (min-height: 521px) {
-  .has-dock #search-form {
-    background: var(--glass-fill);
+  .has-dock #search-form,
+  .has-dock #status-panel::before,
+  #app:not(.sheet-open) #toast {
+    background-color: var(--glass-fill);
     box-shadow:
       var(--glass-rim),
       0 6px 22px var(--color-shadow);
@@ -44,8 +32,12 @@
   #search-form::before,
   #more-items,
   #app:not(.has-dock) #status-panel::before,
+  .has-dock #dock,
+  .has-dock #panel-summary,
+  .has-dock #secondary-action,
   #panel-lead,
-  #zoom-controls {
+  #zoom-controls,
+  #app:not(.sheet-open) #toast {
     background: var(--glass-fill);
     box-shadow:
       var(--glass-rim),

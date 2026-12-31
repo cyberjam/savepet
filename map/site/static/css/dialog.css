@@ -45,7 +45,7 @@
   inset: -8px -4px;
 }
 
-/* 지도 위에서는 하단 바 위의 안내와 같은 모양이다(glass.css) */
+/* 지도 위에서는 안내와 같은 모양으로 그 자리에 띄운다(glass.css, dockPhone.css, wideScreen.css) */
 @media (min-height: 521px) {
   #app:not(.sheet-open) #toast {
     color: var(--color-text);
@@ -54,10 +54,6 @@
   #app:not(.sheet-open) #toast button {
     background: none;
     color: var(--color-accent-text);
-  }
-
-  #app.has-dock:not(.sheet-open) #toast {
-    bottom: calc(var(--edge-bottom) + var(--dock-height) + var(--pill-gap));
   }
 }
 

@@ -6,8 +6,8 @@ import { findWiderSearch } from '../../domain/searchRadius.js';
 import { VERDICT } from '../../domain/verdict.js';
 
 const SEPARATOR = ' · ';
-/** 폭 360px 휴대폰에서 두 줄에 들어가는 글자 수 */
-const MAX_STATUS_LENGTH = 60;
+/** 상태줄에 적는 글자 수. 폭 360px 에서 두 줄, 한 줄, 버튼 옆의 한 줄에 들어가는 만큼이다 */
+const MAX_LENGTH = { TWO_LINES: 60, ONE_LINE: 34, BESIDE_BUTTON: 20 };
 
 const isUrgent = (notice) => notice.deadline().level === DEADLINE_LEVEL.URGENT;
 
@@ -20,6 +20,7 @@ const isBeforeFirstNotice = ({ coverage, finder }, unanswered) =>
 /**
  * 실종 위치 주변의 현황. 상태줄과 버튼 문구의 근거로 쓴다.
  * newCount 와 urgentCount 는 unansweredCount 의 일부다.
+ * 휴대폰에 맞춘 문구를 받으려면 isPhone 을 더한다(statusPanel.js).
  */
 export const summarizeNearby = (app) => {
   const { state, finder, coverage, hasNoNews } = app;
@@ -41,11 +42,23 @@ export const summarizeNearby = (app) => {
   };
 };
 
-/** 중요한 내용부터 담고, 두 줄을 넘기는 내용은 뺀다 */
-const joinByPriority = (messages) =>
+/** 실종 직후에는 휴대폰의 하단 바에 보호소 연락처 버튼을 상태줄과 나란히 둔다 */
+const isContactBesideStatus = ({ isPhone, isTooEarly, unansweredCount }) =>
+  isPhone && isTooEarly && unansweredCount > 0;
+
+/** 휴대폰에는 한 줄만 적는다. 공고가 없거나 갱신이 지연됐으면 이유까지 적는다 */
+const maxLengthOf = (nearby) => {
+  if (isContactBesideStatus(nearby)) return MAX_LENGTH.BESIDE_BUTTON;
+  const { isPhone, unansweredCount, coverage } = nearby;
+  const isOneLine = isPhone && unansweredCount > 0 && !coverage.isStale;
+  return isOneLine ? MAX_LENGTH.ONE_LINE : MAX_LENGTH.TWO_LINES;
+};
+
+/** 중요한 내용부터 담고, 글자 수를 넘기는 내용은 뺀다 */
+const joinByPriority = (messages, maxLength) =>
   messages.filter(Boolean).reduce((status, message) => {
     const extended = status ? status + SEPARATOR + message : message;
-    return extended.length <= MAX_STATUS_LENGTH ? extended : status;
+    return extended.length <= maxLength ? extended : status;
   }, '');
 
 /** 확인할 공고가 없는 이유 */
@@ -88,14 +101,17 @@ export const nearbyStatus = (nearby) => {
     return describeLostAfterCollection(coverage);
   }
   const isExpanded = unansweredCount > 0 && expandedFromKm > 0;
-  return joinByPriority([
-    ...listDelay(coverage),
-    describeResult(nearby),
-    isExpanded && `${expandedFromKm}km 내 공고가 없어 ${radiusKm}km로 확대`,
-    urgentCount > 0 && `공고 종료 임박 ${urgentCount}마리`,
-    describeMissing(coverage),
-    !coverage.isStale && `${coverage.collectedTime} 갱신`,
-  ]);
+  return joinByPriority(
+    [
+      ...listDelay(coverage),
+      describeResult(nearby),
+      isExpanded && `${expandedFromKm}km 내 공고가 없어 ${radiusKm}km로 확대`,
+      urgentCount > 0 && `공고 종료 임박 ${urgentCount}마리`,
+      describeMissing(coverage),
+      !coverage.isStale && `${coverage.collectedTime} 갱신`,
+    ],
+    maxLengthOf(nearby),
+  );
 };
 
 /** 아직 고르지 않은 실종 조건을 묻는다. 모두 골랐으면 '' */
@@ -153,6 +169,7 @@ const actionWithoutNotices = (nearby) => {
 /**
  * 현황판의 버튼. primary 는 먼저 할 일이고, 다른 할 일이 없으면 secondary 는 null 이다.
  * count 는 하단 바의 버튼에 함께 적는 마리 수, shortLabel 은 휴대폰의 하단 바에 적는 문구다.
+ * isInMenu 는 같은 버튼이 '더보기'에 있어 하단 바가 있는 화면에서는 숨기는 버튼이다.
  */
 export const nextActions = (nearby) => {
   const { unansweredCount, isTooEarly } = nearby;
@@ -160,13 +177,17 @@ export const nextActions = (nearby) => {
     return { primary: actionWithoutNotices(nearby), secondary: null };
   }
   const review = reviewAction(unansweredCount);
+  if (isContactBesideStatus(nearby)) {
+    return { primary: review, secondary: GUIDE_ACTION };
+  }
   if (isTooEarly) {
     const label = `공고 ${unansweredCount}건 보기`;
     return { primary: GUIDE_ACTION, secondary: { ...review, label } };
   }
+  const label = '관할 보호소 연락처·대응 방법';
   return {
     primary: review,
-    secondary: { ...GUIDE_ACTION, label: '관할 보호소 연락처·대응 방법' },
+    secondary: { ...GUIDE_ACTION, label, isInMenu: true },
   };
 };
 

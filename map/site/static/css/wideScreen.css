@@ -202,13 +202,13 @@
 
   .has-dock {
     --dock-height: 60px;
+    --pill-height: 36px;
     --pill-gap: 16px;
   }
 
   .has-dock #status-panel {
     container-type: inline-size;
     display: flex;
-    align-items: center;
     max-width: 1000px;
   }
 
@@ -223,11 +223,35 @@
   .has-dock #dock {
     order: 1;
     width: min(100%, 456px);
+    border-radius: calc(var(--dock-height) / 2);
   }
 
+  .has-dock #panel-summary,
+  .has-dock #secondary-action {
+    min-height: var(--pill-height);
+    padding: 4px 14px;
+    border-radius: var(--radius-pill);
+  }
+
+  .has-dock #panel-summary {
+    justify-content: center;
+  }
+
+  /* 알림이 안내 자리에 뜨면 그 옆의 버튼은 윗줄로 올린다 */
+  .has-dock:not(.sheet-open):has(#toast:not([hidden])) #panel-summary {
+    flex: 1 0 100%;
+  }
+
+  .has-dock:not(.sheet-open):has(#toast:not([hidden])) #secondary-action {
+    order: -1;
+  }
+
+  /* 안내가 옆에 나란히 놓이지 않게 여백으로 한 줄을 채운다 */
   .has-dock #update-button {
     flex: none;
-    margin-inline: 25%;
+    order: -2;
+    margin-inline: calc(50% - 130px);
+    border-radius: var(--radius-pill);
   }
 
   /* ── 확대·축소 버튼, 지도 출처, 알림 ── */
@@ -252,9 +276,13 @@
     visibility: hidden;
   }
 
-  /* 하단 바가 있으면 휴대폰처럼 안내 자리에 띄운다 */
   #app:not(.has-dock:not(.sheet-open)) #toast {
     bottom: calc(var(--panel-height, 74px) + var(--edge-bottom) + 12px);
+  }
+
+  /* 하단 바가 있으면 그 위의 안내 자리에 띄운다 */
+  #app.has-dock:not(.sheet-open) #toast {
+    bottom: calc(var(--edge-bottom) + var(--dock-height) + var(--pill-gap));
   }
 }
 

@@ -1,5 +1,5 @@
 import { formatNumber } from '../domain/korean.js';
-import { usesDock } from './dockLayout.js';
+import { isPhone, usesDock } from './dockLayout.js';
 import { element, setChildren } from './dom.js';
 import { drawOnChange } from './drawOnChange.js';
 import { describeNearby, describeOverview } from './panel/headline.js';
@@ -69,7 +69,9 @@ export class StatusPanel {
     this.#lead.hidden = !isShown;
   }
 
+  /** 휴대폰에서는 알림이 하단 바의 첫 줄에 떠 있는 동안 접지 않는다 */
   fold() {
+    if (isPhone() && this.#app.isToastOpen) return;
     this.#fold.fold();
   }
 
@@ -107,7 +109,7 @@ export class StatusPanel {
   }
 
   #renderNearby() {
-    const nearby = summarizeNearby(this.#app);
+    const nearby = { ...summarizeNearby(this.#app), isPhone: isPhone() };
     this.#drawHeadline(describeNearby(nearby));
     this.#nearbyControls.render({
       question: missingConditionText(this.#app.state),
