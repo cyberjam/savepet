@@ -6,8 +6,8 @@ import {
   pickFeatured,
 } from '../../site/static/js/domain/regionGroup.js';
 import {
+  findNamePlace,
   isRegionView,
-  layoutRegionPin,
 } from '../../site/static/js/map/regionView.js';
 import { createCatalog, createRecord } from './support/fixtures.js';
 
@@ -61,9 +61,9 @@ test('실종 위치가 없고 전국이 보일 만큼 축소했을 때만 지역
   assert.equal(isRegionView({ hasPlace: true, zoom: 6.5 }), false);
 });
 
-test('전국이 작게 보일수록 지역 핀을 줄이고, 자리가 없으면 이름을 겹치거나 뺀다', () => {
-  const placeAt = (zoom) => layoutRegionPin(zoom).namePlace;
-  assert.deepEqual([7, 6.2, 5.2].map(placeAt), ['below', 'overlap', 'none']);
-  const sizeAt = (zoom) => Math.round(layoutRegionPin(zoom).size);
-  assert.deepEqual([7.9, 6.5, 6, 5.2].map(sizeAt), [60, 48, 42, 32]);
+test('전국이 작게 보여 자리가 없으면 지역 이름을 겹치거나 뺀다', () => {
+  assert.deepEqual(
+    [7, 6.2, 5.2].map((zoom) => findNamePlace(zoom)),
+    ['below', 'overlap', 'none'],
+  );
 });

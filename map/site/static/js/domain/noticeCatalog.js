@@ -104,9 +104,8 @@ export class NoticeCatalog {
 
   /** 제주 공고는 관할이 도 단위로만 적힌 것이 있어 발견 위치로 시를 정한다 */
   #districtKeyOf(record) {
-    const town = isJeju(record.district)
-      ? this.regionIndex.nearestTown(record)
-      : null;
-    return town ? town.district : toDistrictKey(record.district);
+    return isJeju(record.district)
+      ? this.regionIndex.nearestTown(record).district
+      : toDistrictKey(record.district);
   }
 }

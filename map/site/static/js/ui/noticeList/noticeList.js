@@ -1,5 +1,5 @@
 import { formatNumber } from '../../domain/korean.js';
-import { button, element, setChildren } from '../dom.js';
+import { element, iconButton, setChildren } from '../dom.js';
 import { icon } from '../icons.js';
 import { isPageZoomed } from '../pageZoom.js';
 import { listenToPullDown } from '../sheet/pullDown.js';
@@ -16,11 +16,7 @@ const CONTENT = {
   [LIST.ANSWERED]: AnsweredList,
 };
 
-const createIconButton = (label, iconName, onClick) => {
-  const node = button('icon-button', icon(iconName, 22), onClick);
-  node.setAttribute('aria-label', label);
-  return node;
-};
+const ICON_SIZE = 22;
 
 const hasContent = ({ heading, notices }) =>
   heading !== null || notices.length > 0;
@@ -230,14 +226,14 @@ export class NoticeList {
       element(
         'div',
         'list-size',
-        createIconButton('사진 작게', 'minus', () =>
+        iconButton('사진 작게', icon('minus', ICON_SIZE), () =>
           this.#grid.changeColumns(1),
         ),
-        createIconButton('사진 크게', 'plus', () =>
+        iconButton('사진 크게', icon('plus', ICON_SIZE), () =>
           this.#grid.changeColumns(-1),
         ),
       ),
-      createIconButton('목록 닫기', 'close', () => this.close()),
+      iconButton('목록 닫기', icon('close', ICON_SIZE), () => this.close()),
     );
     return element('header', 'list-header', titleLine, this.#note);
   }

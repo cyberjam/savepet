@@ -17,10 +17,9 @@ export class DockItem {
 
   /**
    * @param {string} value
-   * @param {boolean} isSelected  사용자가 고른 값인지
-   * @param {string} [hint]       화면 낭독기로 덧붙여 읽을 안내
+   * @param {string} [hint]  화면 낭독기로 덧붙여 읽을 안내
    */
-  render(value, isSelected, hint) {
+  render(value, hint) {
     const spokenValue = value === this.#name ? '' : value;
     this.#label.textContent = value;
     const spokenName = `${this.#name} ${spokenValue}`.trim();
@@ -28,6 +27,5 @@ export class DockItem {
       'aria-label',
       hint ? `${spokenName}, ${hint}` : spokenName,
     );
-    this.#node.classList.toggle('selected', isSelected);
   }
 }

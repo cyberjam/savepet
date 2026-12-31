@@ -24,6 +24,28 @@ test('미확인 공고가 남았으면 확인하면서 순서대로 대응하도
   await expect(map.sheetTitle).toContainText('거리순 1 /');
 });
 
+test('대응 방법을 연 채 앞으로 가서 확인할 공고가 없어지면 확인 완료를 보여 준다', async ({
+  map,
+  page,
+}) => {
+  await map.searchPlace(CROWDED_TOWN);
+  await map.selectSpecies('고양이');
+  const catCount = await map.readCount();
+  await map.startReview();
+  const enlarge = map.sheet.getByRole('button', { name: /사진 크게 보기$/ });
+  await enlarge.first().click();
+  await page.goBack(); // 사진만 닫혀, 고양이를 고른 주소가 앞으로 갈 기록에 남는다
+  await map.answerRepeatedly('우리 아이 아니에요', catCount);
+  await map.closeSheet();
+
+  await map.selectSpecies('강아지');
+  await map.openGuide();
+  await page.goForward();
+  await expect(map.count).toHaveText(/^0/);
+  await map.sheet.getByRole('button', { name: '공고 확인하기' }).click();
+  await expect(map.sheetTitle).toHaveText('확인 완료');
+});
+
 test.describe('작은 휴대폰', () => {
   // iPhone 14 의 Safari 에서 주소창을 뺀 크기와, 화면이 짧은 안드로이드 휴대폰
   [

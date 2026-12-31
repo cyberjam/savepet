@@ -144,18 +144,16 @@ test('카드를 연 채 선택지를 띄우고 Escape 를 누르면 선택지만
   await expect(map.sheet).toBeHidden();
 });
 
-test('선택지를 띄운 채 창을 넓히면 하단 바 안에 펼친다', async ({
+test('카드를 연 채 창을 낮춰 실종일 버튼이 사라지면 선택지도 닫는다', async ({
   map,
   page,
 }) => {
-  await page.setViewportSize(TABLET_SIZE);
   await map.searchPlace(CROWDED_TOWN);
-  await map.openPopover('species-choices');
-  await page.setViewportSize(PC_SIZE);
-  const dock = await boxOf(page, '#dock');
-  await expect
-    .poll(async () => (await boxOf(page, '#species-choices')).y)
-    .toBeGreaterThanOrEqual(dock.y);
+  await map.startReview();
+  await map.openPopover('lost-day-choices');
+  await expect(map.lostDayChoices).toBeVisible();
+  await page.setViewportSize({ ...PC_SIZE, height: 500 });
+  await expect(map.lostDayChoices).toBeHidden();
 });
 
 test.describe('태블릿', () => {

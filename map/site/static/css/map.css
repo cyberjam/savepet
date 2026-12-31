@@ -10,7 +10,6 @@
 
 .leaflet-container {
   overflow: hidden;
-  font: inherit;
   outline-offset: -4px;
 }
 
@@ -43,23 +42,12 @@
   pointer-events: none;
 }
 
-.leaflet-tile,
-.leaflet-marker-icon {
-  user-select: none;
-  -webkit-user-select: none;
-  -webkit-user-drag: none;
-}
-
 .leaflet-tile {
   visibility: hidden;
 }
 
 .leaflet-tile-loaded {
   visibility: inherit;
-}
-
-.leaflet-touch-drag {
-  touch-action: pinch-zoom;
 }
 
 .leaflet-touch-drag.leaflet-touch-zoom {
@@ -87,15 +75,6 @@
   will-change: transform;
 }
 
-.leaflet-zoom-anim .leaflet-tile,
-.leaflet-pan-anim .leaflet-tile {
-  transition: none;
-}
-
-.leaflet-zoom-anim .leaflet-zoom-hide {
-  visibility: hidden;
-}
-
 .names-canvas {
   position: absolute;
   pointer-events: none;
@@ -103,7 +82,7 @@
 
 /* ── 핀: 원형 사진과 아래 꼬리. 꼬리 끝이 발견 위치를 가리킨다 ── */
 
-/* 지름(--pin-size)은 모인 공고 수에 따라 pin.js 가 바꾼다 */
+/* 지름(--pin-size)은 모인 공고 수에 따라 pin.js 가 바꾼다. 지역 핀은 이 크기 그대로다 */
 .pin {
   --pin-size: 42px;
   --pin-color: var(--color-accent);
@@ -210,7 +189,6 @@
   color: var(--color-surface);
   font-size: var(--text-badge);
   font-variant-numeric: tabular-nums;
-  font-weight: 700;
   line-height: 21px;
   text-align: center;
 }
@@ -356,9 +334,6 @@
   76% {
     transform: scale(1.04);
   }
-  100% {
-    transform: none;
-  }
 }
 
 @keyframes region-name-show {
@@ -377,9 +352,6 @@
   66% {
     transform: scale(0.97, 0.95);
   }
-  100% {
-    transform: none;
-  }
 }
 
 @keyframes pin-pop {
@@ -391,9 +363,6 @@
   }
   74% {
     transform: scale(0.92, 0.98);
-  }
-  100% {
-    transform: scale(1);
   }
 }
 

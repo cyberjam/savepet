@@ -172,14 +172,11 @@ test('조건 칩을 옆으로 밀면 가려진 칩이 보인다', async ({ map, 
   // 펼친 현황판은 칩 자리까지 쓴다
   await map.panelHandle.press('Enter');
   const chips = page.locator('#filter-chips .chip');
-  const swipeToEnd = async () => {
-    const [x, y] = await centerOf(chips.first());
-    const start = [x + 180, y];
-    await drag(page, { from: start, to: [start[0] - 280, y] });
-    await drag(page, { from: start, to: [start[0] - 280, y] });
-    await expect(chips.last()).toBeInViewport({ ratio: 1 });
-  };
-  await swipeToEnd();
+  const [x, y] = await centerOf(chips.first());
+  const start = [x + 180, y];
+  await drag(page, { from: start, to: [start[0] - 280, y] });
+  await drag(page, { from: start, to: [start[0] - 280, y] });
+  await expect(chips.last()).toBeInViewport({ ratio: 1 });
 });
 
 test('PC 에서 칩 옆의 빈 자리는 지도로 이어진다', async ({ map, page }) => {

@@ -6,8 +6,6 @@ import { describeArea } from '../../domain/place.js';
 import { describeLostDay } from '../lostDayText.js';
 import { describeLostAfterCollection, nearbyStatus } from './statusText.js';
 
-const UNIT = '마리';
-
 const countOnDay = (notices, day) =>
   notices.filter(({ noticeStart }) => noticeStart === day).length;
 
@@ -16,7 +14,6 @@ export const describeNearby = (nearby) => ({
   title: describeArea(nearby.place, nearby.radiusKm),
   status: nearbyStatus(nearby),
   count: nearby.unansweredCount,
-  unit: UNIT,
   isRemaining: nearby.answeredCount > 0,
 });
 
@@ -28,7 +25,7 @@ const nameOfDay = (day) => {
 
 const describeFeaturedDay = (listed, day) => {
   const newCount = countOnDay(listed, day);
-  const newText = newCount > 0 ? `${formatNumber(newCount)}${UNIT}` : '없음';
+  const newText = newCount > 0 ? `${formatNumber(newCount)}마리` : '없음';
   return `${nameOfDay(day)} 신규 ${newText}`;
 };
 
@@ -54,6 +51,5 @@ export const describeOverview = (app) => {
     title: `보호 중인 ${SPECIES_LABEL[state.species] ?? '동물'}`,
     status: overviewStatus(app, listed),
     count: listed.length,
-    unit: UNIT,
   };
 };

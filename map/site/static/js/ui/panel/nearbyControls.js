@@ -164,20 +164,18 @@ export class NearbyControls {
 
   #renderAnswered(answers) {
     const { markedCount, vanishedCount } = answers;
-    this.#answeredItem.render('저장', false, describeAnswers(answers));
+    this.#answeredItem.render('저장', describeAnswers(answers));
     this.#answeredButton.classList.toggle('needs-check', vanishedCount > 0);
     showBadge(this.#answeredButton, markedCount);
   }
 
   #renderDockItems({ place, species, radiusKm }) {
-    this.#speciesItem.render(
-      SPECIES_LABEL[species] ?? '전체',
-      species !== null,
-    );
+    this.#speciesItem.render(SPECIES_LABEL[species] ?? '전체');
+    this.#speciesButton.classList.toggle('selected', species !== null);
     this.#radiusButton.hidden = place === null;
-    this.#radiusItem.render(`${radiusKm}km`, false);
+    this.#radiusItem.render(`${radiusKm}km`);
     this.#placeButton.hidden = place !== null;
-    this.#placeItem.render('위치', false, '실종 위치 검색');
+    this.#placeItem.render('위치', '실종 위치 검색');
   }
 
   /** 하단 바에서는 아이콘과 마리 수를 함께 보여 준다(dock.css, wideScreen.css) */

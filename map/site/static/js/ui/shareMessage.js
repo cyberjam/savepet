@@ -16,7 +16,7 @@ const noticePageOf = ({ id }) =>
   new URL(`notice/${id}.html`, window.location.href).href;
 
 /** 보내는 사용자의 실종 위치는 담지 않는다 */
-export const composeNoticeMessage = (notice) =>
+const composeNoticeMessage = (notice) =>
   composeShareMessage(notice, noticePageOf(notice));
 
 export const shareNotice = (app, notice) => {

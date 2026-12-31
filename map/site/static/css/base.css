@@ -39,13 +39,8 @@ ol {
   list-style: none;
 }
 
-img {
-  max-width: 100%;
-}
-
 button,
-input,
-select {
+input {
   color: inherit;
   font: inherit;
 }

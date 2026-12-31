@@ -2,11 +2,11 @@
 import { button, element, externalLink } from '../dom.js';
 import { listActions } from './guideActions.js';
 
-/** 외부 사이트 링크와 바로 아래에 붙이는 안내. 안내(note)가 없으면 링크만 만든다 */
+/** 외부 사이트 링크와 바로 아래에 붙이는 안내 */
 export const createLinkWithNote = (
   { label, href, note },
   className = 'secondary-button',
-) => [externalLink(className, label, href), note && element('p', 'note', note)];
+) => [externalLink(className, label, href), element('p', 'note', note)];
 
 const createAction = (app, action) => {
   const className = action.isPrimary ? 'primary-button' : 'secondary-button';

@@ -22,29 +22,25 @@ export class RegionIndex {
       }));
   }
 
-  /** 가장 가까운 읍·면·동 { name, district }. 자료가 없으면 null */
+  /** 가장 가까운 읍·면·동 { name, district } */
   nearestTown({ lng, lat }) {
     const x = mercatorX(lng);
     const y = mercatorY(lat);
     const squaredDistance = (town) => (town.x - x) ** 2 + (town.y - y) ** 2;
-    return this.#towns.reduce(
-      (nearest, town) =>
-        nearest && squaredDistance(nearest) <= squaredDistance(town)
-          ? nearest
-          : town,
-      null,
+    return this.#towns.reduce((nearest, town) =>
+      squaredDistance(nearest) <= squaredDistance(town) ? nearest : town,
     );
   }
 
   /** 지도에서 직접 지정한 지점을 실종 위치로 바꾼다 */
   placeAt({ lng, lat }) {
-    const town = this.nearestTown({ lng, lat });
+    const { name, district } = this.nearestTown({ lng, lat });
     return {
-      name: `${town ? town.name : '지정 위치'} 근처`,
+      name: `${name} 근처`,
       lng: roundCoordinate(lng),
       lat: roundCoordinate(lat),
       type: PLACE_TYPE.POINT,
-      district: town ? town.district : '',
+      district,
       sizeKm: 0,
     };
   }

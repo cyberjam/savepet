@@ -103,7 +103,7 @@ export const VERDICT_LABEL = {
  * @param {boolean} showsVerdict  응답을 표시할지
  * @returns {{ label: string, kind: string }}  kind 는 CSS 클래스
  */
-export const describeMark = (notice, finder, showsVerdict = true) => {
+export const describeMark = (notice, finder, showsVerdict) => {
   const verdict = finder.verdictOf(notice);
   if (verdict && showsVerdict) {
     return { label: VERDICT_LABEL[verdict], kind: verdict };

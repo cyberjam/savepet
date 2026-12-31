@@ -184,7 +184,6 @@
   .has-dock:not(.sheet-open) #more-items button {
     display: flex;
     gap: 10px;
-    align-items: center;
     width: auto;
     padding: 0 16px 0 12px;
     color: var(--color-text);

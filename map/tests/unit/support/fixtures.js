@@ -59,10 +59,7 @@ export const createRecord = ({ northKm = 1, ...overrides } = {}) => {
 };
 
 /** 보호가 끝난 가상 공고. 보호 중인 공고에만 있는 필드는 뺀다 */
-export const createClosedRecord = ({
-  outcome = 'adopted',
-  ...overrides
-} = {}) => {
+export const createClosedRecord = (overrides) => {
   const {
     neutered,
     birthYear,
@@ -70,9 +67,9 @@ export const createClosedRecord = ({
     foundPlace,
     remark,
     photos,
-    ...commonFields
+    ...closedFields
   } = createRecord(overrides);
-  return { ...commonFields, outcome };
+  return closedFields;
 };
 
 const LABELS = [

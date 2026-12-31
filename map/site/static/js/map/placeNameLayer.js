@@ -90,11 +90,7 @@ export class PlaceNameLayer {
   constructor({ map, labels, districts, theme }) {
     this.#map = map;
     this.#pane = map.createPane('names');
-    this.#canvas = L.DomUtil.create(
-      'canvas',
-      'names-canvas leaflet-zoom-hide',
-      this.#pane,
-    );
+    this.#canvas = L.DomUtil.create('canvas', 'names-canvas', this.#pane);
     this.#context = this.#canvas.getContext('2d');
     this.#theme = theme;
     this.#labels = [

@@ -6,7 +6,7 @@ import { PhotoTurns } from './photoTurns.js';
 import { createSelectedMarker, Pin } from './pin.js';
 import { describePin } from './pinContent.js';
 import { RegionPin } from './regionPin.js';
-import { isRegionView, layoutRegionPin } from './regionView.js';
+import { findNamePlace, isRegionView } from './regionView.js';
 
 /** 지도를 조금 옮겨도 빈 곳이 보이지 않게 화면 밖 30%까지 핀을 만든다 */
 const RENDER_PADDING = 0.3;
@@ -134,7 +134,7 @@ export class PinLayer {
 
   #updatePins(clusters) {
     const { finder, mapView, sheet, state } = this.#app;
-    const regionLayout = layoutRegionPin(mapView.zoom);
+    const namePlace = findNamePlace(mapView.zoom);
     const context = {
       finder,
       selectedNotice: sheet.currentNotice,
@@ -142,7 +142,7 @@ export class PinLayer {
     };
     clusters.forEach((cluster) => {
       const content = cluster.region
-        ? regionLayout
+        ? namePlace
         : describePin(cluster, context);
       this.#pinOf(cluster).show(cluster, content);
     });
@@ -180,10 +180,9 @@ export class PinLayer {
     this.#photoTurns.start(pins, FIRST_TURN_DELAY_MS);
   }
 
-  /** 핀을 만든 뒤에 모인 공고가 달라지거나 핀이 없어졌을 수 있어 다시 찾는다 */
+  /** 핀을 만든 뒤에 모인 공고가 달라졌을 수 있어 다시 찾는다 */
   #open(createdCluster) {
-    const pin = this.#pinOf(createdCluster);
-    const { region, notices } = pin ? pin.cluster : createdCluster;
+    const { region, notices } = this.#pinOf(createdCluster).cluster;
     if (notices.length === 1) this.#app.openNotice(notices[0]);
     else if (region) this.#app.openRegion(notices);
     else this.#app.openCluster(notices);

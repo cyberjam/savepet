@@ -96,17 +96,12 @@
   background: var(--color-surface-soft);
 }
 
-#search-results b {
-  font-weight: 700;
-}
-
 #search-results span {
   color: var(--color-text-faint);
   font-size: var(--text-label);
 }
 
 #search-results .hint {
-  background: none;
   color: var(--color-text-soft);
   font-size: var(--text-label);
   cursor: default;
@@ -131,6 +126,7 @@
 }
 
 .chip {
+  /* 검색창의 그림자가 칩 위에 그려지지 않게 한다 */
   position: relative;
   display: inline-flex;
   flex: none;

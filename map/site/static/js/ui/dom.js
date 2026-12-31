@@ -22,6 +22,13 @@ export const button = (className, label, onClick) => {
   return node;
 };
 
+/** 아이콘만 있는 버튼. 화면 낭독기로 읽을 이름(label)을 붙인다 */
+export const iconButton = (label, iconNode, onClick) => {
+  const node = button('icon-button', iconNode, onClick);
+  node.setAttribute('aria-label', label);
+  return node;
+};
+
 export const externalLink = (className, label, href) => {
   const node = element('a', className, label);
   node.href = href;

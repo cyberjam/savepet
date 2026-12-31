@@ -59,13 +59,8 @@ html:has(.list-open) {
   flex: 1;
   min-width: 0;
   font-size: var(--text-title);
-  font-weight: 700;
   letter-spacing: -0.02em;
   line-height: 1.25;
-}
-
-.list-title h2:focus {
-  outline: none;
 }
 
 .list-title b {
@@ -147,7 +142,6 @@ html:has(.list-open) {
 }
 
 .color-dots {
-  flex: 0 1 auto;
   min-width: 0;
   margin-left: -3px;
 }
@@ -247,11 +241,9 @@ html:has(.list-open) {
 /* ── 사진 ── */
 
 .photo-grid {
-  --tile-gap: 2px;
-
   display: grid;
   grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
-  gap: var(--tile-gap);
+  gap: 2px;
 }
 
 /* 묶음의 제목 */
@@ -367,7 +359,6 @@ html:has(.list-open) {
   background: var(--color-photo-control);
   color: var(--color-on-photo);
   font-size: 11px;
-  font-weight: 700;
   line-height: 1.5;
   white-space: nowrap;
 }

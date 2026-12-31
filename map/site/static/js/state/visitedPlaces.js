@@ -67,7 +67,7 @@ const recordCandidates = (state, [latest, ...others]) => {
   const candidateIds = idsAnswered(verdicts, VERDICT.CANDIDATE).filter(
     (id) => !otherSearchCandidateIds.includes(id),
   );
-  return latest ? [{ ...latest, candidateIds }, ...others] : [];
+  return [{ ...latest, candidateIds }, ...others];
 };
 
 /** 후보를 적어 둔 위치로 돌아오면 그 후보만 지금 찾는 동물의 후보로 되돌린다 */

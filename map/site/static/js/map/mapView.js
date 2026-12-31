@@ -133,7 +133,7 @@ export class MapView {
    * 지금 지도에 보이는 위치인지 확인한다.
    * @param {number} padRatio  화면보다 사방으로 넓혀 볼 비율
    */
-  contains(point, padRatio = 0) {
+  contains(point, padRatio) {
     return this.leaflet.getBounds().pad(padRatio).contains(point);
   }
 
@@ -220,7 +220,7 @@ export class MapView {
    * @param {number} [options.zoom]     이 줌으로 바꾼다
    * @param {number} [options.minZoom]  지금 줌이 이보다 낮을 때만 확대한다
    */
-  focusOn(point, { zoom, minZoom = 0 }) {
+  focusOn(point, { zoom, minZoom }) {
     const targetZoom = zoom ?? Math.max(this.view.zoom, minZoom);
     const center = this.leaflet
       .project(point, targetZoom)
@@ -233,10 +233,10 @@ export class MapView {
    * 여백을 뺀 자리에 bounds 가 들어오는 중심과 줌.
    * @param {L.LatLngBounds} bounds
    * @param {object} padding  visibleArea.js 가 계산한 여백
-   * @param {{ minZoom?: number, maxZoom?: number }} [limits]
+   * @param {{ minZoom?: number, maxZoom?: number }} limits
    * @returns {View}
    */
-  #viewFitting(bounds, padding, { minZoom = 0, maxZoom = MAX_ZOOM } = {}) {
+  #viewFitting(bounds, padding, { minZoom = 0, maxZoom = MAX_ZOOM }) {
     const topLeft = L.point(padding.paddingTopLeft);
     const bottomRight = L.point(padding.paddingBottomRight);
     const fittingZoom = this.leaflet.getBoundsZoom(
@@ -302,11 +302,6 @@ export class MapView {
       cancelAnimationFrame(frameRequest);
       frameRequest = requestAnimationFrame(() => listener());
     });
-  }
-
-  /** 확대나 축소가 시작될 때 */
-  onZoomStart(listener) {
-    this.leaflet.on('zoomstart', () => listener());
   }
 
   onZoomEnd(listener) {

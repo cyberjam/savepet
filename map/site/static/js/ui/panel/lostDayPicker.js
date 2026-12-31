@@ -2,7 +2,6 @@ import { element, setChildren } from '../dom.js';
 import { drawOnChange } from '../drawOnChange.js';
 import { icon } from '../icons.js';
 import { POPOVER_OPEN } from '../popovers.js';
-import { dockLabel } from './dockLabel.js';
 import {
   describeElapsed,
   listLostDayOptions,
@@ -66,7 +65,12 @@ export class LostDayPicker {
       'aria-label',
       isSelected ? `실종일 ${shortLabel}` : label,
     );
-    setChildren(this.#label, ...dockLabel(label, shortLabel));
+    // 하단 바에서는 짧은 문구만 보인다. 어느 쪽을 보일지는 CSS 가 정한다
+    setChildren(
+      this.#label,
+      element('span', 'wide-label', label),
+      element('span', 'short-label', shortLabel),
+    );
     this.#renderView();
   }
 

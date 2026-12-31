@@ -47,11 +47,10 @@ export class RegionPin {
   }
 
   /**
-   * @param {object} cluster  { region, notices }
-   * @param {object} layout   layoutRegionPin 의 결과
+   * @param {object} cluster    { region, notices }
+   * @param {string} namePlace  findNamePlace 의 결과
    */
-  show(cluster, { size, namePlace }) {
-    this.#node.style.setProperty('--pin-size', `${size}px`);
+  show(cluster, namePlace) {
     this.#node.dataset.namePlace = namePlace;
     const { region, notices } = cluster;
     this.#cluster = cluster;
