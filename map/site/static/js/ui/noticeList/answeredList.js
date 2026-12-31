@@ -53,7 +53,7 @@ export class AnsweredList {
 
   hasFeatures = false;
 
-  emptyText = "'같아요'나 '저장'을 누른 공고가 여기에 모여요";
+  emptyText = "'맞아요'나 '저장'을 누른 공고가 여기에 모여요";
 
   constructor(app) {
     this.#app = app;

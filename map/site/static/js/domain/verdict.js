@@ -4,7 +4,7 @@ export const VERDICT = {
   REJECTED: 'rejected',
   /** 저장. 확실하지 않아 나중에 다시 볼 공고 */
   HELD: 'held',
-  /** 우리 아이 같아요 */
+  /** 우리 아이 맞아요 */
   CANDIDATE: 'candidate',
 };
 

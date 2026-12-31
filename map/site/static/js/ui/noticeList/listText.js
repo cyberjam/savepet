@@ -52,7 +52,7 @@ export const describeSearched = (state, { totalCount, unansweredCount }) => {
     : `${order} · 특징을 고르면 비슷한 순`;
 };
 
-/** '같아요 2', '그 외 12' */
+/** '맞아요 2', '그 외 12' */
 export const describeSection = (title, count) =>
   `${title} ${formatNumber(count)}`;
 
@@ -95,7 +95,7 @@ export const describePhotoGap = ({ hasPhoto }, isPhotoCovered) => {
 export const VERDICT_LABEL = {
   [VERDICT.REJECTED]: '제외',
   [VERDICT.HELD]: '저장',
-  [VERDICT.CANDIDATE]: '같아요',
+  [VERDICT.CANDIDATE]: '맞아요',
 };
 
 /**

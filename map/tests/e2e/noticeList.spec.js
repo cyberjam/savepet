@@ -211,9 +211,9 @@ test('저장 버튼은 응답한 공고를 응답별로 모아 보여 주고, �
   expect(await sectionTitles(map)).toEqual(['저장 1', '제외 1']);
   await expect(map.tiles.first()).toHaveClass(/^tile( new| urgent)?$/);
   await map.tiles.first().click();
-  await map.answer('우리 아이 같아요');
+  await map.answer('우리 아이 맞아요');
   await map.closeCard();
-  expect(await sectionTitles(map)).toEqual(['같아요 1', '제외 1']);
+  expect(await sectionTitles(map)).toEqual(['맞아요 1', '제외 1']);
   await expect(map.tiles.first()).toBeFocused();
 
   await page.locator('#answered-button').click();
@@ -223,16 +223,16 @@ test('저장 버튼은 응답한 공고를 응답별로 모아 보여 주고, �
 test('여러 후보 중 하나를 저장으로 바꿀 수 있다', async ({ map }) => {
   await map.searchPlace(CROWDED_TOWN);
   await map.startReview();
-  await map.answer('우리 아이 같아요');
+  await map.answer('우리 아이 맞아요');
   await map.waitForDoubleTapGuard();
   await map.sheet.getByRole('button', { name: '다음 공고' }).last().click();
-  await map.answer('우리 아이 같아요');
+  await map.answer('우리 아이 맞아요');
   await map.closeSheet();
   await map.openAnswered();
   await map.tiles.nth(1).click();
   await map.answer('저장으로 변경');
   await expect(map.toast).toContainText('저장으로 변경했어요');
-  expect(await sectionTitles(map)).toEqual(['같아요 1', '저장 1']);
+  expect(await sectionTitles(map)).toEqual(['맞아요 1', '저장 1']);
 });
 
 test('응답한 공고를 보다가 공고 버튼을 누르거나 조건을 바꾸면 조건에 맞는 공고를 보여 준다', async ({

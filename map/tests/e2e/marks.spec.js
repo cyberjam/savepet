@@ -25,9 +25,9 @@ const adopt = async (page, noticeNo) => {
 /** 다시 찾아볼 공고로 표시하는 응답과, 응답한 공고 목록에서 그 묶음의 제목 */
 const MARKS = [
   {
-    answer: '우리 아이 같아요',
+    answer: '우리 아이 맞아요',
     verdict: 'candidate',
-    section: '같아요 1',
+    section: '맞아요 1',
   },
   {
     answer: '저장',
@@ -109,7 +109,7 @@ test('저장이 막힌 브라우저에서는 창을 닫으면 응답이 지워�
   await map.open();
   await map.searchPlace(CROWDED_TOWN);
   await map.startReview();
-  await map.answer('우리 아이 같아요');
+  await map.answer('우리 아이 맞아요');
   await expect(map.sheet).toContainText(
     '이 브라우저에서는 창을 닫으면 기록이 지워져요. 공고번호를 복사해 두세요',
   );
@@ -135,7 +135,7 @@ test('다른 탭에서 응답해도 보던 공고를 그대로 두고, 그 응�
   await otherMap.startReview();
   await otherMap.answer('우리 아이 아니에요');
   await otherMap.answer('저장');
-  await otherMap.answer('우리 아이 같아요');
+  await otherMap.answer('우리 아이 맞아요');
 
   await expect(
     map.sheet.getByRole('button', { name: '제외 취소' }),
@@ -145,7 +145,7 @@ test('다른 탭에서 응답해도 보던 공고를 그대로 두고, 그 응�
   await otherMap.reload();
   await otherMap.openAnswered();
   await Promise.all(
-    ['같아요 1', '저장 1', '제외 1'].map((section) =>
+    ['맞아요 1', '저장 1', '제외 1'].map((section) =>
       expect(otherMap.answeredSection(section)).toBeVisible(),
     ),
   );
@@ -219,9 +219,9 @@ test('링크로 우리 아이 후보도 전달하고, 받는 쪽의 응답은 �
 }) => {
   await map.searchPlace(CROWDED_TOWN);
   await map.startReview();
-  await map.answer('우리 아이 같아요');
+  await map.answer('우리 아이 맞아요');
   await map.showNextNotice();
-  await map.answer('우리 아이 같아요');
+  await map.answer('우리 아이 맞아요');
 
   const familyContext = await browser.newContext();
   const familyPage = await familyContext.newPage();
@@ -233,7 +233,7 @@ test('링크로 우리 아이 후보도 전달하고, 받는 쪽의 응답은 �
   await familyMap.closeSheet();
   await familyMap.open(page.url());
   await expect(familyMap.toast).toContainText(
-    '링크의 ‘같아요’ 공고 1마리를 추가했어요',
+    '링크의 ‘맞아요’ 공고 1마리를 추가했어요',
   );
   await expect(answeredButton(familyPage, '저장, 1마리')).toBeVisible();
   await familyContext.close();
@@ -247,7 +247,7 @@ test('다른 위치의 링크를 열면 전에 표시한 후보를 주소에서 
   const otherFamilyLink = page.url().replace('radius=10', 'radius=5');
   await map.searchPlace(CROWDED_TOWN);
   await map.startReview();
-  await map.answer('우리 아이 같아요');
+  await map.answer('우리 아이 맞아요');
   await map.closeSheet();
   await expect(page).toHaveURL(/candidates=/);
   const ownAddress = page.url();

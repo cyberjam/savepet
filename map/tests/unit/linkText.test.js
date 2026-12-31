@@ -51,7 +51,7 @@ test('링크로 바뀐 내용을 알리고, 바뀐 것이 없으면 알리지 �
   );
   assert.equal(
     describeAppliedLink(previous, { ...previous, verdicts }),
-    '링크의 ‘같아요’ 공고 2마리를 추가했어요',
+    '링크의 ‘맞아요’ 공고 2마리를 추가했어요',
   );
   assert.equal(describeAppliedLink(previous, previous), '');
 });

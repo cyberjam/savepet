@@ -20,7 +20,7 @@ test('새로고침해도 실종 조건과 응답이 남는다', async ({ map }) 
   await selectLossConditions(map);
   await map.startReview();
   await map.answer('우리 아이 아니에요');
-  await map.answer('우리 아이 같아요');
+  await map.answer('우리 아이 맞아요');
   await map.closeSheet();
   const conditions = await readLossConditions(map);
   const count = await map.readCount();
@@ -29,7 +29,7 @@ test('새로고침해도 실종 조건과 응답이 남는다', async ({ map }) 
   expect(await readLossConditions(map)).toEqual(conditions);
   await expect(map.count).toHaveText(`${count}마리 남음`);
   await map.openAnswered();
-  await expect(map.answeredSection('같아요 1')).toBeVisible();
+  await expect(map.answeredSection('맞아요 1')).toBeVisible();
   await expect(map.answeredSection('제외 1')).toBeVisible();
 });
 
