@@ -1,5 +1,7 @@
 # 구해줘 댕냥쓰 🐶🐱
 
+2022년 팀 프로젝트의 기록입니다. 당시의 코드는 [2022년 9월 커밋](https://github.com/cyberjam/savepet/tree/c84b00a)에서 볼 수 있습니다.
+
 > 잃어버린 우리 댕냥이<br />
 > 하루종일 보호소 공고 확인하셨다구요?<br />
 > 보호소에서 찾는건 <b>구해줘 댕냥쓰</b>에게 맡겨주세요!🔍<br />
@@ -238,15 +240,6 @@
 <br/>
 
 <br/>
-
-> ## 실행방법
-
-```bash
-@~project-templet> npm install --global yarn
-@~project-templet> npm install && yarn setup # yarn setup는 client server 각 폴더에 자동으로 패키지를 설치하는 사용자 정의 명령어입니다.
-@~project-templet> yarn start
-
-```
 
 ## Stack
 

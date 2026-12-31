@@ -1,8 +1,2 @@
-# dependencies
-/node_modules
-# Local Netlify folder
-.netlify
-# dotenv environment variables file
-.env
-.env.development
-.env.production
+# 로컬에서만 쓰는 환경 변수. 인증키가 올라가지 않게 한다
+.env*
