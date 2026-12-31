@@ -36,19 +36,20 @@
 
 ## 안내
 
-| 구분 | 내용 |
-|---|---|
-| 공고 갱신 | 매일 07~21시, 2시간마다 |
-| 공고 기간 | 보통 10~12일, 이후 입양 대상 |
-| 알림 | 새 공고 알림 미지원 |
-| 공고 원문 | [국가동물보호정보시스템](https://www.animal.go.kr) |
-| 운영 | 정부 서비스 아님 |
-| 문의 | [GitHub 이슈](https://github.com/cyberjam/savepet/issues) (공개 게시판) |
+<table>
+  <tr><th>구분</th><th>내용</th></tr>
+  <tr><td nowrap>공고 갱신</td><td>매일 07~21시, 2시간마다</td></tr>
+  <tr><td nowrap>공고 기간</td><td>보통 10~12일<br>이후 입양 대상</td></tr>
+  <tr><td nowrap>알림</td><td>새 공고 알림 미지원</td></tr>
+  <tr><td nowrap>공고 원문</td><td><a href="https://www.animal.go.kr">국가동물보호정보시스템</a></td></tr>
+  <tr><td nowrap>운영</td><td>정부 서비스 아님</td></tr>
+  <tr><td nowrap>문의</td><td><a href="https://github.com/cyberjam/savepet/issues">GitHub 이슈</a> (공개 게시판)</td></tr>
+</table>
 
 ## 개발
 
 - [로컬 실행 방법](map/README.md)
-- 첫 버전: [2022년 팀 프로젝트](docs/2022-service.md)<br>황채림 · 김재민 · 김소리 · 임연주 · 이진서
+- 첫 버전: [2022년 팀 프로젝트](docs/2022-service.md)<br>황채림, 김재민, 김소리, 임연주, 이진서
 
 <sub>자료: [공공데이터포털 구조동물 조회 서비스](https://www.data.go.kr/data/15098931/openapi.do)</sub><br>
 <sub>지도: © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors, [OpenMapTiles](https://openmaptiles.org)</sub>
