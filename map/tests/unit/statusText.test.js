@@ -115,14 +115,14 @@ test('휴대폰에서도 확인할 공고가 없거나 갱신이 지연됐으면
 test('휴대폰에서 보호소 연락처 버튼이 옆에 있으면 상태줄을 더 짧게 적는다', () => {
   const besideButton = (facts) =>
     statusOf({ isPhone: true, isTooEarly: true, ...facts });
-  assert.equal(besideButton(), '실종일 이후 공고 없음');
+  assert.equal(besideButton(), '실종일 이후 발견된 동물 없음');
   assert.equal(
     besideButton({ meta: DELAYED }),
-    '갱신 지연 · 실종일 이후 공고 없음',
+    '갱신 지연 · 12월 24일 08:36 기준',
   );
   assert.equal(
     besideButton({ unansweredCount: 0 }),
-    '실종일 이후 공고 없음 · 09:17 갱신',
+    '실종일 이후 발견된 동물 없음 · 09:17 갱신',
   );
 });
 
@@ -148,8 +148,8 @@ test('마지막 수집 이후에 실종됐으면 공고가 언제 반영되는�
   );
 });
 
-test('실종 직후에는 실종일 이후의 공고가 아직 없다고 알린다', () => {
-  const status = '실종일 이후 공고 없음 · 09:17 갱신';
+test('실종 직후에는 실종일 이후에 발견된 동물이 아직 없다고 알린다', () => {
+  const status = '실종일 이후 발견된 동물 없음 · 09:17 갱신';
   assert.equal(statusOf({ isTooEarly: true }), status);
   assert.equal(statusOf({ isTooEarly: true, unansweredCount: 0 }), status);
 });

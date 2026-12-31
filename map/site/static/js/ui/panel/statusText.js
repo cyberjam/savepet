@@ -6,8 +6,8 @@ import { findWiderSearch } from '../../domain/searchRadius.js';
 import { VERDICT } from '../../domain/verdict.js';
 
 const SEPARATOR = ' · ';
-/** 상태줄에 적는 글자 수. 폭 360px 에서 두 줄, 한 줄, 버튼 옆의 한 줄에 들어가는 만큼이다 */
-const MAX_LENGTH = { TWO_LINES: 60, ONE_LINE: 34, BESIDE_BUTTON: 20 };
+/** 상태줄에 적는 글자 수. 폭 360px 에서 두 줄, 한 줄, 버튼 옆 자리에 들어가는 만큼이다 */
+const MAX_LENGTH = { TWO_LINES: 60, ONE_LINE: 34, BESIDE_BUTTON: 24 };
 
 const isUrgent = (notice) => notice.deadline().level === DEADLINE_LEVEL.URGENT;
 
@@ -88,7 +88,7 @@ const describeMissing = ({ missingPeriod, missingClosedPeriod }) => {
 const describeResult = (nearby) => {
   const { newCount, isTooEarly, unansweredCount, hasNoNews } = nearby;
   if (newCount > 0) return `지난 방문 이후 신규 ${newCount}마리`;
-  if (isTooEarly) return '실종일 이후 공고 없음';
+  if (isTooEarly) return '실종일 이후 발견된 동물 없음';
   if (unansweredCount === 0) return describeEmptyResult(nearby);
   return hasNoNews && '지난 방문 이후 신규 없음';
 };

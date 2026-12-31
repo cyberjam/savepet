@@ -189,7 +189,7 @@ test('실종 직후에는 하단 바의 첫 줄에 보호소 연락처를 함께
   const foundDay = addDays(today(), -1);
   await reopenWithNotices(map, page, (notice) => ({ ...notice, foundDay }));
   await map.selectLostDay(0);
-  await expect(map.status).toHaveText('실종일 이후 공고 없음');
+  await expect(map.status).toHaveText('실종일 이후 발견된 동물 없음');
   await expect(map.nextButton).toHaveText('공고 목록 보기');
   const contact = page.getByRole('button', {
     name: '보호소 연락처',
