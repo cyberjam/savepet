@@ -53,7 +53,7 @@ export const createShelterCall = (app, notice) => {
   return link;
 };
 
-// ── '같아요'로 응답한 공고의 카드 맨 위에 보여 주는 안내 ──────
+// ── '맞아요'로 응답한 공고의 카드 맨 위에 보여 주는 안내 ──────
 
 /** 이름과 번호를 적고 옆에 복사 버튼을 둔 줄 */
 const createNumberRow = (app, { label, value, copyLabel }) => {

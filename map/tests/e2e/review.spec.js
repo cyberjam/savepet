@@ -174,18 +174,18 @@ test('응답을 되돌릴 수 있다', async ({ map }) => {
 
 test('핀으로 연 공고 하나의 응답도 되돌릴 수 있다', async ({ map, page }) => {
   await map.openSingleNotice(CROWDED_TOWN);
-  await map.answer('우리 아이 같아요');
+  await map.answer('우리 아이 맞아요');
   await expect(page.locator('.call-box')).toBeVisible();
   await map.sheet.getByRole('button', { name: '되돌리기' }).click();
   await expect(page.locator('.call-box')).toHaveCount(0);
   await expect(
-    map.sheet.getByRole('button', { name: '우리 아이 같아요' }),
+    map.sheet.getByRole('button', { name: '우리 아이 맞아요' }),
   ).toBeVisible();
 });
 
-test('같아요로 응답하면 전화할 때 필요한 정보를 안내한다', async ({ map }) => {
+test('맞아요로 응답하면 전화할 때 필요한 정보를 안내한다', async ({ map }) => {
   await map.startReview();
-  await map.answer('우리 아이 같아요');
+  await map.answer('우리 아이 맞아요');
   await expect(map.sheet).toContainText('전화해서 공고번호 알리기');
   await expect(
     map.sheet.getByRole('link', { name: '전화 걸기' }).first(),
@@ -205,7 +205,7 @@ test('같아요로 응답하면 전화할 때 필요한 정보를 안내한다',
 
   await map.closeSheet();
   await map.openAnswered();
-  await expect(map.answeredSection('같아요 1')).toBeVisible();
+  await expect(map.answeredSection('맞아요 1')).toBeVisible();
 });
 
 test('마지막 후보에서 같은 자리를 다시 눌러도 후보로 남는다', async ({
@@ -219,20 +219,20 @@ test('마지막 후보에서 같은 자리를 다시 눌러도 후보로 남는�
     await nextButton.click();
   };
   await map.startReview();
-  await map.answer('우리 아이 같아요');
+  await map.answer('우리 아이 맞아요');
   await showNext();
-  await map.answer('우리 아이 같아요');
+  await map.answer('우리 아이 맞아요');
   await map.closeSheet();
 
   await map.openGuide();
   await map.sheet.getByRole('button', { name: '연락처 보기' }).click();
   await showNext();
-  await expect(map.sheetTitle).toContainText('‘같아요’ 공고 2 / 2');
+  await expect(map.sheetTitle).toContainText('‘맞아요’ 공고 2 / 2');
   await map.waitForDoubleTapGuard();
   await footer.getByRole('button', { name: '마치기' }).click();
   await expect(map.sheet).toBeHidden();
   await map.openAnswered();
-  await expect(map.answeredSection('같아요 2')).toBeVisible();
+  await expect(map.answeredSection('맞아요 2')).toBeVisible();
 });
 
 test('모든 공고에 응답하면 확인 완료와 대응 방법을 보여 준다', async ({

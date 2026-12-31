@@ -222,8 +222,8 @@ const ANSWER = {
   CHANGE_TO_HELD: { iconName: 'bookmark', label: '저장으로 변경' },
   CANDIDATE: {
     iconName: 'check',
-    label: '같아요',
-    name: '우리 아이 같아요',
+    label: '맞아요',
+    name: '우리 아이 맞아요',
     className: MAIN_ANSWER,
   },
   NEXT: { iconName: 'next', label: '다음 공고' },
@@ -239,9 +239,9 @@ const createCallButton = (app, notice) => {
 };
 
 /**
- * 우리 아이 후보로 표시한 공고에서는 '저장'과 '같아요'가 '다음 공고'와 '전화 걸기'로 바뀐다.
+ * 우리 아이 후보로 표시한 공고에서는 '저장'과 '맞아요'가 '다음 공고'와 '전화 걸기'로 바뀐다.
  * 같은 자리를 이어서 누르다가 후보 표시가 바뀌지 않게, 목록의 마지막에서는 '저장' 대신 '마치기'를 둔다.
- * 응답을 바꾸는 카드에서는 '저장'이 '같아요'를 해제하므로 '저장으로 변경'이라고 적는다.
+ * 응답을 바꾸는 카드에서는 '저장'이 '맞아요'를 해제하므로 '저장으로 변경'이라고 적는다.
  */
 const createAnswerButtons = (app, session, { onAnswer, onNext }) => {
   const { current: notice, upcoming } = session;

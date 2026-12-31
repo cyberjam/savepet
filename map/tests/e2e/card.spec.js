@@ -61,7 +61,7 @@ test('버튼을 두 번 눌러도 보지 않은 공고에는 응답하지 않는
   await map.waitForDoubleTapGuard();
   await tapTwice(page, map.reviewButton);
   await expect(map.sheetTitle).toContainText('1 /');
-  await expect(answerButton(map, '우리 아이 같아요')).toBeVisible();
+  await expect(answerButton(map, '우리 아이 맞아요')).toBeVisible();
 
   await map.answer('저장');
   await page.waitForTimeout(DOUBLE_TAP_GAP_MS);
@@ -227,7 +227,7 @@ test.describe('화면을 200% 로 확대했을 때', () => {
     await map.waitForDoubleTapGuard();
     await page.locator('.photo-viewer').tap();
     await page.keyboard.press('Escape');
-    await map.answer('우리 아이 같아요');
+    await map.answer('우리 아이 맞아요');
     const phoneNumber = page
       .locator('.call-box')
       .getByRole('link', { name: '전화 걸기' });
@@ -242,7 +242,7 @@ test('화면을 200% 로 확대해도 공고 하나의 제목과 전화번호를
 }) => {
   await map.openSingleNotice(CROWDED_TOWN);
   await page.setViewportSize(ZOOMED_SIZE);
-  await map.answer('우리 아이 같아요');
+  await map.answer('우리 아이 맞아요');
   await expect(
     map.sheet.getByRole('button', { name: '되돌리기' }),
   ).toBeVisible();

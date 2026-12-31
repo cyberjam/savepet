@@ -14,7 +14,7 @@ test.use({ viewport: LOW_SCREEN });
 test('저장 칩과 공고 확인 버튼을 누를 수 있다', async ({ map }) => {
   await map.searchPlace(CROWDED_TOWN);
   await map.startReview();
-  await map.answer('우리 아이 같아요');
+  await map.answer('우리 아이 맞아요');
   await map.closeSheet();
 
   await map.openAnswered();

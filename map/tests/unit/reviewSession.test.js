@@ -123,7 +123,7 @@ test('끝까지 본 뒤 돌아온 공고만 건너뛴 공고로 표시한다', (
   assert.equal(review.session.index, 0);
   assert.equal(review.session.isShowingSkipped, true);
 
-  // '같아요'로 응답하면 같은 카드에 남는다
+  // '맞아요'로 응답하면 같은 카드에 남는다
   review.verdicts[0] = CANDIDATE;
   assert.equal(review.session.isShowingSkipped, false);
 });

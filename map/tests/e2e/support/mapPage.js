@@ -197,7 +197,7 @@ export class MapPage {
 
   /**
    * 응답한 공고의 목록에서 한 묶음
-   * @param {string} title  '같아요 1', '저장 2', '제외 3'
+   * @param {string} title  '맞아요 1', '저장 2', '제외 3'
    */
   answeredSection(title) {
     return this.list.getByRole('heading', { name: title, exact: true });
@@ -246,7 +246,7 @@ export class MapPage {
     await this.sheet.locator('.thumb:has(+ [aria-current])').click();
   }
 
-  /** @param {string} label  '우리 아이 아니에요', '저장', '우리 아이 같아요' */
+  /** @param {string} label  '우리 아이 아니에요', '저장', '우리 아이 맞아요' */
   async answer(label) {
     await this.waitForDoubleTapGuard();
     await this.sheet.getByRole('button', { name: label, exact: true }).click();

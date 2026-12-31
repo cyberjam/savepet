@@ -24,6 +24,6 @@ export const describeAppliedLink = (previous, linked) => {
   if (!hasSameSearch(previous, linked)) return '링크의 실종 조건을 적용했어요';
   const addedCount = countCandidates(linked) - countCandidates(previous);
   return addedCount > 0
-    ? `링크의 ‘같아요’ 공고 ${addedCount}마리를 추가했어요`
+    ? `링크의 ‘맞아요’ 공고 ${addedCount}마리를 추가했어요`
     : '';
 };

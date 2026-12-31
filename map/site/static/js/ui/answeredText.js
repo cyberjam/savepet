@@ -3,9 +3,9 @@ import { VERDICT } from '../domain/verdict.js';
 
 export const ANSWERED_TEXT = {
   [VERDICT.CANDIDATE]: {
-    reviewTitle: '‘같아요’ 공고',
-    vanishedTitle: '지도에서 빠진 ‘같아요’ 공고',
-    protectedLabel: '보호 중인 ‘같아요’ 공고',
+    reviewTitle: '‘맞아요’ 공고',
+    vanishedTitle: '지도에서 빠진 ‘맞아요’ 공고',
+    protectedLabel: '보호 중인 ‘맞아요’ 공고',
   },
   [VERDICT.HELD]: {
     reviewTitle: '저장한 공고',
