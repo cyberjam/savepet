@@ -73,6 +73,15 @@ export const describeTile = (notice, app) => {
   };
 };
 
+/**
+ * 사진을 그대로 보여 주지 않는 이유. 보여 주면 ''
+ * @param {boolean} isPhotoCovered  App.isPhotoCovered 의 결과
+ */
+export const describePhotoGap = ({ hasPhoto }, isPhotoCovered) => {
+  if (!hasPhoto) return '사진 없음';
+  return isPhotoCovered ? '부상·질병' : '';
+};
+
 export const VERDICT_LABEL = {
   [VERDICT.REJECTED]: '제외',
   [VERDICT.HELD]: '저장',

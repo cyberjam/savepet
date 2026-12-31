@@ -31,8 +31,9 @@ export class ProtectedNotice extends Notice {
     return this.photos.length > 0;
   }
 
-  get isPhotoHidden() {
-    return Boolean(this.hasGraphicPhoto) || !this.hasPhoto;
+  /** 가림 처리하지 않고 보여 줄 사진이 있는지 */
+  get hasVisiblePhoto() {
+    return this.hasPhoto && !this.hasGraphicPhoto;
   }
 
   get faceUrl() {

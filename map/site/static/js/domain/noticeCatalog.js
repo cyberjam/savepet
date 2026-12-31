@@ -11,7 +11,7 @@ const toDistrictKey = (district) => toDistrictName(shortenRegion(district));
 
 /** 겹친 핀의 대표가 되는 순서: 사진이 보이는 공고, 먼저 올라온 공고 순 */
 const compareForDisplay = (a, b) =>
-  Number(a.isPhotoHidden) - Number(b.isPhotoHidden) ||
+  Number(b.hasVisiblePhoto) - Number(a.hasVisiblePhoto) ||
   a.noticeStart.localeCompare(b.noticeStart) ||
   a.displayOrder - b.displayOrder;
 

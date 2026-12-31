@@ -93,9 +93,6 @@ export class Sheet {
   /** 손가락으로 내리던 카드나 사진을 제자리에 두는 함수 */
   #cancelPull;
 
-  /** 가림 처리한 사진을 보기로 한 공고. 카드를 다시 열어도 가리지 않는다 */
-  #revealedNoticeIds = new Set();
-
   #returnFocusTo = null;
 
   /** 공고 상세를 열기 직전의 지도. 닫으면 여기로 돌아간다 */
@@ -273,7 +270,7 @@ export class Sheet {
   #createPhotoViewer(notice) {
     this.#resetView();
     return new PhotoViewer(notice, {
-      isRevealed: this.#revealedNoticeIds.has(notice.id),
+      isCovered: this.#app.isPhotoCovered(notice),
       onReveal: () => this.#onReveal(notice),
       onEnlarge: () => this.#openPhotoLayer(),
       onShrink: () => this.#closePhotoLayer(),
@@ -282,8 +279,8 @@ export class Sheet {
   }
 
   /** '사진 보기'를 두 번 탭해도 그 자리에 나타난 사진이 커지지 않게 한다 */
-  #onReveal({ id }) {
-    this.#revealedNoticeIds.add(id);
+  #onReveal(notice) {
+    this.#app.revealPhoto(notice);
     this.#app.doubleTapGuard.start();
   }
 

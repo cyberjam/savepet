@@ -1,9 +1,10 @@
 /** 사진 목록의 사진 한 장. 누르면 카드를 연다 */
-import { button, element } from '../dom.js';
+import { button, element, setChildren } from '../dom.js';
+import { drawOnChange } from '../drawOnChange.js';
 import { icon } from '../icons.js';
-import { describeMark, describeTile } from './listText.js';
+import { describeMark, describePhotoGap, describeTile } from './listText.js';
 
-const createPhoto = (url) => {
+const createImage = (url) => {
   const photo = element('img');
   photo.alt = '';
   photo.loading = 'lazy';
@@ -14,6 +15,10 @@ const createPhoto = (url) => {
   return photo;
 };
 
+/** 가림 처리한 공고는 흐린 사진을 보여 준다 */
+const createPhoto = ({ hasPhoto, faceUrl, photoList }, isCovered) =>
+  hasPhoto && createImage(isCovered ? faceUrl : photoList[0].url);
+
 export class NoticeTile {
   #app;
 
@@ -23,7 +28,19 @@ export class NoticeTile {
 
   #showsVerdict;
 
+  #photo = element('span', 'tile-photo');
+
+  /** 흐린 사진이거나 사진이 없는 이유 */
+  #photoGap = element('small');
+
   #mark = element('b', 'tile-mark');
+
+  #drawPhoto = drawOnChange((isCovered) => {
+    const photo = createPhoto(this.#notice, isCovered);
+    const gap = describePhotoGap(this.#notice, isCovered);
+    setChildren(this.#photo, icon('paw'), photo);
+    setChildren(this.#photoGap, isCovered && icon('hidden', 14), gap);
+  });
 
   /**
    * @param {object} options
@@ -36,17 +53,24 @@ export class NoticeTile {
     this.#notice = notice;
     this.#spokenName = spokenName;
     this.#showsVerdict = showsVerdict;
-    this.node = button('tile', icon('paw'), onSelect);
+    this.node = button('tile', this.#photo, onSelect);
     this.node.append(
-      ...(notice.isPhotoHidden ? [] : [createPhoto(notice.photoList[0].url)]),
-      element('span', 'tile-text', place, element('span', '', ` · ${day}`)),
+      element(
+        'span',
+        'tile-text',
+        this.#photoGap,
+        place,
+        element('span', '', ` · ${day}`),
+      ),
       this.#mark,
     );
     this.render();
   }
 
-  /** 응답하거나 확인한 뒤 달라진 표시를 다시 적는다 */
+  /** 응답하거나 확인한 뒤 달라진 표시를 다시 적고, 가렸던 사진을 보기로 했으면 보여 준다 */
   render() {
+    const isCovered = this.#app.isPhotoCovered(this.#notice);
+    this.#drawPhoto(isCovered);
     const { label, kind } = describeMark(
       this.#notice,
       this.#app.finder,
@@ -54,9 +78,7 @@ export class NoticeTile {
     );
     this.#mark.textContent = label;
     this.node.className = `tile ${kind}`.trim();
-    this.node.setAttribute(
-      'aria-label',
-      [this.#spokenName, label].filter(Boolean).join(', '),
-    );
+    const names = [this.#spokenName, this.#photoGap.textContent, label];
+    this.node.setAttribute('aria-label', names.filter(Boolean).join(', '));
   }
 }

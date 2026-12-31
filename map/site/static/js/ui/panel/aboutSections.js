@@ -142,13 +142,16 @@ const describeDeadline = ({ notices, meta }) => {
 
 /** 사진이 없는 공고에는 원본이 없는 것과 다음 수집으로 미룬 것이 섞여 있다 */
 const describePhotos = (notices) => {
-  const coveredCount = countText(notices, (notice) => notice.hasGraphicPhoto);
+  const coveredCount = countText(
+    notices,
+    ({ hasPhoto, hasGraphicPhoto }) => hasPhoto && hasGraphicPhoto,
+  );
   const missingCount = countText(notices, (notice) => !notice.hasPhoto);
   return {
     title: '사진',
     paragraphs: [
       paragraph(
-        `부상·질병이 심하게 노출된 ${coveredCount}마리의 사진은 가림 처리했어요.`,
+        `특이사항 문구로 판단해, 부상·질병이 보일 수 있는 ${coveredCount}마리의 사진은 흐리게 표시해요.`,
         `${missingCount}마리는 공공데이터에서 사진을 받지 못했어요. 공식 사이트에는 있을 수 있어요.`,
       ),
     ],

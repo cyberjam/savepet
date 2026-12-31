@@ -13,6 +13,7 @@ from pathlib import Path
 from .api_rows import NoticeRow
 from .build_cache import BuildCache
 from .checks import CheckCriteria, SiteCheckError, verify_site
+from .covered_photos import CoveredPhotos
 from .faces import check_models
 from .geocode import geocode
 from .hidden_notices import (
@@ -71,8 +72,9 @@ def main() -> None:
     )
     core, more = catalog.to_core(photo_cache.sizes), catalog.to_more()
     build_info = BuildInfo.from_time(snapshot.collected_at)
+    share_pages = SharePages(settings.site_url)
     builder = SiteBuilder(
-        settings, [photo_cache, SharePages(settings.site_url), build_cache]
+        settings, [photo_cache, CoveredPhotos(), share_pages, build_cache]
     )
     timer.run("빌드", builder.build, core, more, build_info)
     try:

@@ -15,6 +15,7 @@ from PIL import Image, ImageDraw, ImageOps
 
 from .api_rows import NoticeRow
 from .checks import CheckCriteria, verify_site
+from .covered_photos import CoveredPhotos
 from .geocoding.location import Level, Location
 from .notices import OUTCOMES, PROTECTED_STATE, NoticeCatalog
 from .photos import CARD_FOLDER, PIN_FOLDER, PIN_SIZE, photo_paths
@@ -328,7 +329,8 @@ def build_sample_site(
         screenings={notice.id: notice.screening for notice in notices},
         locations={notice.id: notice.location for notice in notices},
     )
-    SiteBuilder(settings, [photos, SharePages(settings.site_url)], site_dir).build(
+    parts = [photos, CoveredPhotos(), SharePages(settings.site_url)]
+    SiteBuilder(settings, parts, site_dir).build(
         catalog.to_core(photos.sizes),
         catalog.to_more(),
         BuildInfo.from_time(collected_at),

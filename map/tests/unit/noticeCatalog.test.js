@@ -58,7 +58,7 @@ test('보호 종료 공고는 처리 결과를 갖고 사진과 공고 기간은
   assert.equal(notice.districtKey, '서울 마포구');
   assert.equal(notice.shelter.name, '예시 보호소');
   assert.equal(notice.summary, '믹스견 · 갈색 · 수컷 · 8kg');
-  ['hasPhoto', 'isPhotoHidden', 'photoList', 'daysLeft', 'deadline'].forEach(
+  ['hasPhoto', 'hasVisiblePhoto', 'photoList', 'daysLeft', 'deadline'].forEach(
     (member) => assert.equal(member in notice, false, member),
   );
 });

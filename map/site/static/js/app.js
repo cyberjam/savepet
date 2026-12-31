@@ -67,6 +67,9 @@ export class App {
   /** 검색 범위를 받는 중인 실종 위치 */
   #requestedPlace = null;
 
+  /** 가림 처리했지만 '사진 보기'를 누른 공고. 카드를 다시 열거나 목록으로 돌아가도 가리지 않는다 */
+  #revealedNotices = new Set();
+
   /** @param {{ store, catalog, buildInfo, metrics, baseMap }} dependencies */
   constructor({ store, catalog, buildInfo, metrics, baseMap }) {
     this.#store = store;
@@ -351,6 +354,17 @@ export class App {
       this.#store.update(previous);
       this.sheet.refresh();
     });
+  }
+
+  /** 부상·질병이 보일 수 있어 사진을 흐리게 보여 줄지 */
+  isPhotoCovered(notice) {
+    const { hasPhoto, hasGraphicPhoto = false } = notice;
+    return hasPhoto && hasGraphicPhoto && !this.#revealedNotices.has(notice);
+  }
+
+  revealPhoto(notice) {
+    this.#revealedNotices.add(notice);
+    this.noticeList.render();
   }
 
   markSeen(notice) {

@@ -20,6 +20,10 @@ const findNoticeWithPhotos = async (map) => {
   return pageButton;
 };
 
+/** 흐린 사진 위의 '사진 보기' 버튼 */
+const revealButtonOf = (map) =>
+  map.sheet.getByRole('button', { name: '사진 보기', exact: true });
+
 const touchAt = (clientX) => {
   const touches = [{ identifier: 0, clientX, clientY: 600 }];
   return { touches, changedTouches: touches };
@@ -46,15 +50,39 @@ test('사진이 없는 공고에서는 공식 공고를 열거나 보호소에 �
   ).toHaveAttribute('href', /^tel:[\d-]+$/);
 });
 
+test('목록은 흐린 사진에 이유를 적고, 사진 보기를 누른 뒤에는 원래 사진을 보여 준다', async ({
+  map,
+}) => {
+  await map.openList();
+  const missing = map.tiles.filter({ hasText: '사진 없음' }).first();
+  await expect(missing).toHaveAccessibleName(/사진 없음/);
+  await expect(missing.locator('img')).toHaveCount(0);
+
+  const covered = map.tiles.filter({ hasText: '부상·질병' }).first();
+  await expect(covered).toHaveAccessibleName(/부상·질병/);
+  await expect(covered.locator('img')).toHaveAttribute('src', /^face\//);
+  const tile = map.tiles.nth(
+    await covered.evaluate((node) =>
+      [...node.parentNode.children].indexOf(node),
+    ),
+  );
+  await tile.click();
+  const cover = map.sheet.locator('.photo-viewer .face');
+  await expect(cover).toHaveCSS('background-image', /\/face\//);
+  await revealButtonOf(map).click();
+  await expect(cover).toHaveCount(0);
+
+  await map.closeCard();
+  await expect(tile).not.toContainText('부상·질병');
+  await expect(tile.locator('img')).toHaveAttribute('src', /^photo\//);
+});
+
 test('사진 보기를 두 번 탭해도 그 자리에 나타난 사진은 커지지 않는다', async ({
   map,
   page,
 }) => {
   await map.startReview();
-  const revealButton = map.sheet.getByRole('button', {
-    name: '사진 보기',
-    exact: true,
-  });
+  const revealButton = revealButtonOf(map);
   await findCardWith(map, revealButton);
   await map.waitForDoubleTapGuard();
   const [x, y] = await centerOf(revealButton);

@@ -8,6 +8,7 @@ import {
   describeList,
   describeMark,
   describeOrder,
+  describePhotoGap,
   describeReview,
   describeSearched,
   describeTile,
@@ -86,6 +87,14 @@ test('사진에는 거리를, 거리를 알 수 없으면 지역을 적는다', 
   assert.equal(placeOf(createApp(record)), district);
   const vague = { ...record, errorKm: 9 };
   assert.equal(placeOf(createApp(vague, { place: YEONNAM })), district);
+});
+
+test('사진을 그대로 보여 주지 않으면 이유를 적는다', () => {
+  const { notice } = createApp(createRecord());
+  assert.equal(describePhotoGap(notice, false), '');
+  assert.equal(describePhotoGap(notice, true), '부상·질병');
+  const { notice: withoutPhoto } = createApp(createRecord({ photos: [] }));
+  assert.equal(describePhotoGap(withoutPhoto, false), '사진 없음');
 });
 
 test('사진의 표시는 응답, 신규, 종료 임박 순으로 하나만 적는다', () => {

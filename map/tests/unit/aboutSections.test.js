@@ -88,14 +88,14 @@ test('종료된 공고와 가린 사진, 없는 사진을 센다', () => {
       createRecord({ noticeEnd: '20261224' }),
       createRecord({ noticeEnd: '20261225', hasGraphicPhoto: true }),
       createRecord({ photos: [] }),
-      createRecord({ photos: [] }),
+      createRecord({ photos: [], hasGraphicPhoto: true }),
     ],
   });
   const [, ended] = sections.get('공고 종료 후 절차');
   assert.match(ended, /보호 중인 동물이 1마리 있어요/);
   assert.match(ended, /빨간 핀에는 2일 이내에 공고가 종료되는 동물이 있어요/);
   const [photos] = sections.get('사진');
-  assert.match(photos, /노출된 1마리의 사진은 가림 처리/);
+  assert.match(photos, /보일 수 있는 1마리의 사진은 흐리게/);
   assert.match(photos, /2마리는 공공데이터에서 사진을 받지 못했어요/);
 });
 

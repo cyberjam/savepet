@@ -36,7 +36,7 @@ map/
 | 검수 | `rules`, `screening/` | 소유자가 확인된 공고를 제외하고 개인정보를 지운다 |
 | 지오코딩 | `geocode`, `geocoding/` | 발견 장소 문구를 좌표와 오차 반경으로 바꾼다 |
 | 사진 | `photos`, `faces` | 사진을 줄이고 사람 얼굴을 가린다. 처리한 사진은 다음 실행에서 다시 쓴다 |
-| 빌드 | `notices`, `site_builder`, `share_pages` | 화면이 읽을 JSON, 공고별 공유 페이지, `dist/` 를 만든다 |
+| 빌드 | `notices`, `site_builder`, `covered_photos`, `share_pages` | 화면이 읽을 JSON, 부상·질병이 보일 수 있는 공고의 흐린 핀 사진, 공고별 공유 페이지, `dist/` 를 만든다 |
 | 점검 | `checks` | 공고 급감, 개인정보, 인증키 노출, 용량을 검사한다. 문제가 있으면 배포하지 않는다 |
 
 화면은 `build.json` 에서 현재 자료의 위치를 확인하고 `core.json`(보호 중인 공고), `more.json`(보호 종료 공고, 보호소 목록) 순서로 받습니다.

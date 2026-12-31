@@ -30,10 +30,12 @@ SHOWN_SAMPLE_COUNT = 60
 
 
 class FakePhotoCache(SamplePhotos):
-    """사진을 받는 대신 예시 사진을 쓴다."""
+    """사진을 받는 대신 photographed 에 넣어 둔 공고의 예시 사진을 쓴다."""
+
+    photographed = SAMPLES
 
     def __init__(self, directory: Path) -> None:
-        super().__init__(SAMPLES)
+        super().__init__(self.photographed)
 
     def forget(self, notice_ids: Collection[str]) -> None:
         """예시 공고에는 지울 사진이 없다."""
@@ -134,6 +136,27 @@ def test_nothing_is_published_when_faces_cannot_be_hidden(workspace, monkeypatch
     with pytest.raises(OSError, match="모델 파일 없음"):
         run.main()
     assert not (workspace / "dist").exists()
+
+
+def test_only_covered_pin_photos_are_published_blurred(workspace, monkeypatch):
+    covered = next(item for item in SAMPLES if item.screening.has_graphic_photo)
+    visible = next(item for item in SAMPLES if not item.screening.has_graphic_photo)
+    photographed = [
+        replace(item, photo_count=int(item in (covered, visible))) for item in SAMPLES
+    ]
+    monkeypatch.setattr(FakePhotoCache, "photographed", photographed)
+    run.main()
+    original_dir = workspace / "original"
+    original_dir.mkdir()
+    SamplePhotos(photographed).export(original_dir)
+
+    def is_changed(path: str) -> bool:
+        published = (workspace / "dist" / path).read_bytes()
+        return published != (original_dir / path).read_bytes()
+
+    assert is_changed(f"face/{covered.id}.webp")
+    assert not is_changed(f"photo/{covered.id}-1.webp")
+    assert not is_changed(f"face/{visible.id}.webp")
 
 
 def test_geocoding_sees_only_the_screened_place(workspace, monkeypatch):

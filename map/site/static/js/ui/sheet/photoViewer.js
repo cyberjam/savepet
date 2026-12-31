@@ -8,6 +8,7 @@ import {
   setChildren,
 } from '../dom.js';
 import { icon } from '../icons.js';
+import { createNoticeFace } from '../noticeFace.js';
 import { isPageZoomed } from '../pageZoom.js';
 import { createPhotoMessage } from './photoPage.js';
 import { PhotoRoll } from './photoRoll.js';
@@ -15,12 +16,12 @@ import { PhotoRoll } from './photoRoll.js';
 const CLOSE_ICON_SIZE = 22;
 
 const MISSING_PHOTO_MESSAGE = '사진을 받지 못한 공고예요.';
-const GRAPHIC_PHOTO_MESSAGE = '부상·질병이 노출된 사진이에요.';
+const COVERED_PHOTO_MESSAGE = '부상이나 질병이 보일 수 있는 사진이에요.';
 
 export class PhotoViewer {
   #notice;
 
-  #isRevealed;
+  #isCovered;
 
   /** 생성자의 options */
   #options;
@@ -31,7 +32,7 @@ export class PhotoViewer {
   /**
    * @param {ProtectedNotice} notice
    * @param {object} options
-   * @param {boolean} options.isRevealed  가림 처리한 사진을 이미 보기로 했는지
+   * @param {boolean} options.isCovered  사진을 흐리게 보여 줄지
    * @param {() => void} options.onReveal
    * @param {() => void} options.onEnlarge
    * @param {() => void} options.onShrink
@@ -40,7 +41,7 @@ export class PhotoViewer {
   constructor(notice, options) {
     this.#notice = notice;
     this.#options = options;
-    this.#isRevealed = options.isRevealed;
+    this.#isCovered = options.isCovered;
     this.node = element('div', 'photo-viewer');
     this.node.addEventListener('click', (event) => this.#onClick(event));
     this.#render();
@@ -69,11 +70,11 @@ export class PhotoViewer {
   }
 
   #createContents() {
-    const { hasPhoto, hasGraphicPhoto } = this.#notice;
-    if (!hasPhoto) return [this.#createMissingPhotoMessage()];
-    if (hasGraphicPhoto && !this.#isRevealed) {
+    if (!this.#notice.hasPhoto) return [this.#createMissingPhotoMessage()];
+    if (this.#isCovered) {
       const revealButton = button('', '사진 보기', () => this.#reveal());
-      return [createPhotoMessage(GRAPHIC_PHOTO_MESSAGE, revealButton)];
+      const message = createPhotoMessage(COVERED_PHOTO_MESSAGE, revealButton);
+      return [createNoticeFace(this.#notice), message];
     }
     return this.#createGallery();
   }
@@ -90,7 +91,7 @@ export class PhotoViewer {
   }
 
   #reveal() {
-    this.#isRevealed = true;
+    this.#isCovered = false;
     this.#options.onReveal();
     this.#render();
   }
