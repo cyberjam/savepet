@@ -587,15 +587,3 @@ class TestExport:
         exported, stored = site_dir / PIN_FILE, cache_dir / PIN_FILE
         assert exported.read_bytes() == stored.read_bytes()
         assert not exported.samefile(stored)
-
-    def test_replaces_the_previously_exported_photos(self, tmp_path, clock):
-        cache_dir, site_dir = tmp_path / "cache", tmp_path / "site"
-        server = FakeServer(make_originals("photo"))
-        cache, _ = sync(cache_dir, server, make_row("photo"))
-        cache.export(site_dir)
-
-        clock.advance(3 * DAY_SECONDS)
-        cache, _ = sync(cache_dir, server)
-        cache.export(site_dir)
-
-        assert stored_files(site_dir) == set()

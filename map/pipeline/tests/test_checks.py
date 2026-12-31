@@ -17,7 +17,11 @@ from pipeline.checks import (
 from pipeline.public_api import KST
 
 COLLECTED_AT = datetime(2026, 12, 25, 8, 36, tzinfo=KST)
-META = {"firstDay": "20261125", "lastDay": "20261225"}
+META = {
+    "collectedAt": "2026-12-25 08:36",
+    "firstDay": "20261125",
+    "lastDay": "20261225",
+}
 API_KEY = "sample+key/with==symbols"
 ENCODED_API_KEY = "sample%2Bkey%2Fwith%3D%3Dsymbols"
 
@@ -27,7 +31,7 @@ class FakeSite:
 
     def __init__(self, directory: Path) -> None:
         self.directory = directory
-        self.build = {"dataPath": "day/1", "collectedAt": "2026-12-25 08:36"}
+        self.meta = dict(META)
         self.notice = {
             "id": "1",
             "lng": 127.0,
@@ -50,8 +54,9 @@ class FakeSite:
         self.write_file(name, json.dumps(document, ensure_ascii=False).encode())
 
     def write(self) -> None:
-        self.write_json("build.json", self.build)
-        self.write_json("day/1/core.json", {"meta": META, "notices": [self.notice]})
+        self.write_json("build.json", {"dataPath": "day/1"})
+        core = {"meta": self.meta, "notices": [self.notice]}
+        self.write_json("day/1/core.json", core)
         self.write_json("day/1/more.json", {"closed": [self.closed]})
 
 
@@ -189,7 +194,7 @@ def test_oversized_site_is_rejected(site):
 
 def test_all_problems_are_reported_at_once(site):
     site.notice.update(lng=0.0, remark="000-0000-0000", photos=[[720, 540]] * 3)
-    site.build["collectedAt"] = "2026-12-24 08:36"
+    site.meta["collectedAt"] = "2026-12-24 08:36"
     criteria = make_criteria(
         minimum_shown_count=500, previous_meta={**META, "shownCount": 3_900}
     )

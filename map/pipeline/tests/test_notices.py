@@ -176,7 +176,7 @@ def test_notice_record_has_all_fields():
         "lat": 37.54321,
         "errorKm": 0.3,
         "placeLabel": "예시로 1",
-        "photos": [[720, 540]],
+        "photos": [(720, 540)],
     }
 
 

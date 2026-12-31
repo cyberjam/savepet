@@ -62,9 +62,6 @@ class FakeClient:
     collected = SAMPLES
     collected_at = COLLECTED_AT
 
-    def __init__(self, api_key: str) -> None:
-        self.api_key = api_key
-
     def fetch_snapshot(self, window_days: int, protected_window_days: int) -> Snapshot:
         return create_snapshot(self.collected, self.collected_at)
 
@@ -78,7 +75,7 @@ def workspace(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     (tmp_path / "site" / "index.html").write_text('<script src="static/main.js">')
     fakes = {
         "check_models": lambda: None,
-        "PublicDataClient": FakeClient,
+        "PublicDataClient": lambda api_key: FakeClient(),
         "PhotoCache": FakePhotoCache,
         "judge_all": lambda rows: {sample.id: sample.screening for sample in SAMPLES},
         "geocode": lambda rows: {sample.id: sample.location for sample in SAMPLES},

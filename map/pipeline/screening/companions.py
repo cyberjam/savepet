@@ -47,11 +47,11 @@ class Arrival:
     @classmethod
     def from_row(cls, row: NoticeRow) -> Self:
         """공고번호의 마지막 숫자를 입소 순서로 본다."""
-        numbers = re.findall(r"\d+", row.get("noticeNo") or "")
+        numbers = re.findall(r"\d+", row["noticeNo"])
         return cls(
             shelter=row.get("careRegNo") or row.get("careNm") or "",
             place=re.sub(r"\s", "", row.get("happenPlace") or ""),
-            day=_day_number(row.get("happenDt")),
+            day=_day_number(row["happenDt"]),
             sequence=int(numbers[-1]) if numbers else 0,
             mentions_companions=TOGETHER_RULE.matches(join_fields(row)),
         )
@@ -87,9 +87,9 @@ def find_companions(
             yield row
 
 
-def _day_number(text: str | None) -> int:
+def _day_number(text: str) -> int:
     """날짜를 읽을 수 없으면 0."""
     try:
-        return date.fromisoformat((text or "")[:8]).toordinal()
+        return date.fromisoformat(text[:8]).toordinal()
     except ValueError:
         return 0

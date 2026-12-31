@@ -6,6 +6,7 @@ from pathlib import Path
 import pytest
 from PIL import Image
 
+from pipeline.settings import SITE_URL
 from pipeline.share_pages import SharePages, describe
 
 NOTICE = {
@@ -28,14 +29,14 @@ def export_page(output_dir: Path, **changes: object) -> str:
     if notice["photos"]:
         photo_path = output_dir / "photo" / f"{notice['id']}-1.webp"
         Image.new("RGB", (480, 720)).save(photo_path)
-    SharePages("https://example.com/service").export(output_dir)
+    SharePages().export(output_dir)
     page_path = output_dir / "notice" / f"{notice['id']}.html"
     return page_path.read_text(encoding="utf-8")
 
 
 def test_preview_shows_the_animal_and_where_it_was_found(tmp_path):
     page = export_page(tmp_path)
-    base_url = "https://example.com/service/notice/900000000000001"
+    base_url = f"{SITE_URL}notice/900000000000001"
     assert f'property="og:url" content="{base_url}.html"' in page
     assert f'property="og:image" content="{base_url}.jpg"' in page
     assert 'content="12월 10일 경상북도 구미시에서 발견 · 믹스견"' in page
@@ -48,7 +49,7 @@ def test_preview_shows_the_animal_and_where_it_was_found(tmp_path):
 @pytest.mark.parametrize("changes", [{"photos": []}, {"hasGraphicPhoto": True}])
 def test_notice_without_a_visible_photo_uses_the_site_image(tmp_path, changes):
     page = export_page(tmp_path, **changes)
-    assert 'content="https://example.com/service/og.png"' in page
+    assert f'content="{SITE_URL}og.png"' in page
     assert not list((tmp_path / "notice").glob("*.jpg"))
 
 

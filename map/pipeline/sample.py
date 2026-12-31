@@ -23,12 +23,11 @@ from .public_api import KST, Snapshot, to_day
 from .screening.result import Screening
 from .settings import API_KEY_VARIABLE, Settings
 from .share_pages import SharePages
-from .site_builder import SITE_DIR, BuildInfo, SiteBuilder
+from .site_builder import SITE_DIR, SiteBuilder, to_build_id
 
 RANDOM_SEED = 20261225
 OUTPUT_DIR_VARIABLE = "OUTPUT_DIR"
 
-DAY_FORMAT = "%Y%m%d"
 NOTICE_PERIOD = timedelta(days=10)
 # 공고 종료까지 남은 일수. 10일이면 오늘 등록된 공고다.
 # 화면이 신규 공고를 소개할 만큼(10건 이상) 오늘 등록분을 늘린다
@@ -211,9 +210,9 @@ class SampleFactory:
             "desertionNo": f"9{number:014d}",
             "noticeNo": f"예시-{town.name}-{self._collected_at:%Y}-{number:05d}",
             "processState": case.state,
-            "happenDt": notice_start.strftime(DAY_FORMAT),
-            "noticeSdt": notice_start.strftime(DAY_FORMAT),
-            "noticeEdt": notice_end.strftime(DAY_FORMAT),
+            "happenDt": to_day(notice_start),
+            "noticeSdt": to_day(notice_start),
+            "noticeEdt": to_day(notice_end),
             "happenPlace": f"{town.name} 주민센터 인근",
             "specialMark": f"예시 공고({case.name})",
             **self._animal_fields(),
@@ -231,7 +230,6 @@ class SampleFactory:
         return {
             "upKindNm": animal.species,
             "kindNm": breed,
-            "kindFullNm": f"[{animal.species}] {breed}",
             "colorCd": self._random.choice(list(FUR_COLORS)),
             "age": f"{birth_year}(년생)",
             "weight": f"{weight_kg:.1f}(Kg)",
@@ -333,11 +331,9 @@ def build_sample_site(
         screenings={notice.id: notice.screening for notice in notices},
         locations={notice.id: notice.location for notice in notices},
     )
-    parts = [photos, CoveredPhotos(), SharePages(settings.site_url)]
+    parts = [photos, CoveredPhotos(), SharePages()]
     SiteBuilder(settings, parts, site_dir).build(
-        catalog.to_core(photos.sizes),
-        catalog.to_more(),
-        BuildInfo.from_time(collected_at),
+        catalog.to_core(photos.sizes), catalog.to_more(), to_build_id(collected_at)
     )
     criteria = CheckCriteria(
         minimum_shown_count=SHOWN_COUNT + LONG_PROTECTED_COUNT, checked_at=collected_at

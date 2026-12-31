@@ -28,10 +28,8 @@ def test_reads_every_variable():
             "PROTECTED_WINDOW_DAYS": "14",
             "OUTPUT_DIR": "/site/output",
             "CACHE_DIR": "/site/cache",
-            "PHOTO_BUDGET_SECONDS": "60",
             "GOATCOUNTER_CODE": "example",
             "CONTACT_URL": "https://example.com/contact",
-            "SITE_URL": "https://example.com/",
             "ALLOW_NOTICE_DROP": "true",
         }
     )
@@ -42,16 +40,14 @@ def test_reads_every_variable():
         protected_window_days=14,
         output_dir=Path("/site/output"),
         cache_dir=Path("/site/cache"),
-        photo_budget_seconds=60,
         goatcounter_code="example",
         contact_url="https://example.com/contact",
-        site_url="https://example.com/",
         allow_notice_drop=True,
     )
 
 
 def test_blank_variables_fall_back_to_defaults():
-    blank_variables = dict.fromkeys(("WINDOW_DAYS", "OUTPUT_DIR", "SITE_URL"), " ")
+    blank_variables = dict.fromkeys(("WINDOW_DAYS", "OUTPUT_DIR", "CONTACT_URL"), " ")
 
     settings = Settings.from_env({"DATA_GO_KR_KEY": API_KEY, **blank_variables})
 
