@@ -39,10 +39,10 @@ WRITTEN_SITE_URL = Settings.site_url
 
 
 class OutputPart(Protocol):
-    """출력 폴더에 자기 몫의 파일을 더하는 보관소. 사진과 이전 빌드가 해당한다."""
+    """출력 폴더에 파일을 더하거나 바꾸는 단계. 사진, 공유 페이지, 이전 빌드가 해당한다."""
 
     def export(self, output_dir: Path) -> None:
-        """만드는 중인 출력 폴더에 파일을 더한다."""
+        """만드는 중인 출력 폴더에 자기 몫을 반영한다."""
 
 
 @dataclass(frozen=True)
@@ -75,7 +75,7 @@ class SiteBuilder:
         parts: Sequence[OutputPart],
         site_dir: Path = SITE_DIR,
     ) -> None:
-        """site_dir 는 화면 파일(index.html, static/ 등)이 있는 폴더다."""
+        """parts 는 적힌 순서대로 실행한다. site_dir 는 화면 파일이 있는 폴더다."""
         self._settings = settings
         self._parts = parts
         self._site_dir = site_dir

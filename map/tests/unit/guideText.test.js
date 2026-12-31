@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
+import { DataCoverage } from '../../site/static/js/domain/dataCoverage.js';
 import { FIRST_REFRESH_TEXT } from '../../site/static/js/domain/refreshSchedule.js';
 import { STAGE } from '../../site/static/js/ui/sheet/guideSituation.js';
 import {
@@ -8,6 +9,7 @@ import {
   guideNotes,
   guideTitle,
 } from '../../site/static/js/ui/sheet/guideText.js';
+import { createCatalog } from './support/fixtures.js';
 import { createSituation } from './support/guideSituation.js';
 
 const headlineOf = (changes) => {
@@ -61,19 +63,41 @@ test('데이터에 없는 기간과 갱신 지연은 해당할 때만 알린다'
   const advice = '보호소 입소 전이거나 시민이 임시보호 중일 수 있어요.';
   assert.deepEqual(guideNotes(createSituation()), [advice]);
   assert.deepEqual(guideNotes(createSituation({ hasLostDay: false })), [
-    '11월 25일 이후에 발견된 동물만 있어요. 실종일이 그 이전이면 공식 사이트에서 조회하세요.',
+    '9월 26일 이후에 발견된 동물만 있어요. 11월 25일 전에 발견된 동물은 보호 중인 경우만 표시해요. 실종일이 그 이전이면 공식 사이트에서도 조회하세요.',
+    advice,
+  ]);
+  const samePeriod = { hasLostDay: false, closedFirstDayText: '9월 26일' };
+  assert.deepEqual(guideNotes(createSituation(samePeriod)), [
+    '9월 26일 이후에 발견된 동물만 있어요. 실종일이 그 이전이면 공식 사이트에서도 조회하세요.',
     advice,
   ]);
   assert.deepEqual(
     guideNotes(
-      createSituation({ missingPeriod: '11월 24일 이전', isStale: true }),
+      createSituation({ missingPeriod: '9월 25일 이전', isStale: true }),
     ),
     [
-      '11월 24일 이전에 발견된 동물은 데이터에 없어요. 공식 사이트에서 반드시 조회하세요.',
+      '9월 25일 이전에 발견된 동물은 데이터에 없어요. 공식 사이트에서 반드시 조회하세요.',
       '갱신이 지연되고 있어요. 12월 25일 09:17 이후 공고는 공식 사이트에서 확인하세요.',
       advice,
     ],
   );
+});
+
+test('보호 종료 공고가 없는 기간에 실종됐으면 보호소에 문의하게 한다', () => {
+  const missingClosedPeriod = '11월 24일 이전';
+  const [note] = guideNotes(createSituation({ missingClosedPeriod }));
+  assert.match(note, /^11월 24일 이전에 발견된 동물은 아직 보호 중인 경우만/);
+  assert.match(note, /공식 사이트에서 조회하거나 관할 보호소에 문의하세요\.$/);
+});
+
+test('실종일이 수집 범위보다 이르면 두 기간을 겹치지 않게 알린다', () => {
+  const coverage = new DataCoverage(createCatalog([]).meta, '20260920');
+  const { missingPeriod, missingClosedPeriod } = coverage;
+  const notes = guideNotes(
+    createSituation({ missingPeriod, missingClosedPeriod }),
+  );
+  assert.match(notes[0], /^9월 25일 이전에 발견된 동물은 데이터에 없어요/);
+  assert.match(notes[1], /^9월 26일~11월 24일에 발견된 동물은 아직 보호 중/);
 });
 
 test('확인할 공고가 남았으면 사진으로 비교하도록 권한다', () => {

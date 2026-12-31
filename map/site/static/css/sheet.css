@@ -294,7 +294,18 @@ html:has(.sheet-open) {
   min-height: var(--photo-height);
 }
 
+/* 가림 처리한 공고의 흐린 사진. 흰 사진이어도 위에 적은 글자가 읽히게 어둡게 한다 */
+.photo-viewer .face {
+  border-radius: 0;
+  filter: brightness(0.45);
+}
+
+.photo-viewer .face svg {
+  display: none;
+}
+
 .photo-viewer .photo-message {
+  position: relative;
   display: grid;
   gap: 10px;
   justify-items: center;
@@ -315,6 +326,10 @@ html:has(.sheet-open) {
   color: var(--color-text);
   font-weight: 700;
   text-decoration: none;
+}
+
+.photo-viewer .face + .photo-message {
+  color: var(--color-on-photo);
 }
 
 /* 로딩 문구에 손가락을 댄 사이에 사진으로 바뀌어도 스와이프가 끊기지 않게, 터치는 바깥 요소가 받는다 */

@@ -48,8 +48,8 @@ test('사진 주소는 공고 id 와 순번으로 정해진다', () => {
   });
 });
 
-test('가림 처리한 사진과 없는 사진은 핀에 표시하지 않는다', () => {
-  assert.equal(createNotice().isPhotoHidden, false);
-  assert.equal(createNotice({ hasGraphicPhoto: true }).isPhotoHidden, true);
-  assert.equal(createNotice({ photos: [] }).isPhotoHidden, true);
+test('가림 처리한 공고와 사진이 없는 공고는 사진을 바로 볼 수 없다', () => {
+  assert.equal(createNotice().hasVisiblePhoto, true);
+  assert.equal(createNotice({ hasGraphicPhoto: true }).hasVisiblePhoto, false);
+  assert.equal(createNotice({ photos: [] }).hasVisiblePhoto, false);
 });

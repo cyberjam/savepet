@@ -7,7 +7,7 @@ export const createPhotoMessage = (text, ...actions) =>
 
 /** 다음에 볼 공고의 첫 사진을 미리 요청해 캐시에 둔다 */
 export const preloadPhoto = (notice) => {
-  if (!notice.isPhotoHidden) new Image().src = notice.photoList[0].url;
+  if (notice.hasVisiblePhoto) new Image().src = notice.photoList[0].url;
 };
 
 const createImage = ({ width, height }, description) => {

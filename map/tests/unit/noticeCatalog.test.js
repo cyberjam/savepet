@@ -12,14 +12,14 @@ import {
 beforeEach(freezeToday);
 afterEach(() => mock.timers.reset());
 
-test('사진이 보이는 공고와 먼저 올라온 공고가 앞에 온다', () => {
-  const later = createRecord({ noticeStart: '20261224' });
-  const earlier = createRecord({ noticeStart: '20261220' });
-  const withoutPhoto = createRecord({ noticeStart: '20261210', photos: [] });
-  const catalog = createCatalog([later, withoutPhoto, earlier]);
+test('사진이 보이는 공고와 새로 올라온 공고가 앞에 온다', () => {
+  const later = createRecord({ noticeStart: '20261220' });
+  const earlier = createRecord({ noticeStart: '20261210' });
+  const withoutPhoto = createRecord({ noticeStart: '20261224', photos: [] });
+  const catalog = createCatalog([earlier, withoutPhoto, later]);
   assert.deepEqual(
     catalog.notices.map(({ id }) => id),
-    [earlier.id, later.id, withoutPhoto.id],
+    [later.id, earlier.id, withoutPhoto.id],
   );
 });
 
@@ -58,7 +58,7 @@ test('보호 종료 공고는 처리 결과를 갖고 사진과 공고 기간은
   assert.equal(notice.districtKey, '서울 마포구');
   assert.equal(notice.shelter.name, '예시 보호소');
   assert.equal(notice.summary, '믹스견 · 갈색 · 수컷 · 8kg');
-  ['hasPhoto', 'isPhotoHidden', 'photoList', 'daysLeft', 'deadline'].forEach(
+  ['hasPhoto', 'hasVisiblePhoto', 'photoList', 'daysLeft', 'deadline'].forEach(
     (member) => assert.equal(member in notice, false, member),
   );
 });

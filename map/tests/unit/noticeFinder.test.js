@@ -337,6 +337,16 @@ test('신규 표시는 가장 넓은 검색 반경 안의 공고에만 한다', 
   assert.deepEqual(idsOf(newIds), [near.id]);
 });
 
+test('오래전에 발견된 공고는 처음 봐도 신규가 아니다', () => {
+  const recent = createRecord({ foundDay: '20261125' });
+  const old = createRecord({ foundDay: '20261124', noticeStart: '20261127' });
+  const finder = createFinder([recent, old], {
+    place: YEONNAM,
+    knownNoticeIds: [],
+  });
+  assert.deepEqual(idsOf(finder.newOnes()), [recent.id]);
+});
+
 test('첫 방문에는 신규 표시를 하지 않는다', () => {
   const record = createRecord();
   const finder = createFinder([record], {

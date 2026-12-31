@@ -143,9 +143,13 @@ test('표시한 공고는 현황판과 같게 지도에서 빠진 공고까지 �
 });
 
 test('실종일을 지정하면 그 전날부터, 지정하지 않으면 수집 범위의 첫날부터 검색한다', () => {
-  const startOf = (lostDay) => readFrom([], { lostDay }).searchStartText;
-  assert.equal(startOf('20261218'), '12월 17일');
-  assert.equal(startOf(''), '11월 25일');
+  const startsOf = (lostDay) => {
+    const { searchStartText, closedStartText } = readFrom([], { lostDay });
+    return [searchStartText, closedStartText];
+  };
+  assert.deepEqual(startsOf('20261218'), ['12월 17일', '12월 17일']);
+  assert.deepEqual(startsOf('20261020'), ['10월 19일', '11월 25일']);
+  assert.deepEqual(startsOf(''), ['9월 26일', '11월 25일']);
 });
 
 test('동물 종류와 관할 이름을 문장에 쓸 수 있게 바꾼다', () => {

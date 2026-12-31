@@ -90,6 +90,10 @@ test('공식 목록의 보호소와 인접 보호소는 안내하는 이유를 �
     '공식 보호소 목록에 등록된 마포구 연락처예요.',
   );
   assert.equal(
+    descriptionOf({ basis: CONTACT_BASIS.OLDER_NOTICES, noticeCount: 1 }),
+    '마포구에서 발견된 동물을 보호 중인 보호소예요.',
+  );
+  assert.equal(
     descriptionOf({ basis: CONTACT_BASIS.ADJACENT, noticeCount: 2 }),
     '인접 보호소예요. 검색 범위 내 강아지 2마리를 보호 중이에요.',
   );

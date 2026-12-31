@@ -28,6 +28,8 @@ export class MapPage {
     this.nextButton = page.locator('#primary-action');
     this.toast = page.locator('#toast');
     this.pins = page.locator('.pin');
+    /** 공고 하나만 나타내는 핀. 여러 공고를 묶은 핀에는 숫자만 적혀 있다 */
+    this.singlePins = this.pins.filter({ hasNotText: /^\d+$/ });
     this.list = page.getByRole('region', { name: '공고 목록' });
     this.tiles = this.list.locator('.tile');
     /** '차례로 확인', '이어서 확인 (3 / 12)', '신규 3마리 확인' */
@@ -55,6 +57,19 @@ export class MapPage {
     await this.searchInput.fill(name);
     await this.searchResults.first().click();
     await expect(this.title).toContainText(name);
+  }
+
+  /** 핀이나 조건 칩이 없는 지도 위의 자리. 핀을 누르면 공고가 열린다 */
+  findEmptyPoint() {
+    return this.page.evaluate(() => {
+      const isMap = ([x, y]) => {
+        const node = document.elementFromPoint(x, y);
+        return node.closest('#map') && !node.closest('.leaflet-marker-pane');
+      };
+      const rows = [200, 230, 260, 290, 320];
+      const columns = [60, 100, 140, 260, 300];
+      return rows.flatMap((y) => columns.map((x) => [x, y])).find(isMap);
+    });
   }
 
   /** 한 동네의 공고를 모두 묶은 핀. 이름이 있는 바깥 요소는 크기가 0 이라 안쪽을 쓴다 */
@@ -212,7 +227,7 @@ export class MapPage {
     const crowdedPin = this.clusterPin(town, await this.readCount());
     await crowdedPin.click();
     await expect(crowdedPin).toHaveCount(0);
-    await this.pins.first().click();
+    await this.singlePins.first().click();
     await expect(this.sheet).toBeVisible();
     await expect(this.sheet.locator('.notice-strip')).toHaveCount(0);
   }

@@ -4,9 +4,13 @@
  */
 import { distanceKm } from './geo.js';
 import { withParticle } from './korean.js';
-import { isDistrict } from './place.js';
+import { isDistrict, shortPlaceName } from './place.js';
 import { findReorganizedDistrict } from './placeAliases.js';
-import { parsePlaceQuery } from './placeQuery.js';
+import {
+  dropVillageDetail,
+  dropVillageNumber,
+  parsePlaceQuery,
+} from './placeQuery.js';
 
 const MAX_RESULTS = 8;
 
@@ -26,6 +30,8 @@ const ROAD_ADDRESS_QUESTION =
 /** 이 글자로 끝나면 건물이 아니라 지명을 입력한 것으로 본다 */
 const PLACE_NAME_ENDING = /[시군구읍면동리가역도]$/;
 
+const VILLAGE_NAME = /.리$/;
+
 const notFoundMessage = ({ text, words }) => {
   const quote = text.length > MAX_QUOTE_LENGTH ? words.at(-1) : text;
   return `‘${quote}’ 검색 결과가 없어요.`;
@@ -37,6 +43,10 @@ const notFoundQuestion = (query) =>
 /** 아파트나 학교 이름은 대개 앞 글자가 같은 먼 지역만 나오므로 무엇을 입력할지 함께 알려 준다 */
 const buildingQuestion = (query) =>
   `${notFoundMessage(query)} 아래에 없으면 아파트·학교 이름 대신 동·역 이름으로 검색하세요(예: 정자동).`;
+
+/** 읍·면의 이름은 모두 받침으로 끝나 조사가 '을'이다 */
+const villageQuestion = (village, town) =>
+  `‘${village}’ 검색 결과가 없어요. 대신 ${shortPlaceName(town)}을 선택하세요.`;
 
 const reorganizedQuestion = (formerName) => {
   const subject = withParticle(formerName, '은', '는');
@@ -113,12 +123,16 @@ const findProvince = (placeIndex, query) => {
   });
 };
 
+/** '제주시애월읍'처럼 시·군 이름을 시·도로 잘못 분리할 수 있어 입력한 그대로도 해석한다 */
+const wordingsOf = ({ words, standardWords }) => [standardWords, words];
+
 /** 관공서는 관할 시·군·구로 본다. '서초구청' → '서초구' */
 const dropOfficeSuffix = (name) => name.replace(/(\S[시군구])청$/, '$1');
 
 /**
  * 입력한 그대로, 시·도를 분리해서, 마지막 두 단어를 붙여서, 전부 붙여서 해석한다.
  * '강남구청'처럼 이름이 같은 역이 있을 수 있어 관공서 이름은 마지막에 바꿔 본다.
+ * 행정리 번호까지 이름에 있는 리('하귀1리')도 있어 번호도 마지막에 뺀다.
  */
 const readingsOf = ({ words, standardWords }) => {
   const typedName = words.join(' ');
@@ -130,6 +144,7 @@ const readingsOf = ({ words, standardWords }) => {
     words.join(''),
     dropOfficeSuffix(typedName),
     dropOfficeSuffix(standardName),
+    dropVillageNumber(standardName),
   ]);
 };
 
@@ -138,14 +153,46 @@ const findByReadings = (placeIndex, query) =>
     findByWords(placeIndex, reading.split(' ')),
   );
 
+/** 입력한 그대로, 뒤에 붙여 쓴 말을 빼고, 행정리 번호를 빼고 해석한다. '우산1리마을회관' → '우산리' */
+const villageNamesOf = (name) => {
+  const villageName = dropVillageDetail(name);
+  return new Set([name, villageName, dropVillageNumber(villageName)]);
+};
+
+/** 읍·면 뒤에 적은 이름은 그 읍·면 안에서 찾는다. '상주시 외서면 우산리' */
+const findInTown = (placeIndex, words) => {
+  const { towns, name } = placeIndex.findTowns(words);
+  return firstResult([...villageNamesOf(name)], (villageName) =>
+    createResultIfFound(placeIndex.findInTowns(towns, villageName), {
+      matchedName: villageName,
+    }),
+  );
+};
+
+const findVillage = (placeIndex, query) =>
+  firstResult(wordingsOf(query), (words) => findInTown(placeIndex, words));
+
+/** 읍·면에 없는 리는 다른 지역의 동명 지역 대신 그 읍·면을 제시한다 */
+const suggestTown = (placeIndex, words) => {
+  const { towns, name } = placeIndex.findTowns(words);
+  const villageName = dropVillageDetail(name);
+  if (!VILLAGE_NAME.test(villageName)) return null;
+  return createResultIfFound(towns, {
+    question: villageQuestion(villageName, towns[0]),
+  });
+};
+
 /** '인천 서구 청라동'처럼 개편 전 이름이 포함된 주소를 새 시·군·구에서 찾는다 */
 const findInSuccessors = (placeIndex, { standardWords }, { successors }) => {
   const townWords = standardWords.slice(2);
   if (townWords.length === 0) return null;
-  const places = successors.flatMap((successor) =>
-    placeIndex.find([...successor.split(' '), ...townWords]),
+  const wordings = successors.map((name) => [...name.split(' '), ...townWords]);
+  const places = wordings.flatMap((words) => placeIndex.find(words));
+  return (
+    createResultIfFound(places, { matchedName: townWords.at(-1) }) ??
+    firstResult(wordings, (words) => findInTown(placeIndex, words)) ??
+    firstResult(wordings, (words) => suggestTown(placeIndex, words))
   );
-  return createResultIfFound(places, { matchedName: townWords.at(-1) });
 };
 
 /** 새 시·군·구가 하나뿐이면 되묻지 않고, 선택한 뒤에 변경된 이름을 알린다 */
@@ -191,6 +238,7 @@ const confirmRoadAddress = (placeIndex, query, result) => {
 const findNamedPlace = (placeIndex, query) => {
   const result =
     findByReadings(placeIndex, query) ??
+    findVillage(placeIndex, query) ??
     findReorganized(placeIndex, query) ??
     findBySplitting(placeIndex, query);
   return result && confirmRoadAddress(placeIndex, query, result);
@@ -198,17 +246,26 @@ const findNamedPlace = (placeIndex, query) => {
 
 // ── 유사한 곳 ──────────────────────────────────────────────
 
-/** 입력한 지역에는 없는 이름이면 다른 지역의 동명 지역을 제시한다. 같은 시·도가 우선이다 */
+const suggestTownOfVillage = (placeIndex, query) =>
+  firstResult(wordingsOf(query), (words) => suggestTown(placeIndex, words));
+
+/**
+ * 입력한 지역에는 없는 이름이면 다른 지역의 동명 지역을 제시한다.
+ * 입력한 지역 중 좁은 곳이 우선이다. '상주시 옛이름면 우산리' → 상주시 우산리
+ */
 const suggestNamesakes = (placeIndex, query) => {
-  const { province, standardWords } = query;
-  if (standardWords.length < 2) return null;
-  const namesakes = placeIndex.findNamesakes(standardWords.at(-1));
-  const inProvince = province
-    ? namesakes.filter((place) => place.isWithin(province))
-    : [];
-  return createResultIfFound(inProvince.length > 0 ? inProvince : namesakes, {
-    question: notFoundQuestion(query),
-  });
+  const [regions, name] = splitLast(query.standardWords);
+  if (regions.length === 0) return null;
+  const namesakes = placeIndex.findNamesakes(name);
+  const details = { question: notFoundQuestion(query) };
+  return (
+    firstResult(regions.reverse(), (region) =>
+      createResultIfFound(
+        namesakes.filter((place) => place.isWithin(region)),
+        details,
+      ),
+    ) ?? createResultIfFound(namesakes, details)
+  );
 };
 
 /** 앞부분이 일치하는 이름을 제시한다. '광안리' → '광안동' */
@@ -231,7 +288,11 @@ const suggestDistricts = (placeIndex, query, words) =>
 
 /** 동이나 역을 정확히 찾았으면 뒤의 알 수 없는 단어는 무시한다 */
 const findLeadingPlace = (placeIndex, query, words) => {
-  const result = findByWords(placeIndex, words);
+  const name = words.join(' ');
+  const result = firstResult(
+    [...new Set([name, dropVillageNumber(name)])],
+    (reading) => findByWords(placeIndex, reading.split(' ')),
+  );
   if (!result) return null;
   const [best] = result.places;
   const isClear = !isDistrict(best) && !best.isNamedPartly(result.matchedName);
@@ -259,6 +320,7 @@ const findWithoutTrailingWords = (placeIndex, query) => {
 const SEARCHES = [
   findProvince,
   findNamedPlace,
+  suggestTownOfVillage,
   suggestNamesakes,
   suggestSimilarNames,
   findWithoutTrailingWords,

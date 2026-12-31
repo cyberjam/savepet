@@ -185,9 +185,13 @@ export class NoticeFinder {
     return lostDay !== '' && notice.foundDay < lostDay;
   }
 
-  /** 지난 방문 이후 새로 올라온 공고. 기억해 둔 범위 밖은 새로 올라왔는지 알 수 없어 판단하지 않는다 */
+  /**
+   * 지난 방문 이후 새로 올라온 공고. 기억해 둔 범위 밖은 새로 올라왔는지 알 수 없어 판단하지 않는다.
+   * 오래전에 발견된 공고는 새로 올라온 것이 아니라 수집 기간을 늘려 나타난 것이다.
+   */
   isNew(notice) {
     if (this.#knownIds === null || this.#knownIds.has(notice.id)) return false;
+    if (notice.foundDay < this.#catalog.meta.closedFirstDay) return false;
     const knownArea = this.#state.isKnownFromBorder ? this.#searchArea : null;
     return this.#isWithin(notice, LARGEST_RADIUS_KM, knownArea);
   }

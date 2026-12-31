@@ -9,6 +9,12 @@ const TOWN_NAME = /^[가-힣\d·]+(동|리|가|읍|면)$/;
 /** 동 이름에 붙여 쓴 번지. '연남동239-20번지' */
 const ATTACHED_LOT_NUMBER = /([가-힣](?:동|리|가|읍|면))\d[\d-]*(?:번지)?$/;
 
+/** 행정리 번호. '우산1리' */
+const VILLAGE_NUMBER = /\d+(?=리$)/;
+/** 리에 붙여 쓴 번지와 시설 이름. '수리점', '유리공업사'를 리로 보지 않도록 리 뒤에 자주 쓰는 말만 뺀다 */
+const ATTACHED_VILLAGE_DETAIL =
+  /(.리)(산?\d[\d-]*(번지?)?$|(마을|회관|경로당|교회|저수지|정류장|입구|근처|부근|인근).*)/;
+
 const ROAD_NAME = /[가-힣](로|길)$/;
 const ROAD_NAME_WITH_NUMBER = /[가-힣](로|길)\d[\d-]*$/;
 const BUILDING_NUMBER = /^\d[\d-]*$/;
@@ -34,6 +40,13 @@ const DETAIL_WORDS = [
 /** 공백, 조합이 끝나지 않은 마지막 글자, 대소문자 차이를 제거한다. '연남ㄷ' → '연남' */
 export const normalizeText = (text) =>
   text.replace(/\s+|[ㄱ-ㅎㅏ-ㅣ]+$/g, '').toLowerCase();
+
+/** 지명 자료의 리는 대부분 법정리다. '우산1리' → '우산리' */
+export const dropVillageNumber = (name) => name.replace(VILLAGE_NUMBER, '');
+
+/** '우산리산12', '우산리마을회관' → '우산리' */
+export const dropVillageDetail = (name) =>
+  name.replace(ATTACHED_VILLAGE_DETAIL, '$1');
 
 /** 도로명 주소의 괄호 안에서 동 이름을 찾는다. '세종대로 110 (태평로1가)' → '태평로1가' */
 const findTownInParentheses = (text) =>

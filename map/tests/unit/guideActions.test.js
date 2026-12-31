@@ -59,6 +59,24 @@ test('최신 공고가 없을 때만 공식 사이트를 제안하고 같은 링
   assert.match(action.note, /‘보호센터 보호동물’ 메뉴/);
 });
 
+test('데이터에 없는 공고에 맞는 공식 사이트의 메뉴를 안내한다', () => {
+  const missingClosedPeriod = '11월 24일 이전';
+  const [action, ...others] = actionsFor({ missingClosedPeriod });
+  assert.equal(action.label, '공식 사이트에서 보호 종료 동물 조회');
+  assert.equal(action.note, '접속 후 ‘보호종료 동물’ 메뉴에서 조회하세요.');
+  assert.deepEqual(others, []);
+  const both = actionsFor({ missingPeriod, missingClosedPeriod });
+  assert.deepEqual(
+    both.map(({ label, note }) => [label, note]),
+    [
+      [
+        '공식 사이트에서 조회',
+        '접속 후 ‘보호센터 보호동물’과 ‘보호종료 동물’ 메뉴에서 조회하세요.',
+      ],
+    ],
+  );
+});
+
 test('강조색은 우선순위가 가장 높은 동작 하나에만 쓴다', () => {
   assert.deepEqual(
     primaryLabelsFor({ candidateCount: 1, unansweredCount: 3, heldCount: 2 }),

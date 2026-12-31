@@ -1,4 +1,4 @@
-/** 공고 사진을 보여 주는 원형 요소. 핀과 썸네일이 함께 쓴다 */
+/** 공고의 작은 사진. 핀과 썸네일, 카드에 깔아 두는 흐린 사진에 함께 쓴다 */
 import { element, setChildren } from './dom.js';
 import { icon } from './icons.js';
 
@@ -60,9 +60,9 @@ export const preloadFace = async ({ faceUrl }) => {
 /** 사진 대신 발바닥 아이콘을 보여 준다 */
 const createBlankFace = () => element('div', 'face', icon('paw'));
 
-/** 가림 처리했거나 사진이 없는 공고는 발바닥 아이콘만 보여 준다 */
+/** 사진이 없는 공고는 발바닥 아이콘만 보여 준다. 가림 처리한 공고의 사진은 빌드할 때 흐리게 바꿔 둔다 */
 export const createNoticeFace = (notice) => {
   const face = createBlankFace();
-  if (!notice.isPhotoHidden) showPhotoWhenLoaded(face, notice.faceUrl);
+  if (notice.hasPhoto) showPhotoWhenLoaded(face, notice.faceUrl);
   return face;
 };

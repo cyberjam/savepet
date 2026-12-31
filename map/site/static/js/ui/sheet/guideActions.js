@@ -14,11 +14,15 @@ import { joinText } from './guideText.js';
  * @property {boolean} [isPrimary]  강조색으로 표시할지
  */
 
-/** 공식 사이트는 첫 화면이 열리므로 선택할 메뉴를 함께 안내한다 */
-export const officialSiteLink = (label) => ({
+/** 공식 사이트의 메뉴 이름 */
+const PROTECTED_MENU = '‘보호센터 보호동물’';
+const CLOSED_MENU = '‘보호종료 동물’';
+
+/** 공식 사이트는 첫 화면이 열리므로 조회할 메뉴를 함께 안내한다 */
+export const officialSiteLink = (label, menus = [PROTECTED_MENU]) => ({
   label,
   href: OFFICIAL_LINKS.home,
-  note: '접속 후 ‘보호센터 보호동물’ 메뉴를 선택하세요.',
+  note: `접속 후 ${menus.join('과 ')} 메뉴에서 조회하세요.`,
 });
 
 const describeBeforeLoss = ({ count, beforeLossCount }) => {
@@ -45,7 +49,7 @@ const isMissingLatest = ({ stage, isStale }) =>
 
 /** 해당하는 동작만 우선순위가 높은 순서로 나열한다 */
 const listPriorityActions = (situation) => {
-  const { missingPeriod, widerSearch } = situation;
+  const { missingPeriod, missingClosedPeriod, widerSearch } = situation;
   return [
     situation.candidateCount > 0 && {
       label: '연락처 보기',
@@ -55,7 +59,11 @@ const listPriorityActions = (situation) => {
       label: '공고 확인하기',
       onSelect: (app) => app.openNearby(),
     },
-    missingPeriod && officialSiteLink('공식 사이트에서 조회'),
+    missingPeriod &&
+      officialSiteLink('공식 사이트에서 조회', [PROTECTED_MENU, CLOSED_MENU]),
+    !missingPeriod &&
+      missingClosedPeriod &&
+      officialSiteLink('공식 사이트에서 보호 종료 동물 조회', [CLOSED_MENU]),
     widerSearch && widerSearchAction(widerSearch),
     !missingPeriod &&
       isMissingLatest(situation) &&

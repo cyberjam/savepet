@@ -13,12 +13,13 @@ from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageOps
 
-from .api_rows import NoticeRow
+from .api_rows import PROTECTED_STATE, NoticeRow
 from .checks import CheckCriteria, verify_site
+from .covered_photos import CoveredPhotos
 from .geocoding.location import Level, Location
-from .notices import OUTCOMES, PROTECTED_STATE, NoticeCatalog
+from .notices import OUTCOMES, NoticeCatalog
 from .photos import CARD_FOLDER, PIN_FOLDER, PIN_SIZE, photo_paths
-from .public_api import KST, Snapshot
+from .public_api import KST, Snapshot, to_day
 from .screening.result import Screening
 from .settings import API_KEY_VARIABLE, Settings
 from .share_pages import SharePages
@@ -28,13 +29,14 @@ RANDOM_SEED = 20261225
 OUTPUT_DIR_VARIABLE = "OUTPUT_DIR"
 
 DAY_FORMAT = "%Y%m%d"
-WINDOW_DAYS = 30
 NOTICE_PERIOD = timedelta(days=10)
 # 공고 종료까지 남은 일수. 10일이면 오늘 등록된 공고다.
 # 화면이 신규 공고를 소개할 만큼(10건 이상) 오늘 등록분을 늘린다
 ORDINARY_DAYS_LEFT = (10, 10, 10, 8, 7, 6, 4, 3)
 
 SHOWN_COUNT = 60
+# 발견된 지 30일이 넘었지만 아직 보호 중인 공고
+LONG_PROTECTED_COUNT = 8
 EXCLUDED_COUNT = 2
 CLOSED_COUNT = 12
 
@@ -140,6 +142,8 @@ SHOWN_CASES = (
 EXCLUDED_CASES = (
     Case("소유자 확인", photo_count=0, screening=Screening(is_excluded=True)),
 )
+# 공고 기간이 10일이라 32~85일 전에 발견된 공고가 된다
+LONG_PROTECTED_CASES = (Case("장기 보호", days_left_options=(-22, -40, -58, -75)),)
 CLOSED_CASES = tuple(Case(state, state=state, photo_count=0) for state in OUTCOMES)
 
 MAIN_PHOTO_SIZE = (720, 540)
@@ -192,6 +196,7 @@ class SampleFactory:
             *_scatter(SHOWN_CASES, SHOWN_COUNT - len(crowded)),
             *_scatter(EXCLUDED_CASES, EXCLUDED_COUNT),
             *_scatter(CLOSED_CASES, CLOSED_COUNT),
+            *_scatter(LONG_PROTECTED_CASES, LONG_PROTECTED_COUNT),
         ]
         return [
             self._create(number, case, town)
@@ -328,12 +333,15 @@ def build_sample_site(
         screenings={notice.id: notice.screening for notice in notices},
         locations={notice.id: notice.location for notice in notices},
     )
-    SiteBuilder(settings, [photos, SharePages(settings.site_url)], site_dir).build(
+    parts = [photos, CoveredPhotos(), SharePages(settings.site_url)]
+    SiteBuilder(settings, parts, site_dir).build(
         catalog.to_core(photos.sizes),
         catalog.to_more(),
         BuildInfo.from_time(collected_at),
     )
-    criteria = CheckCriteria(minimum_shown_count=SHOWN_COUNT, checked_at=collected_at)
+    criteria = CheckCriteria(
+        minimum_shown_count=SHOWN_COUNT + LONG_PROTECTED_COUNT, checked_at=collected_at
+    )
     verify_site(settings.output_dir, criteria)
 
 
@@ -341,12 +349,12 @@ def create_snapshot(
     notices: Iterable[SampleNotice], collected_at: datetime
 ) -> Snapshot:
     """가상 공고를 API 에서 받은 것과 같은 형태로 묶는다."""
-    first_day = collected_at - timedelta(days=WINDOW_DAYS)
     towns = (CROWDED_TOWN, *OTHER_TOWNS)
     return Snapshot(
         collected_at=collected_at,
-        first_day=first_day.strftime(DAY_FORMAT),
-        last_day=collected_at.strftime(DAY_FORMAT),
+        first_day=to_day(collected_at, Settings.protected_window_days),
+        closed_first_day=to_day(collected_at, Settings.window_days),
+        last_day=to_day(collected_at),
         rows=[notice.row for notice in notices],
         shelters=[_shelter_fields(town) for town in towns],
     )

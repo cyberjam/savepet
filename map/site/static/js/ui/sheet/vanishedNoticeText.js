@@ -14,9 +14,14 @@ const OUTCOME_TEXT = {
 export const LOADING_TEXT = '현재 상태 조회 중…';
 
 /** 보호 종료 공고에도 없는 이유 */
-const describeMissing = ({ foundDay, shelter }, { firstDay, lastDay }) => {
+const describeMissing = ({ foundDay, shelter }, meta) => {
+  const { firstDay, closedFirstDay, lastDay } = meta;
   if (!shelter) {
     return '저장된 연락처가 없어요. 공식 사이트에서 현재 상태를 확인하세요.';
+  }
+  // 이 기간에 발견된 공고는 보호 중일 때만 자료에 있다
+  if (foundDay >= firstDay && foundDay < closedFirstDay) {
+    return '보호가 종료된 것으로 보여요. 입양·반환 등 결과는 보호소에 확인하세요.';
   }
   const reason =
     foundDay < firstDay

@@ -14,7 +14,6 @@ afterEach(() => mock.timers.reset());
 
 const CONTACT_URL = 'https://example.com/issues';
 const COUNTS = {
-  totalCount: 5801,
   protectedCount: 4012,
   excludedCount: 83,
   shownCount: 3929,
@@ -57,10 +56,10 @@ test('수집한 공고 가운데 표시하는 공고 수를 설명한다', () =>
   const [, selection] = createSections().get('데이터 기준');
   assert.match(
     selection,
-    /^11월 25일 이후 발견된 강아지·고양이 공고 5,801건 중/,
+    /^9월 26일 이후 발견되어 수집 시점에 보호 중인 강아지·고양이는 4,012마리예요/,
   );
-  assert.match(selection, /보호 중인 동물은 4,012마리예요/);
   assert.match(selection, /공고 등 83건을 제외하고 3,929마리를 표시해요/);
+  assert.match(selection, /처리 결과는 11월 25일 이후에 발견된 경우만/);
 });
 
 test('위치를 몰라 표시하지 못한 공고가 있으면 따로 센다', () => {
@@ -88,14 +87,14 @@ test('종료된 공고와 가린 사진, 없는 사진을 센다', () => {
       createRecord({ noticeEnd: '20261224' }),
       createRecord({ noticeEnd: '20261225', hasGraphicPhoto: true }),
       createRecord({ photos: [] }),
-      createRecord({ photos: [] }),
+      createRecord({ photos: [], hasGraphicPhoto: true }),
     ],
   });
   const [, ended] = sections.get('공고 종료 후 절차');
   assert.match(ended, /보호 중인 동물이 1마리 있어요/);
   assert.match(ended, /빨간 핀에는 2일 이내에 공고가 종료되는 동물이 있어요/);
   const [photos] = sections.get('사진');
-  assert.match(photos, /노출된 1마리의 사진은 가림 처리/);
+  assert.match(photos, /보일 수 있는 1마리의 사진은 흐리게/);
   assert.match(photos, /2마리는 공공데이터에서 사진을 받지 못했어요/);
 });
 

@@ -36,7 +36,7 @@
  * @property {number[][]} photos  사진별 [너비, 높이](px). 사진이 없으면 []
  * @property {true} [isNewborn]  생후 60일 미만으로 적힌 동물
  * @property {true} [isRemarkHidden]  개인정보가 있어 특이사항을 비웠다
- * @property {true} [hasGraphicPhoto]  부상·질병이 심하게 노출된 사진이 있다
+ * @property {true} [hasGraphicPhoto]  특이사항으로 보아 사진에 부상·질병이 보일 수 있다
  * @property {true} [isAdoptionPending]  입양 예정으로 적혔다
  * @property {true} [isHandedOver]  발견 장소에 보호소 등으로 인계한 장소가 적혔다
  */

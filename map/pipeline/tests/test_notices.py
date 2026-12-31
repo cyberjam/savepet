@@ -273,7 +273,8 @@ def make_catalog() -> NoticeCatalog:
     states |= {"5": "종료(반환)", "6": "종료(입양)", "7": "종료(기증)"}
     snapshot = Snapshot(
         collected_at=datetime(2026, 12, 25, 8, 36, tzinfo=KST),
-        first_day="20261125",
+        first_day="20260926",
+        closed_first_day="20261125",
         last_day="20261225",
         rows=[
             make_row(desertionNo=notice_id, processState=state)
@@ -295,9 +296,9 @@ def test_catalog_shows_only_accepted_and_located_notices():
     assert [row["desertionNo"] for row in catalog.shown_rows] == ["1", "2"]
     assert core["meta"] == {
         "collectedAt": "2026-12-25 08:36",
-        "firstDay": "20261125",
+        "firstDay": "20260926",
+        "closedFirstDay": "20261125",
         "lastDay": "20261225",
-        "totalCount": 7,
         "protectedCount": 4,
         "excludedCount": 1,
         "shownCount": 2,

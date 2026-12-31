@@ -63,6 +63,12 @@ export const describeLostAfterCollection = ({ isStale, collectedText }) =>
     ? `갱신 지연 · ${collectedText} 기준 · 이후 공고는 다음 갱신 때 반영돼요`
     : `당일 공고는 ${FIRST_REFRESH_TEXT}부터 반영돼요`;
 
+/** 실종일 이후의 공고 가운데 데이터에 없는 것 */
+const describeMissing = ({ missingPeriod, missingClosedPeriod }) => {
+  if (missingPeriod) return `${missingPeriod} 공고는 미포함`;
+  return missingClosedPeriod && `${missingClosedPeriod}은 보호 중만 표시`;
+};
+
 /** 확인할 공고가 있는지, 새로 올라왔는지처럼 가장 먼저 알릴 내용 */
 const describeResult = (nearby) => {
   if (nearby.newCount > 0) return `신규 ${nearby.newCount}마리`;
@@ -81,7 +87,7 @@ export const nearbyStatus = (nearby) => {
   return joinByPriority([
     describeResult(nearby),
     coverage.isStale && '갱신 지연',
-    coverage.missingPeriod && `${coverage.missingPeriod} 공고는 미포함`,
+    describeMissing(coverage),
     urgentCount > 0 && `종료 임박 ${urgentCount}마리`,
     isExpanded && `${expandedFromKm}km 내 결과가 없어 반경 확대`,
     describeCollectedAt(coverage),

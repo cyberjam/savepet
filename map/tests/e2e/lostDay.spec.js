@@ -1,5 +1,12 @@
-import { addDays, today } from '../../site/static/js/domain/dates.js';
-import { CROWDED_TOWN } from './support/sampleSite.js';
+import {
+  addDays,
+  formatMonthDay,
+  today,
+} from '../../site/static/js/domain/dates.js';
+import {
+  CROWDED_TOWN,
+  TOWN_WITH_LONG_PROTECTED_NOTICE,
+} from './support/sampleSite.js';
 import { expect, test } from './support/test.js';
 import { centerOf, drag } from './support/touch.js';
 
@@ -8,6 +15,13 @@ const strip = (page) => page.locator('.day-strip');
 const calendar = (page) => page.locator('.calendar');
 const calendarToggle = (page) =>
   page.getByRole('button', { name: '달력으로 보기' });
+
+const dayButton = (map, daysAgo) => {
+  const label = formatMonthDay(addDays(today(), -daysAgo));
+  return map.lostDayChoices.getByRole('button', {
+    name: new RegExp(`^${label} `),
+  });
+};
 
 test.beforeEach(({ map }) => map.searchPlace(CROWDED_TOWN));
 
@@ -54,6 +68,40 @@ test('달력에서 날짜를 고르면 닫히고, 다시 열면 띠에서 그 �
   await strip(page).getByRole('button', { name: '날짜 모름' }).click();
   await expect(lostDayButton(page)).toContainText('실종일');
   await expect(lostDayButton(page)).not.toHaveClass(/selected/);
+});
+
+test('달력을 밀면 두 달 전 날짜를 고를 수 있고, 다시 열면 그 날짜가 보인다', async ({
+  map,
+  page,
+}) => {
+  await lostDayButton(page).click();
+  await calendarToggle(page).click();
+  await expect(dayButton(map, 0)).toBeInViewport({ ratio: 1 });
+  await expect(dayButton(map, 60)).not.toBeInViewport();
+  await map.waitForDoubleTapGuard();
+  const [x, y] = await centerOf(calendar(page));
+  await drag(page, { from: [x, y - 60], to: [x, y + 80] });
+  const readScroll = () => calendar(page).evaluate((node) => node.scrollTop);
+  await expect.poll(readScroll).toBeLessThan(280);
+  await expect(lostDayButton(page)).not.toHaveClass(/selected/);
+
+  await dayButton(map, 60).click();
+  await expect(map.toast).toContainText('보호 중인 경우만 표시해요');
+  await map.dismissToast();
+  await lostDayButton(page).click();
+  await calendarToggle(page).click();
+  await expect(dayButton(map, 60)).toBeInViewport({ ratio: 1 });
+});
+
+test('발견된 지 30일이 넘어도 보호 중이면 표시하고, 그 뒤에 실종됐으면 뺀다', async ({
+  map,
+}) => {
+  await map.searchPlace(TOWN_WITH_LONG_PROTECTED_NOTICE);
+  const count = await map.readCount();
+  await map.selectLostDay(88);
+  await expect.poll(() => map.readCount()).toBe(count);
+  await map.selectLostDay(25);
+  await expect.poll(() => map.readCount()).toBe(count - 1);
 });
 
 test('날짜 띠를 옆으로 밀면 이전 날짜가 보이고 선택지는 닫히지 않는다', async ({
@@ -139,14 +187,30 @@ test('방향키로 날짜를 옮겨 다니고 Enter 로 고른다', async ({ map
   );
 });
 
+test('달력 아래의 이전을 선택했으면 Tab 으로 그 버튼에 바로 닿는다', async ({
+  map,
+  page,
+}) => {
+  const earlier = map.lostDayChoices.getByRole('button', { name: /이전$/ });
+  await lostDayButton(page).press('Enter');
+  await earlier.press('Enter');
+  await expect(map.lostDayChoices).toBeHidden();
+  await lostDayButton(page).press('Enter');
+  await calendarToggle(page).press('Enter');
+  await expect(calendar(page)).toBeVisible();
+  await page.keyboard.press('Tab');
+  await expect(earlier).toBeFocused();
+});
+
 /** 휴대폰, 좁은 휴대폰, 접은 폴더블폰, 가로로 든 휴대폰, 분할한 화면, PC */
 [
   [390, 664],
   [320, 568],
   [280, 653],
+  [640, 360],
   [740, 340],
   [390, 420],
-  [1280, 800],
+  [1440, 900],
 ].forEach(([width, height]) =>
   test(`${width}x${height} 화면에서 띠와 달력이 화면 안에 들어온다`, async ({
     map,
@@ -168,6 +232,9 @@ test('방향키로 날짜를 옮겨 다니고 Enter 로 고른다', async ({ map
     await expectInside();
     await calendarToggle(page).click();
     await expectInside();
+    await expect(dayButton(map, 0)).toBeInViewport({ ratio: 1 });
+    const unknownDay = map.lostDayChoices.getByText('날짜 모름');
+    await expect(unknownDay).toBeInViewport({ ratio: 1 });
     await map.waitForDoubleTapGuard();
     await map.selectLostDayInOpenChoices(0);
     await expect(lostDayButton(page)).toHaveClass(/selected/);

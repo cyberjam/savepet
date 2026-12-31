@@ -1,6 +1,6 @@
 import { UpdateChecker } from './data/updateChecker.js';
 import { DataCoverage } from './domain/dataCoverage.js';
-import { formatMonthDay, today } from './domain/dates.js';
+import { today } from './domain/dates.js';
 import { NoticeFinder } from './domain/noticeFinder.js';
 import { VERDICT } from './domain/verdict.js';
 import { LostMarker } from './map/lostMarker.js';
@@ -29,6 +29,7 @@ import { copyText } from './ui/dom.js';
 import { DoubleTapGuard } from './ui/doubleTapGuard.js';
 import { FilterChips } from './ui/filterChips.js';
 import { isHomeScreenApp } from './ui/homeScreen.js';
+import { describeUnlisted } from './ui/lostDayText.js';
 import { describeOrder } from './ui/noticeList/listText.js';
 import { NoticeList } from './ui/noticeList/noticeList.js';
 import { Popovers } from './ui/popovers.js';
@@ -66,6 +67,9 @@ export class App {
 
   /** 검색 범위를 받는 중인 실종 위치 */
   #requestedPlace = null;
+
+  /** 가림 처리했지만 '사진 보기'를 누른 공고. 카드를 다시 열거나 목록으로 돌아가도 가리지 않는다 */
+  #revealedNotices = new Set();
 
   /** @param {{ store, catalog, buildInfo, metrics, baseMap }} dependencies */
   constructor({ store, catalog, buildInfo, metrics, baseMap }) {
@@ -166,11 +170,8 @@ export class App {
   setLostDay(selection) {
     this.closeSheet();
     this.#updateAndFit(selectLostDay(this.catalog, this.state, selection));
-    const { lostDay } = selection;
-    const { firstDay } = this.catalog.meta;
-    if (lostDay && lostDay < firstDay) {
-      this.toast(`${formatMonthDay(firstDay)} 이후에 발견된 동물만 있어요`);
-    }
+    const message = describeUnlisted(selection.lostDay, this.catalog.meta);
+    if (message) this.toast(message);
   }
 
   setRadius(radiusKm) {
@@ -280,10 +281,9 @@ export class App {
       this.mapView.zoomToSplit(notices);
       return;
     }
+    // 유사도가 같으면 순서가 그대로라, 핀에 사진이 보이던 공고부터 열린다
     const sorted = [...notices].sort(
-      (a, b) =>
-        this.finder.similarityOf(b) - this.finder.similarityOf(a) ||
-        a.daysLeft() - b.daysLeft(),
+      (a, b) => this.finder.similarityOf(b) - this.finder.similarityOf(a),
     );
     this.sheet.openReview(sorted, '동일 위치 공고');
   }
@@ -351,6 +351,17 @@ export class App {
       this.#store.update(previous);
       this.sheet.refresh();
     });
+  }
+
+  /** 부상·질병이 보일 수 있어 사진을 흐리게 보여 줄지 */
+  isPhotoCovered(notice) {
+    const { hasPhoto, hasGraphicPhoto = false } = notice;
+    return hasPhoto && hasGraphicPhoto && !this.#revealedNotices.has(notice);
+  }
+
+  revealPhoto(notice) {
+    this.#revealedNotices.add(notice);
+    this.noticeList.render();
   }
 
   markSeen(notice) {

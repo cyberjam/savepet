@@ -10,6 +10,7 @@ from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
 from functools import partial
 from http import HTTPStatus
+from itertools import chain
 from urllib.parse import quote, unquote
 
 import requests
@@ -17,6 +18,7 @@ from requests.adapters import HTTPAdapter
 from urllib3.exceptions import HTTPError
 
 from .api_rows import (
+    PROTECTED_STATE,
     NoticeRow,
     ShelterRow,
     find_vanished_fields,
@@ -30,6 +32,9 @@ USER_AGENT = f"guhaejwo-daengnyangsseu (+{REPOSITORY_URL})"
 
 API_BASE_URL = "https://apis.data.go.kr/1543061"
 ROWS_PER_PAGE = 500
+# 보호 중인 공고만 요청하는 API 의 상태 조건. API 문서는 '공고중'(notice)과
+# '보호중'(protect)을 구분하므로, 공고 기간이 남은 공고가 빠지지 않게 둘 다 요청한다.
+PROTECTED_FILTERS = ({"state": "notice"}, {"state": "protect"})
 # 수집하는 동안 공고 몇 건이 바뀌는 것은 정상이다.
 MIN_RECEIVED_RATIO = 0.98
 
@@ -62,10 +67,15 @@ class PublicDataError(RuntimeError):
 
 @dataclass(frozen=True)
 class Snapshot:
-    """한 번에 수집한 공고와 보호소의 API 원본."""
+    """한 번에 수집한 공고와 보호소의 API 원본.
+
+    first_day 부터 발견된 보호 중인 공고와, closed_first_day 부터 발견된 보호 종료
+    공고가 들어 있다.
+    """
 
     collected_at: datetime
     first_day: str
+    closed_first_day: str
     last_day: str
     rows: list[NoticeRow]
     shelters: list[ShelterRow]
@@ -146,6 +156,16 @@ def describe_error(response_text: str) -> str:
     return " ".join(messages) or response_text[:MAX_ERROR_LENGTH]
 
 
+def check_format(rows: list[NoticeRow]) -> None:
+    """응답 형식이 바뀌어 대부분의 공고에 값이 없으면 갱신을 멈춘다."""
+    vanished_fields = find_vanished_fields(rows)
+    if vanished_fields:
+        raise PublicDataError(
+            f"공고 {len(rows)}건의 대부분에 {', '.join(vanished_fields)} 값이 "
+            "없습니다. API 의 응답 형식이 바뀌었는지 확인하세요."
+        )
+
+
 def drop_incomplete(rows: list[NoticeRow]) -> list[NoticeRow]:
     """필수 값이 빠진 공고만 뺀다. 한 건 때문에 전체 갱신을 멈추지 않는다."""
     complete_rows = []
@@ -157,6 +177,25 @@ def drop_incomplete(rows: list[NoticeRow]) -> list[NoticeRow]:
         else:
             complete_rows.append(row)
     return complete_rows
+
+
+def to_day(collected_at: datetime, days_ago: int = 0) -> str:
+    """수집일에서 days_ago 일 전. '20261225'."""
+    return f"{collected_at - timedelta(days=days_ago):%Y%m%d}"
+
+
+def to_period(collected_at: datetime, days_ago: tuple[int, int]) -> dict[str, str]:
+    """발견일의 범위를 API 의 조건으로 바꾼다. days_ago 는 (첫날, 마지막 날)이다."""
+    first_day, last_day = (to_day(collected_at, days) for days in days_ago)
+    return {"bgnde": first_day, "endde": last_day}
+
+
+def merge_notices(*groups: list[NoticeRow]) -> list[NoticeRow]:
+    """나눠 받은 공고를 합친다. 수집하는 사이에 상태나 발견일이 바뀌면 겹칠 수 있다."""
+    rows_by_id: dict[str, NoticeRow] = {}
+    for row in chain(*groups):
+        rows_by_id.setdefault(row["desertionNo"], row)
+    return list(rows_by_id.values())
 
 
 def has_contact(shelter: ShelterRow) -> bool:
@@ -173,33 +212,49 @@ class PublicDataClient:
         self._api_key = unquote(api_key)
         self._session = session or create_session(MAX_CONCURRENT_PAGES)
 
-    def fetch_snapshot(self, window_days: int) -> Snapshot:
-        """최근 window_days 일 안에 발견된 공고와 전국 보호소 목록을 받는다."""
+    def fetch_snapshot(self, window_days: int, protected_window_days: int) -> Snapshot:
+        """최근에 발견된 공고와 전국 보호소 목록을 받는다.
+
+        window_days 일 안의 공고는 모두, 그 이전부터 protected_window_days 일 전까지의
+        공고는 아직 보호 중인 것만 받는다.
+        """
         collected_at = datetime.now(KST)
-        first_day = f"{collected_at - timedelta(days=window_days):%Y%m%d}"
-        last_day = f"{collected_at:%Y%m%d}"
+        recent_period = to_period(collected_at, (window_days, 0))
+        recent_rows = self._fetch_notices(recent_period)
+        older_rows = []
+        if protected_window_days > window_days:
+            older_days_ago = (protected_window_days, window_days + 1)
+            older_rows = self._fetch_protected(to_period(collected_at, older_days_ago))
+        rows = merge_notices(recent_rows, older_rows)
+        # 오래된 공고는 건수가 적고 빈 값의 비율이 다를 수 있어 따로 점검하지 않는다.
+        check_format(rows)
         return Snapshot(
             collected_at=collected_at,
-            first_day=first_day,
-            last_day=last_day,
-            rows=self._fetch_notices(first_day, last_day),
+            first_day=to_day(collected_at, max(window_days, protected_window_days)),
+            closed_first_day=to_day(collected_at, window_days),
+            last_day=to_day(collected_at),
+            rows=drop_incomplete(rows),
             shelters=self._fetch_shelters(),
         )
 
-    def _fetch_notices(self, first_day: str, last_day: str) -> list[NoticeRow]:
-        period = {"bgnde": first_day, "endde": last_day}
-        total_count, rows = self._fetch_rows(NOTICE_ENDPOINT, period)
+    def _fetch_protected(self, period: dict[str, str]) -> list[NoticeRow]:
+        """보호 중인 공고만 받는다. 서버가 상태 조건을 무시해도 다른 상태는 버린다."""
+        groups = [
+            self._fetch_notices({**period, **state}) for state in PROTECTED_FILTERS
+        ]
+        return [
+            row
+            for row in merge_notices(*groups)
+            if row.get("processState") == PROTECTED_STATE
+        ]
+
+    def _fetch_notices(self, filters: dict[str, str]) -> list[NoticeRow]:
+        total_count, rows = self._fetch_rows(NOTICE_ENDPOINT, filters)
         if len(rows) < total_count * MIN_RECEIVED_RATIO:
             raise PublicDataError(
                 f"공고 {total_count}건 중 {len(rows)}건만 받았습니다."
             )
-        vanished_fields = find_vanished_fields(rows)
-        if vanished_fields:
-            raise PublicDataError(
-                f"공고 {len(rows)}건의 대부분에 {', '.join(vanished_fields)} 값이 "
-                "없습니다. API 의 응답 형식이 바뀌었는지 확인하세요."
-            )
-        return drop_incomplete(rows)
+        return rows
 
     def _fetch_shelters(self) -> list[ShelterRow]:
         """관할과 전화번호가 있는 보호소. 부가 정보라 받지 못해도 진행한다."""

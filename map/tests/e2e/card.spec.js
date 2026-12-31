@@ -147,7 +147,7 @@ test('짧게 스와이프하면 공고가 넘어가고 제목부터 읽는다', 
   await swipeText(page, [-45, 20]);
   await expect(map.sheetTitle).toContainText('2 /');
   await expect(map.sheetTitle).toBeFocused();
-  await expect(map.sheetTitle).toHaveAccessibleName(/고양이 · 검정색/);
+  await expect(map.sheetTitle).toHaveAccessibleName(/푸들 · 검정색/);
 });
 
 test('비스듬히 스크롤해도 공고가 넘어가지 않는다', async ({ map, page }) => {

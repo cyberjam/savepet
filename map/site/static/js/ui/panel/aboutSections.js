@@ -86,14 +86,15 @@ const describeExclusions = ({ protectedCount, excludedCount, shownCount }) => {
 
 const describeSelection = (meta) => {
   const firstDay = formatMonthDay(meta.firstDay);
-  const totalCount = formatNumber(meta.totalCount);
+  const closedFirstDay = formatMonthDay(meta.closedFirstDay);
   const protectedCount = formatNumber(meta.protectedCount);
   const shownCount = formatNumber(meta.shownCount);
   const exclusions = describeExclusions(meta);
   return paragraph(
-    `${firstDay} 이후 발견된 강아지·고양이 공고 ${totalCount}건 중 수집 시점에 보호 중인 동물은 ${protectedCount}마리예요.`,
+    `${firstDay} 이후 발견되어 수집 시점에 보호 중인 강아지·고양이는 ${protectedCount}마리예요.`,
     `여기서 ${exclusions}을 제외하고 ${shownCount}마리를 표시해요.`,
     `${firstDay} 전에 발견된 동물은 포함되지 않아요.`,
+    `보호가 종료된 동물의 처리 결과는 ${closedFirstDay} 이후에 발견된 경우만 조회할 수 있어요.`,
   );
 };
 
@@ -142,13 +143,16 @@ const describeDeadline = ({ notices, meta }) => {
 
 /** 사진이 없는 공고에는 원본이 없는 것과 다음 수집으로 미룬 것이 섞여 있다 */
 const describePhotos = (notices) => {
-  const coveredCount = countText(notices, (notice) => notice.hasGraphicPhoto);
+  const coveredCount = countText(
+    notices,
+    ({ hasPhoto, hasGraphicPhoto }) => hasPhoto && hasGraphicPhoto,
+  );
   const missingCount = countText(notices, (notice) => !notice.hasPhoto);
   return {
     title: '사진',
     paragraphs: [
       paragraph(
-        `부상·질병이 심하게 노출된 ${coveredCount}마리의 사진은 가림 처리했어요.`,
+        `특이사항 문구로 판단해, 부상·질병이 보일 수 있는 ${coveredCount}마리의 사진은 흐리게 표시해요.`,
         `${missingCount}마리는 공공데이터에서 사진을 받지 못했어요. 공식 사이트에는 있을 수 있어요.`,
       ),
     ],

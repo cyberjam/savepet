@@ -9,7 +9,8 @@ afterEach(() => mock.timers.reset());
 
 const META = {
   collectedAt: '2026-12-25 09:17',
-  firstDay: '20261125',
+  firstDay: '20260926',
+  closedFirstDay: '20261125',
   lastDay: '20261225',
 };
 const coverage = (lostDay = '', meta = {}) =>
@@ -27,10 +28,20 @@ test('밤새 갱신하지 않은 것은 정상, 하루 넘게 갱신하지 않�
 });
 
 test('수집 범위보다 먼저 실종됐으면 볼 수 없는 기간을 알려 준다', () => {
-  assert.equal(coverage('20261120').missingPeriod, '11월 24일 이전');
-  assert.equal(coverage('20261124').missingPeriod, '11월 24일 이전');
-  assert.equal(coverage('20261125').missingPeriod, '');
+  assert.equal(coverage('20260920').missingPeriod, '9월 25일 이전');
+  assert.equal(coverage('20260925').missingPeriod, '9월 25일 이전');
+  assert.equal(coverage('20260926').missingPeriod, '');
   assert.equal(coverage('').missingPeriod, '');
+});
+
+test('보호 종료 공고를 모으기 전에 실종됐으면 그 기간을 알려 준다', () => {
+  assert.equal(coverage('20260920').missingClosedPeriod, '9월 26일~11월 24일');
+  assert.equal(coverage('20260926').missingClosedPeriod, '11월 24일 이전');
+  assert.equal(coverage('20261124').missingClosedPeriod, '11월 24일 이전');
+  assert.equal(coverage('20261125').missingClosedPeriod, '');
+  assert.equal(coverage('').missingClosedPeriod, '');
+  const sameDay = { closedFirstDay: META.firstDay };
+  assert.equal(coverage('20260920', sameDay).missingClosedPeriod, '');
 });
 
 test('실종일과 오늘의 관계를 구분한다', () => {

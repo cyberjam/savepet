@@ -71,6 +71,12 @@ const ICONS = {
     path: 'M17.5 9a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0ZM12 14.5V22M8.5 18.5h7',
     style: OUTLINED,
   },
+  hidden: {
+    path:
+      'M2.5 12s3.5-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.5 6.5-9.5 6.5S2.5 12 2.5 12Z' +
+      'M14.7 12a2.7 2.7 0 1 1-5.4 0 2.7 2.7 0 0 1 5.4 0ZM4.5 3.5l15 17',
+    style: { ...OUTLINED, 'stroke-width': '2' },
+  },
   close: { path: 'M6 6l12 12M18 6 6 18', style: OUTLINED },
   check: { path: 'm5 12.5 4.6 4.6L19 7.5', style: OUTLINED },
   copy: {

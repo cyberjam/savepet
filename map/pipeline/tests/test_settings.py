@@ -14,6 +14,7 @@ def test_uses_defaults_when_only_the_api_key_is_given():
 
     assert settings == Settings(api_key=API_KEY)
     assert settings.window_days == 30
+    assert settings.protected_window_days == 90
     assert settings.photo_budget_seconds == 1500
     assert settings.output_dir.parts[-2:] == ("map", "dist")
     assert settings.cache_dir.parts[-2:] == ("map", ".cache")
@@ -24,6 +25,7 @@ def test_reads_every_variable():
         {
             "DATA_GO_KR_KEY": f" {API_KEY}\n",
             "WINDOW_DAYS": "7",
+            "PROTECTED_WINDOW_DAYS": "14",
             "OUTPUT_DIR": "/site/output",
             "CACHE_DIR": "/site/cache",
             "PHOTO_BUDGET_SECONDS": "60",
@@ -37,6 +39,7 @@ def test_reads_every_variable():
     assert settings == Settings(
         api_key=API_KEY,
         window_days=7,
+        protected_window_days=14,
         output_dir=Path("/site/output"),
         cache_dir=Path("/site/cache"),
         photo_budget_seconds=60,

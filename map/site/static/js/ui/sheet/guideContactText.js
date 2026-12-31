@@ -29,12 +29,12 @@ export const CALL_SHELTER_TASK = {
 /** 할 일의 제목과 설명. 관할 보호소를 찾지 못했으면 관할을 문의할 곳을 안내한다 */
 export const describeContactTask = (contacts, situation) => {
   if (hasResponsibleShelter(contacts)) return CALL_SHELTER_TASK;
-  const { firstDayText, shortDistrictName, district } = situation;
+  const { closedFirstDayText, shortDistrictName, district } = situation;
   const officeName = findCallCenter(district)?.name ?? DISTRICT_OFFICE;
   return {
     title: `${officeName}에 관할 보호소 문의`,
     text: joinText(
-      `${firstDayText} 이후 ${shortDistrictName} 공고가 없어 관할 보호소를 특정할 수 없어요.`,
+      `${closedFirstDayText} 이후 ${shortDistrictName} 공고가 없어 관할 보호소를 특정할 수 없어요.`,
       SHELTER_REQUEST,
     ),
   };
@@ -64,19 +64,21 @@ const describeRegistration = ({ registrationDays }) => {
 
 const describeConfirmedShelter = (
   contact,
-  { firstDayText, shortDistrictName },
+  { closedFirstDayText, shortDistrictName },
 ) => {
   const { noticeCount, districtNoticeCount } = contact;
   const share =
     noticeCount === districtNoticeCount ? '을 전부' : ` 중 ${noticeCount}건을`;
   return joinText(
-    `${firstDayText} 이후 ${shortDistrictName} 공고 ${districtNoticeCount}건${share} 담당했어요.`,
+    `${closedFirstDayText} 이후 ${shortDistrictName} 공고 ${districtNoticeCount}건${share} 담당했어요.`,
     describeRegistration(contact),
   );
 };
 
 const DESCRIPTIONS = {
   [CONTACT_BASIS.RECENT_NOTICES]: describeConfirmedShelter,
+  [CONTACT_BASIS.OLDER_NOTICES]: (contact, { shortDistrictName }) =>
+    `${shortDistrictName}에서 발견된 동물을 보호 중인 보호소예요.`,
   [CONTACT_BASIS.OFFICIAL_LIST]: (contact, { shortDistrictName }) =>
     `공식 보호소 목록에 등록된 ${shortDistrictName} 연락처예요.`,
   [CONTACT_BASIS.ADJACENT]: ({ noticeCount }, { animal }) =>

@@ -37,6 +37,8 @@ const ALIAS_SCORE = {
 /** 번호만 다른 동까지 같은 이름으로 보는 기준. 기타 지명(0.5 + 0.4)은 번호까지 같아야 한다 */
 const SIMILAR_NAME_LIMIT = 0.7;
 
+/** 붙여 쓴 주소에서 시·군·구를 줄여 쓸 때의 최소 글자 수. '상주외서면' */
+const MIN_REGION_LENGTH = 2;
 /** 이보다 짧은 입력은 붙여 쓴 주소로 보지 않는다 */
 const MIN_JOINED_LENGTH = 3;
 /** 붙여 쓴 주소는 마지막 단어를 이만큼은 적어야 한다. '서초구청'은 '서초구 청계산입구역'이 아니다 */
@@ -62,8 +64,9 @@ const aliasesOf = (place, words) => {
   return [];
 };
 
-/** '광교1동' → '광교동', '면목3·8동' → '면목동' */
-const dropTownNumber = (word) => word.replace(/제?\d+(·\d+)*(?=[동가]$)/, '');
+/** '광교1동' → '광교동', '면목3·8동' → '면목동', '하귀1리' → '하귀리' */
+const dropTownNumber = (word) =>
+  word.replace(/(.)제?\d+(·\d+)*(?=[동가리]$)/, '$1');
 
 /** 붙여 쓴 주소. '서울마포구연남동', '마포구연남동', '연남동' */
 const joinedNamesOf = (words) =>
@@ -124,6 +127,26 @@ export class PlaceEntry {
     return this.#words.slice(0, -1).some((word) => word.startsWith(region));
   }
 
+  /** 읍·면인지. 주소에서 뒤에 리를 이어 적는다 */
+  get isRuralTown() {
+    return this.type === PLACE_TYPE.TOWN && /[읍면]$/.test(this.#lastWord);
+  }
+
+  /** 읍·면 뒤에 적을 수 있는 곳인지. 동은 읍·면에 속하지 않는다 */
+  get isVillageOrStation() {
+    return this.type === PLACE_TYPE.STATION || this.#lastWord.endsWith('리');
+  }
+
+  /** 주소에서 이 지명 바로 뒤에 적은 이름. 이 지명이 없거나 뒤에 적은 이름이 없으면 '' */
+  findNameAfter(words) {
+    const index = words.findIndex((word) => this.#textAfterName(word) !== null);
+    const regions = words.slice(0, Math.max(index, 0));
+    if (index < 0 || !regions.every((region) => this.isWithin(region))) {
+      return '';
+    }
+    return this.#textAfterName(words[index]) || (words[index + 1] ?? '');
+  }
+
   /** 마지막 단어가 prefix 로 시작하는지 */
   startsWith(prefix) {
     return this.#lastWord.startsWith(prefix);
@@ -175,5 +198,18 @@ export class PlaceEntry {
     if (!joinedName) return NO_MATCH;
     const score = joinedName === text ? SCORE.JOINED : SCORE.JOINED_PREFIX;
     return score + this.typeWeight;
+  }
+
+  /**
+   * 이 지명으로 시작하는 단어에서 지명을 뺀 나머지. 이 지명으로 시작하지 않으면 null
+   * '외서면' → '', '상주시외서면우산리' → '우산리', '상주외서면우산리' → '우산리'
+   */
+  #textAfterName(word) {
+    const joinedName = this.#joinedNames.find((name) => word.startsWith(name));
+    if (joinedName) return word.slice(joinedName.length);
+    const start = word.indexOf(this.#lastWord);
+    const isInRegion =
+      start >= MIN_REGION_LENGTH && this.isWithin(word.slice(0, start));
+    return isInRegion ? word.slice(start + this.#lastWord.length) : null;
   }
 }

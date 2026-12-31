@@ -156,7 +156,7 @@ test('핀을 눌러 연 카드는 그 공고만 보여 주고, 닫으면 보던 
   await map.clusterPin(CROWDED_TOWN, await map.readCount()).click();
   const start = await readMapPosition(page);
 
-  await map.pins.first().click();
+  await map.singlePins.first().click();
   await expect(map.sheetTitle).not.toContainText('1 /');
   expect(await distanceFrom(page, start)).toBeGreaterThan(ROUNDING);
   await map.answer('저장');
@@ -164,7 +164,7 @@ test('핀을 눌러 연 카드는 그 공고만 보여 주고, 닫으면 보던 
   expect(await distanceFrom(page, start)).toBeLessThan(ROUNDING);
 
   // 카드를 연 채 직접 움직인 지도는 그대로 둔다
-  await map.pins.first().click();
+  await map.singlePins.first().click();
   await drag(page, { from: [200, 100], to: [120, 100] });
   await map.closeSheet();
   expect(await distanceFrom(page, start)).toBeGreaterThan(ROUNDING);

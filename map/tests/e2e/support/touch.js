@@ -84,6 +84,25 @@ export const drag = (page, { from, to, durationMs = 200 }) =>
   moveFingers(page, { from: [from], to: [to], durationMs });
 
 /**
+ * 탭한 자리를 gapMs 뒤에 다시 눌러 길게 누른다.
+ * @param {{ at: [number, number], gapMs: number }} options
+ */
+export const tapAndHold = async (page, { at, gapMs }) => {
+  const session = await page.context().newCDPSession(page);
+  const press = async (timeMs, holdMs) => {
+    await sendTouch(session, 'touchStart', { points: [at], timeMs });
+    await page.waitForTimeout(holdMs);
+    await sendTouch(session, 'touchEnd', {
+      points: [],
+      timeMs: timeMs + holdMs,
+    });
+  };
+  const startMs = Date.now();
+  await press(startMs, 0);
+  await press(startMs + gapMs, HOLD_MS);
+};
+
+/**
  * 한 손가락으로 길게 누른다.
  * @param {object} options
  * @param {[number, number]} options.from

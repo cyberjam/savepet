@@ -25,11 +25,31 @@ const save = async (path, text) => {
   await writeFile(file, text);
 };
 
+/**
+ * 배포 중인 자료를 이 브랜치의 화면에 맞춘다. closedFirstDay 가 배포된 뒤에는 이 함수를 지운다.
+ * 가림 처리한 공고의 사진도 그때부터 흐리게 나가므로, 그 전에는 사진이 없는 공고로 보여 준다.
+ */
+const adaptToBranch = (core) => {
+  const { meta, notices } = core;
+  if (meta.closedFirstDay) return core;
+  return {
+    ...core,
+    meta: { ...meta, closedFirstDay: meta.firstDay },
+    notices: notices.map((notice) =>
+      notice.hasGraphicPhoto ? { ...notice, photos: [] } : notice,
+    ),
+  };
+};
+
 const copyRecords = async (dataPath) => {
-  const paths = RECORD_FILES.map((name) => `${dataPath}/${name}`);
-  await Promise.all(
-    paths.map(async (path) => save(path, await download(path))),
+  const [corePath, morePath] = RECORD_FILES.map(
+    (name) => `${dataPath}/${name}`,
   );
+  const core = JSON.parse(await download(corePath));
+  await Promise.all([
+    save(corePath, JSON.stringify(adaptToBranch(core))),
+    save(morePath, await download(morePath)),
+  ]);
 };
 
 const buildStaging = async () => {

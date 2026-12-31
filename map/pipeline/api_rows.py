@@ -7,6 +7,8 @@ API 는 비어 있는 값의 필드를 생략하므로, NotRequired 인 필드�
 from collections.abc import Sequence
 from typing import NotRequired, TypedDict
 
+PROTECTED_STATE = "보호중"
+
 
 class NoticeRow(TypedDict):
     """유기동물 공고 한 건."""
