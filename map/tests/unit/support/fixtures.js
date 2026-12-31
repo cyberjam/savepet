@@ -87,7 +87,8 @@ export const createCatalog = (records, { meta, more, searchAreas } = {}) =>
     core: {
       meta: {
         collectedAt: '2026-12-25 09:17',
-        firstDay: '20261125',
+        firstDay: '20260926',
+        closedFirstDay: '20261125',
         lastDay: TODAY,
         ...meta,
       },

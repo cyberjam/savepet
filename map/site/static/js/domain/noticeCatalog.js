@@ -9,10 +9,10 @@ const isJeju = (district) => district.startsWith('제주');
 /** 관할 기관 이름을 '경기 고양시' 형태로 통일한다 */
 const toDistrictKey = (district) => toDistrictName(shortenRegion(district));
 
-/** 겹친 핀의 대표가 되는 순서: 사진이 보이는 공고, 먼저 올라온 공고 순 */
+/** 묶인 핀의 대표가 되는 순서: 사진이 보이는 공고, 새로 올라온 공고 순 */
 const compareForDisplay = (a, b) =>
   Number(b.hasVisiblePhoto) - Number(a.hasVisiblePhoto) ||
-  a.noticeStart.localeCompare(b.noticeStart) ||
+  b.noticeStart.localeCompare(a.noticeStart) ||
   a.displayOrder - b.displayOrder;
 
 /** 이른 아침에는 그날 공고가 거의 없으므로, 이만큼 모인 날을 신규 공고의 기준으로 삼는다 */

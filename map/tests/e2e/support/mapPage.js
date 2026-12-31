@@ -28,6 +28,8 @@ export class MapPage {
     this.nextButton = page.locator('#primary-action');
     this.toast = page.locator('#toast');
     this.pins = page.locator('.pin');
+    /** 공고 하나만 나타내는 핀. 여러 공고를 묶은 핀에는 숫자만 적혀 있다 */
+    this.singlePins = this.pins.filter({ hasNotText: /^\d+$/ });
     this.list = page.getByRole('region', { name: '공고 목록' });
     this.tiles = this.list.locator('.tile');
     /** '차례로 확인', '이어서 확인 (3 / 12)', '신규 3마리 확인' */
@@ -225,7 +227,7 @@ export class MapPage {
     const crowdedPin = this.clusterPin(town, await this.readCount());
     await crowdedPin.click();
     await expect(crowdedPin).toHaveCount(0);
-    await this.pins.first().click();
+    await this.singlePins.first().click();
     await expect(this.sheet).toBeVisible();
     await expect(this.sheet.locator('.notice-strip')).toHaveCount(0);
   }

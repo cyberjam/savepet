@@ -189,6 +189,7 @@ jobs:
           GOATCOUNTER_CODE: ${{ vars.GOATCOUNTER_CODE }}
           CONTACT_URL: ${{ vars.CONTACT_URL }}
           WINDOW_DAYS: ${{ vars.WINDOW_DAYS }}
+          PROTECTED_WINDOW_DAYS: ${{ vars.PROTECTED_WINDOW_DAYS }}
           ALLOW_NOTICE_DROP: ${{ inputs.allow_notice_drop }}
           # 모델을 불러올 때마다 나오는 OpenCV 경고가 실행 결과를 가리지 않게 한다
           OPENCV_LOG_LEVEL: ERROR

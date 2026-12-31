@@ -119,8 +119,9 @@ const createLoadedContent = (app, contacts, situation) => {
 const watchContacts = (app, district, { moreRecordsRequest, onFound }) => {
   // app.finder 는 실종 조건이 바뀌면 교체되므로 화면을 연 시점의 것을 계속 쓴다
   const search = { finder: app.finder, district };
+  const { notices, meta } = app.catalog;
   const report = (moreRecords) => {
-    const records = { notices: app.catalog.notices, ...moreRecords };
+    const records = { notices, meta, ...moreRecords };
     onFound(findShelterContacts(records, search));
   };
   const slowTimer = setTimeout(() => report({}), SLOW_LOADING_MS);

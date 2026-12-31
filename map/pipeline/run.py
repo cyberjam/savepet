@@ -90,7 +90,9 @@ def main() -> None:
 
 def collect(settings: Settings) -> Snapshot:
     """공공데이터 API에서 개와 고양이의 공고와 보호소를 받는다."""
-    snapshot = PublicDataClient(settings.api_key).fetch_snapshot(settings.window_days)
+    snapshot = PublicDataClient(settings.api_key).fetch_snapshot(
+        settings.window_days, settings.protected_window_days
+    )
     return select_dogs_and_cats(snapshot)
 
 
@@ -124,6 +126,7 @@ def describe_counts(notices: NoticeCounts, photos: PhotoReport) -> dict[str, int
     """실행 요약에 적을, 공고와 사진을 처리한 건수."""
     return {
         "보호 중": notices.protected,
+        "보호 중(WINDOW_DAYS 이전 발견)": notices.older_protected,
         "검수 제외": notices.excluded,
         "위치 불명(종료 포함)": notices.unlocated,
         "표시": notices.shown,

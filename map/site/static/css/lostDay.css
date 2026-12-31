@@ -19,8 +19,13 @@
   font-weight: 600;
 }
 
-#lost-day-choices.open {
-  display: block;
+/* 낮은 화면에서는 달력의 날짜만 줄여, 제목과 '날짜 모름'이 늘 보이게 한다 */
+#lost-day-choices.open,
+#lost-day-view,
+.calendar-view {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
 }
 
 .lost-day-heading {
@@ -59,6 +64,7 @@
 .day-strip {
   position: relative;
   display: flex;
+  flex: none;
   gap: 6px;
   /* 초점 표시가 잘리지 않게 위아래로 5px 넓힌다 */
   margin: -5px -12px;
@@ -104,16 +110,31 @@
   color: var(--color-accent-text);
 }
 
-/* ── 달력 ── */
+/* ── 달력 ── 맨 윗줄이 반쯤 잘리는 높이로, 위로 넘길 수 있음을 드러낸다 */
 
 .calendar {
+  position: relative;
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));
+  max-height: 282px;
+  overflow: hidden auto;
+  overscroll-behavior-y: contain;
+  /* 방향키로 옮긴 날짜가 요일 줄에 가리지 않게 한다 */
+  scroll-padding-top: 24px;
+  scrollbar-width: none;
   text-align: center;
 }
 
+.calendar::-webkit-scrollbar {
+  display: none;
+}
+
 .calendar .weekday {
+  position: sticky;
+  z-index: 1;
+  top: 0;
   padding-bottom: 4px;
+  background: var(--color-surface);
 }
 
 .calendar button {
@@ -222,6 +243,10 @@
 @media (hover: hover) and (pointer: fine) {
   .day-strip {
     padding-bottom: 8px;
+    scrollbar-width: thin;
+  }
+
+  .calendar {
     scrollbar-width: thin;
   }
 }

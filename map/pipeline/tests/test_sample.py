@@ -11,7 +11,13 @@ from PIL import Image
 
 from pipeline.notices import OUTCOMES
 from pipeline.public_api import KST
-from pipeline.sample import SampleFactory, build_sample_site, read_sample_settings
+from pipeline.sample import (
+    LONG_PROTECTED_COUNT,
+    SHOWN_COUNT,
+    SampleFactory,
+    build_sample_site,
+    read_sample_settings,
+)
 
 COLLECTED_AT = datetime(2026, 12, 25, 8, 36, tzinfo=KST)
 TODAY = "20261225"
@@ -77,7 +83,7 @@ def test_one_town_is_crowded_and_some_notices_overlap(core):
 def test_notices_are_scattered_nationwide(core):
     latitudes = [notice["lat"] for notice in core["notices"]]
     districts = {notice["district"] for notice in core["notices"]}
-    assert len(core["notices"]) == 60
+    assert len(core["notices"]) == SHOWN_COUNT + LONG_PROTECTED_COUNT
     assert len(districts) >= 15
     assert min(latitudes) < 34 and max(latitudes) > 37
 
@@ -89,7 +95,17 @@ def test_enough_notices_start_today_and_the_rest_are_spread_out(core):
     assert len(starts) >= 8
 
 
-def test_closed_notices_cover_every_outcome(more):
+def test_some_notices_are_still_protected_after_the_closed_window(core):
+    """화면은 이 공고도 보여 주되, 같은 기간의 보호 종료 공고는 없다고 안내한다."""
+    meta = core["meta"]
+    days = [notice["foundDay"] for notice in core["notices"]]
+    assert sum(day < meta["closedFirstDay"] for day in days) == LONG_PROTECTED_COUNT
+    assert min(days) >= meta["firstDay"]
+
+
+def test_closed_notices_cover_every_outcome(core, more):
+    days = [notice["foundDay"] for notice in more["closed"]]
+    assert min(days) >= core["meta"]["closedFirstDay"]
     outcomes = {notice["outcome"] for notice in more["closed"]}
     assert outcomes == set(OUTCOMES.values())
 

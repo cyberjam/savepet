@@ -26,8 +26,8 @@ const countOutcomes = (notices) =>
 
 /** 보호가 종료된 동물 수와 사유 */
 export const describeClosedNotices = (notices, situation) => {
-  const { searchStartText, animal } = situation;
-  const subject = `${searchStartText} 이후 인근에서 발견되어 보호가 종료된 ${animal} ${notices.length}마리`;
+  const { closedStartText, animal } = situation;
+  const subject = `${closedStartText} 이후 인근에서 발견되어 보호가 종료된 ${animal} ${notices.length}마리`;
   return notices.every(({ isReturned }) => isReturned)
     ? `${subject}는 모두 소유자에게 반환됐어요.`
     : `${subject}: ${countOutcomes(notices)}`;

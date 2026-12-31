@@ -188,7 +188,7 @@ test('위치가 같은 링크는 담긴 조건만 바꾸고, 위치가 다르면
 });
 
 test('링크의 실종일은 이전으로만 지정했는지까지 함께 적용한다', () => {
-  const earlier = { lostDay: '20261118', isLostEarlier: true };
+  const earlier = { lostDay: '20260918', isLostEarlier: true };
   const saved = createState({ place: YEONNAM, ...earlier });
   const open = (link) => {
     const { lostDay, isLostEarlier } = openLinkOn(saved, link);
@@ -202,6 +202,25 @@ test('링크의 실종일은 이전으로만 지정했는지까지 함께 적용
     lostDay: '',
     isLostEarlier: false,
   });
+});
+
+test('이전으로 지정한 날짜가 늘어난 수집 기간 안에 들어오면 날짜 모름으로 바꾼다', () => {
+  const lostDaysAfterVisit = (lostDay, isLostEarlier) => {
+    const link = { place: YEONNAM, lostDay, isLostEarlier };
+    const resumed = resumeVisit(createCatalog([]), createState(link));
+    return [resumed, openLinkOn(createState(), link)].map(
+      (state) => state.lostDay,
+    );
+  };
+  assert.deepEqual(lostDaysAfterVisit('20261118', true), ['', '']);
+  assert.deepEqual(lostDaysAfterVisit('20260918', true), [
+    '20260918',
+    '20260918',
+  ]);
+  assert.deepEqual(lostDaysAfterVisit('20261118', false), [
+    '20261118',
+    '20261118',
+  ]);
 });
 
 /** 이 상태의 주소에 담기는 우리 아이 후보 */

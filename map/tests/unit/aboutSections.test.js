@@ -14,7 +14,6 @@ afterEach(() => mock.timers.reset());
 
 const CONTACT_URL = 'https://example.com/issues';
 const COUNTS = {
-  totalCount: 5801,
   protectedCount: 4012,
   excludedCount: 83,
   shownCount: 3929,
@@ -57,10 +56,10 @@ test('수집한 공고 가운데 표시하는 공고 수를 설명한다', () =>
   const [, selection] = createSections().get('데이터 기준');
   assert.match(
     selection,
-    /^11월 25일 이후 발견된 강아지·고양이 공고 5,801건 중/,
+    /^9월 26일 이후 발견되어 수집 시점에 보호 중인 강아지·고양이는 4,012마리예요/,
   );
-  assert.match(selection, /보호 중인 동물은 4,012마리예요/);
   assert.match(selection, /공고 등 83건을 제외하고 3,929마리를 표시해요/);
+  assert.match(selection, /처리 결과는 11월 25일 이후에 발견된 경우만/);
 });
 
 test('위치를 몰라 표시하지 못한 공고가 있으면 따로 센다', () => {

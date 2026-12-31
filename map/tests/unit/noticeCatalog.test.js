@@ -12,14 +12,14 @@ import {
 beforeEach(freezeToday);
 afterEach(() => mock.timers.reset());
 
-test('사진이 보이는 공고와 먼저 올라온 공고가 앞에 온다', () => {
-  const later = createRecord({ noticeStart: '20261224' });
-  const earlier = createRecord({ noticeStart: '20261220' });
-  const withoutPhoto = createRecord({ noticeStart: '20261210', photos: [] });
-  const catalog = createCatalog([later, withoutPhoto, earlier]);
+test('사진이 보이는 공고와 새로 올라온 공고가 앞에 온다', () => {
+  const later = createRecord({ noticeStart: '20261220' });
+  const earlier = createRecord({ noticeStart: '20261210' });
+  const withoutPhoto = createRecord({ noticeStart: '20261224', photos: [] });
+  const catalog = createCatalog([earlier, withoutPhoto, later]);
   assert.deepEqual(
     catalog.notices.map(({ id }) => id),
-    [earlier.id, later.id, withoutPhoto.id],
+    [later.id, earlier.id, withoutPhoto.id],
   );
 });
 

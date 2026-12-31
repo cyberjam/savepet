@@ -1,3 +1,4 @@
+import { editResponse } from './support/editResponse.js';
 import { CROWDED_TOWN } from './support/sampleSite.js';
 import { expect, test } from './support/test.js';
 
@@ -16,6 +17,31 @@ test('겹친 핀을 누르면 나뉘고, 나뉜 핀을 누르면 카드가 열�
   await map.pins.first().click();
   await expect(map.sheet).toBeVisible();
   await expect(map.sheetTitle).not.toContainText('거리순');
+});
+
+test('위치가 같아 나눌 수 없는 핀은 사진이 보이던 공고부터 연다', async ({
+  map,
+  page,
+}) => {
+  const samePlace = { lng: 126.92, lat: 37.56 };
+  await editResponse(page, 'core.json', ({ notices, ...core }) => ({
+    ...core,
+    notices: notices.map((notice) => ({ ...notice, ...samePlace })),
+  }));
+  await map.reload();
+  await map.searchPlace(CROWDED_TOWN);
+
+  await expect(map.pins).toHaveCount(1);
+  const pinFace = map.pins.locator('.face');
+  await expect(pinFace).toHaveCSS('background-image', /\/face\//);
+  const photo = await pinFace.evaluate(({ style }) => style.backgroundImage);
+  await map.pins.click();
+  await expect(map.sheetTitle).toContainText('동일 위치 공고');
+  const firstFace = map.sheet.locator('.thumb[aria-current] .face');
+  await expect(firstFace).toHaveAttribute(
+    'style',
+    `background-image: ${photo};`,
+  );
 });
 
 test('카드에 사진, 보호소 연락처, 공고번호를 보여 준다', async ({ map }) => {

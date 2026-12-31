@@ -60,13 +60,13 @@ export const groupByRegion = (notices) => {
     .filter((group) => group.notices.length > 0);
 };
 
-const byNewest = (a, b) =>
-  b.noticeStart.localeCompare(a.noticeStart) || a.displayOrder - b.displayOrder;
-
-/** 지역 핀에 번갈아 보여 줄 공고. 새로 올라온 공고부터 고른다. 그대로 보여 줄 사진이 없으면 첫 공고 하나만 고른다 */
+/**
+ * 지역 핀에 번갈아 보여 줄 공고. 그대로 보여 줄 사진이 없으면 첫 공고 하나만 고른다.
+ * @param {ProtectedNotice[]} notices  먼저 보여 줄 순서
+ */
 export const pickFeatured = (notices) => {
   const withPhoto = notices.filter(({ hasVisiblePhoto }) => hasVisiblePhoto);
   return withPhoto.length > 0
-    ? withPhoto.sort(byNewest).slice(0, MAX_PHOTOS)
+    ? withPhoto.slice(0, MAX_PHOTOS)
     : notices.slice(0, 1);
 };

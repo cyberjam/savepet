@@ -30,7 +30,8 @@ afterEach(() => mock.timers.reset());
 
 const META = {
   collectedAt: '2026-12-25 09:17',
-  firstDay: '20261125',
+  firstDay: '20260926',
+  closedFirstDay: '20261125',
   lastDay: TODAY,
 };
 const LAST_NIGHT = { collectedAt: '2026-12-24 21:17', lastDay: '20261224' };
@@ -75,10 +76,17 @@ test('반경을 자동으로 넓혔으면 이유를 알린다', () => {
 });
 
 test('두 줄을 넘기는 내용은 뺀다', () => {
-  const lostDay = '20261120';
+  const lostDay = '20260920';
   assert.equal(
     statusOf({ lostDay, newCount: 3, urgentCount: 2, expandedFromKm: 5 }),
-    '신규 3마리 · 11월 24일 이전 공고는 미포함 · 종료 임박 2마리',
+    '신규 3마리 · 9월 25일 이전 공고는 미포함 · 종료 임박 2마리',
+  );
+});
+
+test('보호 중인 공고만 있는 기간에 실종됐으면 알린다', () => {
+  assert.equal(
+    statusOf({ lostDay: '20261110', urgentCount: 1 }),
+    '11월 24일 이전은 보호 중만 표시 · 종료 임박 1마리 · 09:17 기준',
   );
 });
 

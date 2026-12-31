@@ -6,7 +6,11 @@ import {
   describeStatus,
 } from '../../site/static/js/ui/sheet/vanishedNoticeText.js';
 
-const META = { firstDay: '20261125', lastDay: '20261225' };
+const META = {
+  firstDay: '20260926',
+  closedFirstDay: '20261125',
+  lastDay: '20261225',
+};
 const SAVED_NOTICE = {
   id: '1',
   noticeNo: '예시-1',
@@ -30,8 +34,8 @@ test('보호가 끝난 공고면 처리 결과와 할 일을 알린다', () => {
 
 test('자료에 없으면 현재 상태를 모르는 이유를 알린다', () => {
   assert.equal(
-    statusOf({ ...SAVED_NOTICE, foundDay: '20261124' }),
-    '수집 기간(30일)이 지나 현재 상태를 알 수 없어요. 보호소에 확인하세요.',
+    statusOf({ ...SAVED_NOTICE, foundDay: '20260925' }),
+    '수집 기간(90일)이 지나 현재 상태를 알 수 없어요. 보호소에 확인하세요.',
   );
   assert.equal(
     statusOf(SAVED_NOTICE),
@@ -40,6 +44,18 @@ test('자료에 없으면 현재 상태를 모르는 이유를 알린다', () =>
   assert.equal(
     statusOf(SAVED_NOTICE, { isLoadFailed: true }),
     '현재 상태를 불러오지 못했어요. 보호소에 확인하세요.',
+  );
+});
+
+test('보호 중인 공고만 모으는 기간에 발견됐는데 자료에 없으면 보호가 끝난 것으로 안내한다', () => {
+  const text =
+    '보호가 종료된 것으로 보여요. 입양·반환 등 결과는 보호소에 확인하세요.';
+  ['20260926', '20261124'].forEach((foundDay) =>
+    assert.equal(statusOf({ ...SAVED_NOTICE, foundDay }), text),
+  );
+  assert.match(
+    statusOf({ ...SAVED_NOTICE, foundDay: '20261125' }),
+    /^공고 목록에서 빠져/,
   );
 });
 

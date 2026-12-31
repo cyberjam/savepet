@@ -19,6 +19,7 @@ API_KEY_VARIABLE = "DATA_GO_KR_KEY"
 # 변수 이름을 소문자로 바꾸면 Settings 의 필드 이름이 된다.
 OPTIONAL_VARIABLES = {
     "WINDOW_DAYS": int,
+    "PROTECTED_WINDOW_DAYS": int,
     "OUTPUT_DIR": Path,
     "CACHE_DIR": Path,
     "PHOTO_BUDGET_SECONDS": int,
@@ -40,6 +41,8 @@ class Settings:
     # 설정을 로그에 출력해도 인증키가 드러나지 않게 repr 에서 뺀다.
     api_key: str = field(repr=False)
     window_days: int = 30
+    # 아직 보호 중인 공고만 더 오래된 것까지 받는다
+    protected_window_days: int = 90
     output_dir: Path = MAP_DIRECTORY / "dist"
     cache_dir: Path = MAP_DIRECTORY / ".cache"
     photo_budget_seconds: int = 1500

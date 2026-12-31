@@ -37,9 +37,12 @@ export const STAGE = {
  * @property {boolean} hasLostDay
  * @property {number|null} daysSinceLost
  * @property {string} missingPeriod  수집 범위보다 이른 기간. 없으면 ''
+ * @property {string} missingClosedPeriod  실종일 이후이지만 보호 중인 공고만 있는 기간. 없으면 ''
  * @property {boolean} isStale  갱신이 지연되고 있는지
- * @property {string} firstDayText  수집 범위 첫날 '11월 25일'
+ * @property {string} firstDayText  수집 범위 첫날 '9월 26일'
+ * @property {string} closedFirstDayText  보호 종료 공고까지 모두 있는 첫날 '11월 25일'
  * @property {string} searchStartText  검색에 포함된 첫 발견일 '12월 17일'
+ * @property {string} closedStartText  검색에 포함된 보호 종료 공고의 첫 발견일 '12월 17일'
  * @property {string} collectedText  '12월 25일 08:36'
  * @property {boolean} isInAppBrowser  카카오톡 같은 앱 안에서 열었는지
  * @property {boolean} isHomeScreenApp  홈 화면에 추가해 앱처럼 열었는지
@@ -64,14 +67,18 @@ const summarizeSearch = ({ place, radiusKm, species }) => ({
 });
 
 const summarizePeriod = ({ state: { lostDay }, coverage, catalog }) => {
-  const { firstDay } = catalog.meta;
+  const { firstDay, closedFirstDay } = catalog.meta;
+  const startFrom = (day) => formatMonthDay(findSearchStart(lostDay, day));
   return {
     hasLostDay: lostDay !== '',
     daysSinceLost: coverage.daysSinceLost,
     missingPeriod: coverage.missingPeriod,
+    missingClosedPeriod: coverage.missingClosedPeriod,
     isStale: coverage.isStale,
     firstDayText: formatMonthDay(firstDay),
-    searchStartText: formatMonthDay(findSearchStart(lostDay, firstDay)),
+    closedFirstDayText: formatMonthDay(closedFirstDay),
+    searchStartText: startFrom(firstDay),
+    closedStartText: startFrom(closedFirstDay),
     collectedText: coverage.collectedText,
   };
 };

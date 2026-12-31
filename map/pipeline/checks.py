@@ -187,7 +187,10 @@ def find_oversize(site: SiteOutput, _: CheckCriteria) -> Iterator[str]:
     """GitHub Pages 에 올릴 수 없는 크기."""
     size_mb = sum(path.stat().st_size for path in site.files()) / BYTES_PER_MB
     if size_mb > MAX_SITE_MB:
-        yield f"전체 크기 {size_mb:,.0f}MB 가 상한 {MAX_SITE_MB}MB 를 넘었습니다."
+        yield (
+            f"전체 크기 {size_mb:,.0f}MB 가 상한 {MAX_SITE_MB}MB 를 넘었습니다. "
+            "변수 PROTECTED_WINDOW_DAYS 를 줄이면 오래된 공고의 사진이 빠집니다."
+        )
 
 
 CHECKS = (

@@ -5,6 +5,8 @@ import { daysBetween } from './dates.js';
 export const CONTACT_BASIS = {
   /** 최근 공고를 실제로 담당한 관할 보호소 */
   RECENT_NOTICES: 'recent-notices',
+  /** 최근 공고는 없지만 관할에서 발견된 동물을 아직 보호 중인 보호소 */
+  OLDER_NOTICES: 'older-notices',
   /** 공식 보호소 목록에 관할로 등록된 보호소 */
   OFFICIAL_LIST: 'official-list',
   /** 검색 범위에서 발견된 동물을 보호 중인 인접 보호소 */
@@ -25,6 +27,7 @@ export const CONTACT_BASIS = {
 /** 근거별로 안내할 보호소 수. 많으면 어디에 먼저 전화할지 고르기 어렵다 */
 const CONTACT_LIMIT = {
   [CONTACT_BASIS.RECENT_NOTICES]: 3,
+  [CONTACT_BASIS.OLDER_NOTICES]: 3,
   [CONTACT_BASIS.OFFICIAL_LIST]: 3,
   [CONTACT_BASIS.ADJACENT]: 2,
   [CONTACT_BASIS.NEAREST]: 3,
@@ -81,7 +84,7 @@ export const estimateRegistrationDays = (notices) => {
 };
 
 /** 최근 공고로 확인된 관할 보호소. 담당 비율과 등록 소요 일수를 함께 담는다 */
-const findConfirmedContacts = (notices, finder) => {
+const findRecentContacts = (notices, finder) => {
   const districtNotices = notices.filter((notice) =>
     finder.isOwnDistrict(notice),
   );
@@ -97,6 +100,21 @@ const findConfirmedContacts = (notices, finder) => {
       notices.filter(({ shelter }) => isSameShelter(shelter, contact.shelter)),
     ),
   }));
+};
+
+/** 공고로 확인된 관할 보호소. 담당 비율은 보호 종료 공고까지 모두 있는 최근 공고로만 알 수 있다 */
+const findConfirmedContacts = (notices, closedFirstDay, finder) => {
+  const recentContacts = findRecentContacts(
+    notices.filter(({ foundDay }) => foundDay >= closedFirstDay),
+    finder,
+  );
+  if (recentContacts.length > 0) return recentContacts;
+  const olderNotices = notices.filter((notice) => finder.isOwnDistrict(notice));
+  return addContacts(
+    [],
+    CONTACT_BASIS.OLDER_NOTICES,
+    rankShelters(olderNotices),
+  );
 };
 
 /**
@@ -123,22 +141,22 @@ const rankNearestShelters = (notices, finder) => {
 /**
  * 연락할 보호소를 안내 순서대로 정리한다.
  * 관할 보호소를 특정할 수 없으면 가까운 보호소로 대체한다.
- * @param {{ notices, closedNotices?, officialShelters? }} records  공고와 추가로 받은 자료
+ * @param {{ notices, meta, closedNotices?, officialShelters? }} records  공고와 추가로 받은 자료
  * @param {{ finder: NoticeFinder, district: string }} search  실종 조건과 관할 시·군·구
  * @returns {ShelterContact[]}
  */
 export const findShelterContacts = (
-  { notices, closedNotices = [], officialShelters = [] },
+  { notices, meta, closedNotices = [], officialShelters = [] },
   { finder, district },
 ) => {
-  const recentNotices = [...notices, ...closedNotices];
+  const allNotices = [...notices, ...closedNotices];
   const responsible = addContacts(
-    findConfirmedContacts(recentNotices, finder),
+    findConfirmedContacts(allNotices, meta.closedFirstDay, finder),
     CONTACT_BASIS.OFFICIAL_LIST,
     findRegisteredShelters(officialShelters, district),
   );
   if (responsible.length === 0) {
-    const nearest = rankNearestShelters(recentNotices, finder);
+    const nearest = rankNearestShelters(allNotices, finder);
     return addContacts([], CONTACT_BASIS.NEAREST, nearest);
   }
   const adjacent = rankAdjacentShelters(notices, finder);

@@ -86,14 +86,15 @@ const describeExclusions = ({ protectedCount, excludedCount, shownCount }) => {
 
 const describeSelection = (meta) => {
   const firstDay = formatMonthDay(meta.firstDay);
-  const totalCount = formatNumber(meta.totalCount);
+  const closedFirstDay = formatMonthDay(meta.closedFirstDay);
   const protectedCount = formatNumber(meta.protectedCount);
   const shownCount = formatNumber(meta.shownCount);
   const exclusions = describeExclusions(meta);
   return paragraph(
-    `${firstDay} 이후 발견된 강아지·고양이 공고 ${totalCount}건 중 수집 시점에 보호 중인 동물은 ${protectedCount}마리예요.`,
+    `${firstDay} 이후 발견되어 수집 시점에 보호 중인 강아지·고양이는 ${protectedCount}마리예요.`,
     `여기서 ${exclusions}을 제외하고 ${shownCount}마리를 표시해요.`,
     `${firstDay} 전에 발견된 동물은 포함되지 않아요.`,
+    `보호가 종료된 동물의 처리 결과는 ${closedFirstDay} 이후에 발견된 경우만 조회할 수 있어요.`,
   );
 };
 

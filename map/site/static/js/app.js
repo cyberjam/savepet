@@ -1,6 +1,6 @@
 import { UpdateChecker } from './data/updateChecker.js';
 import { DataCoverage } from './domain/dataCoverage.js';
-import { formatMonthDay, today } from './domain/dates.js';
+import { today } from './domain/dates.js';
 import { NoticeFinder } from './domain/noticeFinder.js';
 import { VERDICT } from './domain/verdict.js';
 import { LostMarker } from './map/lostMarker.js';
@@ -29,6 +29,7 @@ import { copyText } from './ui/dom.js';
 import { DoubleTapGuard } from './ui/doubleTapGuard.js';
 import { FilterChips } from './ui/filterChips.js';
 import { isHomeScreenApp } from './ui/homeScreen.js';
+import { describeUnlisted } from './ui/lostDayText.js';
 import { describeOrder } from './ui/noticeList/listText.js';
 import { NoticeList } from './ui/noticeList/noticeList.js';
 import { Popovers } from './ui/popovers.js';
@@ -169,11 +170,8 @@ export class App {
   setLostDay(selection) {
     this.closeSheet();
     this.#updateAndFit(selectLostDay(this.catalog, this.state, selection));
-    const { lostDay } = selection;
-    const { firstDay } = this.catalog.meta;
-    if (lostDay && lostDay < firstDay) {
-      this.toast(`${formatMonthDay(firstDay)} 이후에 발견된 동물만 있어요`);
-    }
+    const message = describeUnlisted(selection.lostDay, this.catalog.meta);
+    if (message) this.toast(message);
   }
 
   setRadius(radiusKm) {
@@ -283,10 +281,9 @@ export class App {
       this.mapView.zoomToSplit(notices);
       return;
     }
+    // 유사도가 같으면 순서가 그대로라, 핀에 사진이 보이던 공고부터 열린다
     const sorted = [...notices].sort(
-      (a, b) =>
-        this.finder.similarityOf(b) - this.finder.similarityOf(a) ||
-        a.daysLeft() - b.daysLeft(),
+      (a, b) => this.finder.similarityOf(b) - this.finder.similarityOf(a),
     );
     this.sheet.openReview(sorted, '동일 위치 공고');
   }

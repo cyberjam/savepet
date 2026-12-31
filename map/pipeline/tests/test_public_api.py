@@ -13,7 +13,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import pytest
 import requests
 
-from pipeline.api_rows import COMMON_FIELDS
+from pipeline.api_rows import COMMON_FIELDS, PROTECTED_STATE
 from pipeline.public_api import (
     API_BASE_URL,
     API_RETRY_WAITS_SECONDS,
@@ -101,6 +101,14 @@ def make_notices(count: int) -> list[dict]:
     return [{**fields, "desertionNo": f"{number:015}"} for number in range(count)]
 
 
+def split_notices() -> tuple[list[dict], list[dict]]:
+    """최근 공고 4건과, 오래됐지만 보호 중인 공고 3건."""
+    notices = [
+        {**notice, "processState": PROTECTED_STATE} for notice in make_notices(7)
+    ]
+    return notices[:4], notices[4:]
+
+
 def make_shelter(number: int = 1, **changes) -> dict:
     shelter = {
         "careRegNo": str(number),
@@ -111,7 +119,12 @@ def make_shelter(number: int = 1, **changes) -> dict:
 
 
 def fetch(respond: Callable) -> Snapshot:
-    return PublicDataClient(DECODED_KEY, FakeSession(respond)).fetch_snapshot(30)
+    return PublicDataClient(DECODED_KEY, FakeSession(respond)).fetch_snapshot(30, 90)
+
+
+def respond_by_period(recent: FakeApi, older: FakeApi) -> Callable:
+    """보호 중인 공고만 요청하면 older 로, 나머지는 recent 로 응답한다."""
+    return lambda url, params: (older if "state" in params else recent)(url, params)
 
 
 def fail_first(failures: list, respond: Callable) -> Callable:
@@ -133,18 +146,97 @@ def test_collects_every_page_within_the_window():
     notices = make_notices(1201)
     session = FakeSession(FakeApi(notices, [make_shelter()]))
 
-    snapshot = PublicDataClient(DECODED_KEY, session).fetch_snapshot(window_days=7)
+    snapshot = PublicDataClient(DECODED_KEY, session).fetch_snapshot(7, 7)
 
     assert snapshot.rows == notices
     assert snapshot.shelters == [make_shelter()]
     assert snapshot.collected_at.tzinfo is KST
     assert snapshot.last_day == f"{snapshot.collected_at:%Y%m%d}"
-    assert snapshot.first_day == f"{snapshot.collected_at - timedelta(days=7):%Y%m%d}"
+    first_day = f"{snapshot.collected_at - timedelta(days=7):%Y%m%d}"
+    assert snapshot.first_day == snapshot.closed_first_day == first_day
     notice_requests = [sent for sent in session.sent_parameters if "bgnde" in sent]
     assert sorted(sent["pageNo"] for sent in notice_requests) == [1, 2, 3]
     assert {(sent["bgnde"], sent["endde"]) for sent in notice_requests} == {
         (snapshot.first_day, snapshot.last_day)
     }
+
+
+def test_collects_only_protected_notices_from_the_older_period():
+    recent, older = split_notices()
+    session = FakeSession(respond_by_period(FakeApi(recent, []), FakeApi(older, [])))
+
+    snapshot = PublicDataClient(DECODED_KEY, session).fetch_snapshot(30, 90)
+
+    assert snapshot.rows == recent + older
+    days = {
+        days_ago: f"{snapshot.collected_at - timedelta(days=days_ago):%Y%m%d}"
+        for days_ago in (0, 30, 31, 90)
+    }
+    assert snapshot.first_day == days[90]
+    assert snapshot.closed_first_day == days[30]
+    periods = {
+        (sent["bgnde"], sent["endde"], sent.get("state"))
+        for sent in session.sent_parameters
+        if "bgnde" in sent
+    }
+    assert periods == {
+        (days[30], days[0], None),
+        (days[90], days[31], "notice"),
+        (days[90], days[31], "protect"),
+    }
+
+
+def test_collects_older_notices_before_and_after_the_notice_period():
+    """공고 기간이 끝나지 않은 공고는 protect 조건의 결과에 없을 수 있다."""
+    recent, older = split_notices()
+    apis = {
+        None: FakeApi(recent, []),
+        "notice": FakeApi(older[:1], []),
+        "protect": FakeApi(older[1:], []),
+    }
+
+    snapshot = fetch(lambda url, params: apis[params.get("state")](url, params))
+
+    assert snapshot.rows == recent + older
+
+
+def test_drops_closed_notices_even_if_the_server_ignores_the_state():
+    recent, older = split_notices()
+    closed = {**older[0], "processState": "종료(입양)"}
+
+    older_api = FakeApi([closed, *older[1:]], [])
+    snapshot = fetch(respond_by_period(FakeApi(recent, []), older_api))
+
+    assert snapshot.rows == recent + older[1:]
+
+
+def test_notice_in_both_periods_is_collected_once():
+    recent, older = split_notices()
+
+    older_api = FakeApi([recent[0], *older], [])
+    snapshot = fetch(respond_by_period(FakeApi(recent, []), older_api))
+
+    assert snapshot.rows == recent + older
+
+
+def test_fails_when_too_few_older_notices_arrive():
+    """일부만 받은 채 배포하면 보호 중인 동물이 지도에서 사라진다."""
+    truncated_api = FakeApi(make_notices(90), [], total_count=100)
+
+    with pytest.raises(PublicDataError, match="100건 중 90건"):
+        fetch(respond_by_period(FakeApi([], []), truncated_api))
+
+
+def test_accepts_older_notices_that_often_lack_a_value():
+    """오래된 공고는 몇 건뿐이라, 따로 점검하면 한두 건이 비어도 갱신이 멈춘다."""
+    recent = make_notices(20)
+    older = [{**notice, "processState": PROTECTED_STATE} for notice in make_notices(22)]
+    older[-1].pop("popfile1")
+
+    older_api = FakeApi(older[20:], [])
+    snapshot = fetch(respond_by_period(FakeApi(recent, []), older_api))
+
+    assert snapshot.rows == recent + older[20:]
 
 
 def test_removes_rows_repeated_across_pages():
@@ -188,7 +280,7 @@ def test_gives_up_after_the_last_retry(waits):
     session = FakeSession(lambda url, params: FakeResponse(503, "Unavailable"))
 
     with pytest.raises(PublicDataError, match="공고 API 오류: HTTP 503 Unavailable"):
-        PublicDataClient(DECODED_KEY, session).fetch_snapshot(30)
+        PublicDataClient(DECODED_KEY, session).fetch_snapshot(30, 90)
 
     assert len(session.sent_parameters) == len(API_RETRY_WAITS_SECONDS) + 1
     assert waits == list(API_RETRY_WAITS_SECONDS)
@@ -198,7 +290,7 @@ def test_gives_up_after_the_last_retry(waits):
 def test_accepts_both_encoded_and_decoded_keys(registered_key):
     session = FakeSession(FakeApi(make_notices(1), []))
 
-    PublicDataClient(registered_key, session).fetch_snapshot(30)
+    PublicDataClient(registered_key, session).fetch_snapshot(30, 90)
 
     assert {sent["serviceKey"] for sent in session.sent_parameters} == {DECODED_KEY}
 
@@ -213,7 +305,7 @@ def test_connection_error_hides_the_key_in_the_request_url(registered_key):
     session.mount(API_BASE_URL, DisconnectedAdapter())
 
     with pytest.raises(PublicDataError) as raised:
-        PublicDataClient(registered_key, session).fetch_snapshot(30)
+        PublicDataClient(registered_key, session).fetch_snapshot(30, 90)
 
     printed_error = "".join(traceback.format_exception(raised.value))
     assert "serviceKey=***" in printed_error

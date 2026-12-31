@@ -37,10 +37,11 @@ const register = (districtKey, shelter) => ({ districtKey, ...shelter });
 
 const findContacts = (records, conditions = {}) => {
   const state = createState({ place: YEONNAM, radiusKm: 5, ...conditions });
+  const catalog = createCatalog([]);
   return findShelterContacts(
-    { notices: [], ...records },
+    { notices: [], meta: catalog.meta, ...records },
     {
-      finder: new NoticeFinder(createCatalog([]), state),
+      finder: new NoticeFinder(catalog, state),
       district: state.place.district,
     },
   );
@@ -59,6 +60,32 @@ test('최근 공고를 많이 담당한 관할 보호소부터 안내한다', ()
   ]);
   assert.equal(contacts[0].noticeCount, 3);
   assert.equal(contacts[0].districtNoticeCount, 4);
+  assert.equal(hasResponsibleShelter(contacts), true);
+});
+
+test('담당 비율에는 보호 종료 공고까지 모두 있는 기간의 공고만 센다', () => {
+  const [contact, ...others] = findContacts({
+    notices: [
+      createNotice(mapoShelter, { foundDay: '20261125' }),
+      ...createNotices(3, clinic, { foundDay: '20261124', northKm: 20 }),
+    ],
+  });
+  assert.equal(contact.shelter.name, mapoShelter.name);
+  assert.equal(contact.districtNoticeCount, 1);
+  assert.deepEqual(others, []);
+});
+
+test('최근 공고가 없어도 관할에서 발견된 동물을 보호 중이면 관할 보호소다', () => {
+  const contacts = findContacts({
+    notices: [
+      createNotice(mapoShelter, { foundDay: '20261110' }),
+      createNotice(goyangShelter, { district: GOYANG }),
+    ],
+  });
+  assert.deepEqual(summarize(contacts)[0], [
+    CONTACT_BASIS.OLDER_NOTICES,
+    mapoShelter.name,
+  ]);
   assert.equal(hasResponsibleShelter(contacts), true);
 });
 

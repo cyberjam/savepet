@@ -90,14 +90,23 @@ export class LostDayPicker {
     this.#isCalendar = isCalendar;
     this.#calendarToggle.setAttribute('aria-pressed', isCalendar);
     this.#renderView();
-    if (!isCalendar) this.#scrollToSelected();
+    if (isCalendar) this.#scrollCalendar();
+    else this.#scrollStrip();
   }
 
   /** 선택한 날짜를 띠의 가운데에 둔다. 선택하지 않았으면 오늘이 있는 맨 앞을 보여 준다 */
-  #scrollToSelected() {
+  #scrollStrip() {
     const strip = this.#view.firstElementChild;
     const selected = strip.querySelector('[aria-pressed="true"]');
     const { offsetLeft = 0, offsetWidth = 0 } = selected ?? {};
     strip.scrollLeft = offsetLeft - (strip.clientWidth - offsetWidth) / 2;
+  }
+
+  /** 선택한 날짜를 달력의 가운데에 둔다. 선택하지 않았으면 오늘이 있는 맨 아래를 보여 준다 */
+  #scrollCalendar() {
+    const calendar = this.#view.querySelector('.calendar');
+    const selected = calendar.querySelector('[aria-pressed="true"]');
+    const { offsetTop, offsetHeight } = selected ?? calendar.lastElementChild;
+    calendar.scrollTop = offsetTop - (calendar.clientHeight - offsetHeight) / 2;
   }
 }

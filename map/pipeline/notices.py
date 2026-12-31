@@ -4,7 +4,7 @@ import re
 from collections.abc import Callable, Iterable, Sequence
 from dataclasses import dataclass, replace
 
-from .api_rows import NoticeRow, ShelterRow
+from .api_rows import PROTECTED_STATE, NoticeRow, ShelterRow
 from .geocoding.location import Location
 from .public_api import Snapshot
 from .screening.result import Screening
@@ -12,7 +12,6 @@ from .screening.text import has_content, one_line
 
 COLLECTED_AT_FORMAT = "%Y-%m-%d %H:%M"
 
-PROTECTED_STATE = "보호중"
 RETURNED_STATE = "종료(반환)"
 OUTCOMES = {
     RETURNED_STATE: "returned",
@@ -86,10 +85,14 @@ class PlacedNotice:
 
 @dataclass(frozen=True)
 class NoticeCounts:
-    """수집한 공고를 처리한 결과별 건수. unlocated 는 보호 종료 공고도 센다."""
+    """수집한 공고를 처리한 결과별 건수.
 
-    total: int
+    older_protected 는 protected 중 보호 종료 공고를 받지 않는 기간에 발견된 공고이고,
+    unlocated 는 보호 종료 공고도 센다.
+    """
+
     protected: int
+    older_protected: int
     excluded: int
     unlocated: int
     shown: int
@@ -138,8 +141,10 @@ class NoticeCatalog:
         self._closed_rows = [row for row in closed if self._has_location(row)]
         self._shelters = ShelterTable(self.shown_rows + self._closed_rows)
         self.counts = NoticeCounts(
-            total=len(rows),
             protected=len(protected),
+            older_protected=sum(
+                row["happenDt"] < snapshot.closed_first_day for row in protected
+            ),
             excluded=len(protected) - len(accepted),
             unlocated=sum(not self._has_location(row) for row in accepted + closed),
             shown=len(self.shown_rows),
@@ -193,8 +198,8 @@ class NoticeCatalog:
         return {
             "collectedAt": self._snapshot.collected_at.strftime(COLLECTED_AT_FORMAT),
             "firstDay": self._snapshot.first_day,
+            "closedFirstDay": self._snapshot.closed_first_day,
             "lastDay": self._snapshot.last_day,
-            "totalCount": self.counts.total,
             "protectedCount": self.counts.protected,
             "excludedCount": self.counts.excluded,
             "shownCount": self.counts.shown,

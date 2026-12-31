@@ -1,4 +1,4 @@
-/** 실종일 표기. 실종일 버튼, 공유 메시지, 링크 알림이 함께 쓴다 */
+/** 실종일에 관한 문구. 표기는 실종일 버튼, 공유 메시지, 링크 알림이 함께 쓴다 */
 import { formatMonthDay } from '../domain/dates.js';
 
 /**
@@ -10,3 +10,11 @@ export const describeLostDay = (
   { lostDay, isLostEarlier },
   formatDay = formatMonthDay,
 ) => (isLostEarlier ? `${formatDay(lostDay)} 이전` : formatDay(lostDay));
+
+/** 실종일이 일러 표시하지 못하는 공고가 있으면 알린다. 없으면 '' */
+export const describeUnlisted = (lostDay, { firstDay, closedFirstDay }) => {
+  if (!lostDay || lostDay >= closedFirstDay) return '';
+  return lostDay < firstDay
+    ? `${formatMonthDay(firstDay)} 이후에 발견된 동물만 있어요`
+    : `${formatMonthDay(closedFirstDay)} 전에 발견된 동물은 보호 중인 경우만 표시해요`;
+};

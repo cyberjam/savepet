@@ -70,12 +70,14 @@ export const createCalendar = ({ days, others }, onSelect) => {
     ...Array.from({ length: blankCount }, () => element('span')),
     ...days.map((option, index) => createCalendarDay(option, index, onSelect)),
   );
+  // 크롬은 Tab 으로 닿는 버튼이 없는 스크롤 영역에 멈춘다. 아래의 '이전'을 선택했을 때가 그렇다
+  grid.tabIndex = -1;
   const footer = element(
     'div',
     'other-days',
     ...createOthers(others, onSelect),
   );
-  const calendar = element('div', '', grid, footer);
+  const calendar = element('div', 'calendar-view', grid, footer);
   const stop = currentDayIn(calendar, grid.lastElementChild);
   moveWithArrowKeys(calendar, { stop, rowLength: WEEKDAYS.length });
   return calendar;

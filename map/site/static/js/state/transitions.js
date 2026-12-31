@@ -93,6 +93,15 @@ const enterSharedPlace = (catalog, state, shared) => {
 };
 
 /**
+ * '11월 23일 이전'으로 지정한 뒤에 수집 기간이 늘어 그날이 기간 안에 들어오면 '날짜 모름'으로 바꾼다.
+ * 그대로 두면 그날 실종된 것으로 계산해, 그보다 먼저 발견된 공고가 빠진다.
+ */
+const toUsableLostDay = ({ meta }, { lostDay, isLostEarlier }) =>
+  isLostEarlier && lostDay >= meta.firstDay
+    ? { lostDay: '', isLostEarlier: false }
+    : { lostDay, isLostEarlier };
+
+/**
  * 공유 링크나 북마크에 담긴 실종 조건을 적용한다.
  * 위치만 지정하고 북마크한 뒤에 다른 조건을 선택했을 수 있어, 같은 위치면 링크에 없는
  * 조건은 지금 값을 유지한다.
@@ -101,7 +110,8 @@ export const applySharedSearch = (catalog, state, shared) => {
   const { candidateIds, ...conditions } = shared;
   const isSamePlace = isSamePosition(state.place, conditions.place);
   const kept = isSamePlace ? state : createInitialState();
-  const { lostDay, isLostEarlier } = conditions.lostDay ? conditions : kept;
+  const linked = toUsableLostDay(catalog, conditions);
+  const { lostDay, isLostEarlier } = linked.lostDay ? linked : kept;
   const species = conditions.species ?? kept.species;
   return withRadius(catalog, state, {
     ...conditions,
@@ -116,6 +126,7 @@ export const applySharedSearch = (catalog, state, shared) => {
 /** 다시 방문했을 때, 그사이 바뀐 공고에 맞춰 저장된 상태를 정리한다 */
 export const resumeVisit = (catalog, state) =>
   withRadius(catalog, state, {
+    ...toUsableLostDay(catalog, state),
     ...updateKnownIds(state, (ids) => pruneKnownIds(catalog, ids)),
     candidateDetails: refreshCandidateDetails(catalog, state),
   });

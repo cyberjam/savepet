@@ -358,7 +358,7 @@ test('PC 에서 Shift 를 누르고 더블 클릭하면 축소된다', async ({
 }) => {
   await map.searchPlace(CROWDED_TOWN);
   const initialWidth = await map.readSearchAreaWidth();
-  const [x, y] = await centerOf(page.locator('.lost-marker'));
+  const [x, y] = await map.findEmptyPoint();
   await page.keyboard.down('Shift');
   await page.mouse.dblclick(x, y);
   await expect

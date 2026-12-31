@@ -74,14 +74,24 @@ const describeNextStep = ({ stage, candidateCount, isFieldSearchFirst }) => {
 const COMPARE_ADVICE =
   '공고의 성별·품종은 잘못 적혔을 수 있어요. 사진에서 얼굴과 무늬부터 비교하세요.';
 
+/** 실종일을 지정하지 않았으면 데이터에 있는 기간을 모두 알린다 */
+const describePeriod = ({ firstDayText, closedFirstDayText }) =>
+  joinText(
+    `${firstDayText} 이후에 발견된 동물만 있어요.`,
+    closedFirstDayText !== firstDayText &&
+      `${closedFirstDayText} 전에 발견된 동물은 보호 중인 경우만 표시해요.`,
+    '실종일이 그 이전이면 공식 사이트에서도 조회하세요.',
+  );
+
 /** 첫 문장 아래에 이어지는 안내 문단. 해당하는 것만 순서대로 담는다 */
 export const guideNotes = (situation) => {
-  const { firstDayText, missingPeriod, collectedText } = situation;
+  const { missingPeriod, missingClosedPeriod, collectedText } = situation;
   return [
-    !situation.hasLostDay &&
-      `${firstDayText} 이후에 발견된 동물만 있어요. 실종일이 그 이전이면 공식 사이트에서 조회하세요.`,
+    !situation.hasLostDay && describePeriod(situation),
     missingPeriod &&
       `${missingPeriod}에 발견된 동물은 데이터에 없어요. 공식 사이트에서 반드시 조회하세요.`,
+    missingClosedPeriod &&
+      `${missingClosedPeriod}에 발견된 동물은 아직 보호 중인 경우만 표시해요. 이미 보호가 종료됐을 수 있으니 공식 사이트에서 조회하거나 관할 보호소에 문의하세요.`,
     situation.isStale &&
       `갱신이 지연되고 있어요. ${collectedText} 이후 공고는 공식 사이트에서 확인하세요.`,
     situation.stage === STAGE.UNANSWERED && COMPARE_ADVICE,

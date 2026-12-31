@@ -91,7 +91,7 @@ def test_sudden_decrease_is_rejected(site):
 
 
 def test_decrease_is_expected_after_the_window_is_shortened(site):
-    """WINDOW_DAYS 를 60에서 30으로 줄인 상황."""
+    """PROTECTED_WINDOW_DAYS 를 60에서 30으로 줄인 상황."""
     previous_meta = {
         "firstDay": "20261026",
         "lastDay": "20261225",
@@ -184,6 +184,7 @@ def test_oversized_site_is_rejected(site):
     os.truncate(large_file, (MAX_SITE_MB + 1) * BYTES_PER_MB)
     [problem] = find_problems(site, make_criteria())
     assert "951MB" in problem
+    assert "PROTECTED_WINDOW_DAYS 를 줄이면" in problem
 
 
 def test_all_problems_are_reported_at_once(site):

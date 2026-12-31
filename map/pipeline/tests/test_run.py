@@ -16,7 +16,13 @@ from pipeline.build_cache import BuildCache
 from pipeline.checks import CheckCriteria, SiteCheckError
 from pipeline.photos import PhotoReport
 from pipeline.public_api import KST, Snapshot
-from pipeline.sample import SampleFactory, SamplePhotos, create_snapshot
+from pipeline.sample import (
+    LONG_PROTECTED_COUNT,
+    SHOWN_COUNT,
+    SampleFactory,
+    SamplePhotos,
+    create_snapshot,
+)
 from pipeline.settings import MAP_DIRECTORY
 from pipeline.site_builder import SiteBuilder
 
@@ -26,7 +32,7 @@ SAMPLES = [
     replace(sample, photo_count=0)
     for sample in SampleFactory(COLLECTED_AT).create_all()
 ]
-SHOWN_SAMPLE_COUNT = 60
+SHOWN_SAMPLE_COUNT = SHOWN_COUNT + LONG_PROTECTED_COUNT
 
 
 class FakePhotoCache(SamplePhotos):
@@ -59,7 +65,7 @@ class FakeClient:
     def __init__(self, api_key: str) -> None:
         self.api_key = api_key
 
-    def fetch_snapshot(self, window_days: int) -> Snapshot:
+    def fetch_snapshot(self, window_days: int, protected_window_days: int) -> Snapshot:
         return create_snapshot(self.collected, self.collected_at)
 
 
@@ -100,22 +106,41 @@ def test_main_builds_the_site_and_leaves_a_record(workspace, capsys):
     assert len(read_core(workspace)["notices"]) == SHOWN_SAMPLE_COUNT
     summary = (workspace / "summary.md").read_text("utf-8")
     assert summary in capsys.readouterr().out
-    for line in ("| 표시 | 60 |", "| 검수 제외 | 2 |", "| 처리하지 못한 사진 | 3 |"):
+    for line in (
+        f"| 표시 | {SHOWN_SAMPLE_COUNT} |",
+        f"| 보호 중(WINDOW_DAYS 이전 발견) | {LONG_PROTECTED_COUNT} |",
+        "| 검수 제외 | 2 |",
+        "| 처리하지 못한 사진 | 3 |",
+    ):
         assert line in summary
     for step in ("수집", "검수", "지오코딩", "사진", "빌드", "점검"):
         assert f"| {step} |" in summary
+
+
+def test_both_collection_periods_reach_the_client(workspace, monkeypatch):
+    requested = []
+
+    def fetch_snapshot(client, window_days, protected_window_days):
+        requested.append((window_days, protected_window_days))
+        return create_snapshot(client.collected, client.collected_at)
+
+    monkeypatch.setattr(FakeClient, "fetch_snapshot", fetch_snapshot)
+    monkeypatch.setenv("WINDOW_DAYS", "20")
+    monkeypatch.setenv("PROTECTED_WINDOW_DAYS", "60")
+    run.main()
+    assert requested == [(20, 60)]
 
 
 def test_rejected_build_does_not_become_the_next_baseline(workspace, monkeypatch):
     run.main()
     monkeypatch.setattr(FakeClient, "collected", SAMPLES[: SHOWN_SAMPLE_COUNT // 2])
     for _ in range(2):
-        with pytest.raises(SiteCheckError, match="60건에서 30건으로 줄었습니다"):
+        with pytest.raises(SiteCheckError, match="68건에서 34건으로 줄었습니다"):
             run.main()
     build_cache = BuildCache(workspace / "cache" / "builds")
     assert build_cache.previous_meta()["shownCount"] == SHOWN_SAMPLE_COUNT
     summary = (workspace / "summary.md").read_text("utf-8")
-    assert summary.count("| 표시 | 30 |") == 2
+    assert summary.count("| 표시 | 34 |") == 2
 
 
 def test_checked_drop_is_published_and_becomes_the_baseline(workspace, monkeypatch):
@@ -183,7 +208,7 @@ def test_only_dogs_and_cats_are_collected(workspace, monkeypatch):
     monkeypatch.setattr(FakeClient, "collected", [rabbit, *SAMPLES[1:]])
     run.main()
     core = read_core(workspace)
-    assert core["meta"]["totalCount"] == len(SAMPLES) - 1
+    assert len(core["notices"]) == SHOWN_SAMPLE_COUNT - 1
     assert {notice["species"] for notice in core["notices"]} == {"dog", "cat"}
     data_files = list((workspace / "dist").rglob("*.*"))
     assert all(rabbit.id not in path.name for path in data_files)
