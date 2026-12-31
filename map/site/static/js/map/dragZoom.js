@@ -1,5 +1,5 @@
 /** 더블 탭한 손가락을 떼지 않고 위아래로 끌어 확대·축소하기. 한 손으로 쥔 채 엄지로 쓸 수 있다 */
-import { positionOf, SLOP_PX } from '../ui/touch.js';
+import { positionOf, TAP_SLOP_PX } from '../ui/touch.js';
 
 /** 이만큼 끌면 줌이 1 바뀐다 */
 const PX_PER_ZOOM = 110;
@@ -81,7 +81,7 @@ export class DragZoom {
     event.stopPropagation();
     const { y } = positionOf(event.touches[0]);
     if (!this.#isZooming) {
-      if (Math.abs(y - this.#start.y) < SLOP_PX) return;
+      if (Math.abs(y - this.#start.y) < TAP_SLOP_PX) return;
       this.#originY = y;
       this.#sendPinch('touchstart', this.#container, 0);
     }

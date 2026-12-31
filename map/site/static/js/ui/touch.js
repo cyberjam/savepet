@@ -6,6 +6,9 @@
  */
 export const SLOP_PX = 8;
 
+/** 손가락이 이보다 적게 움직였으면 탭으로 본다. 크롬이 click 을 보내는 기준과 같다 */
+export const TAP_SLOP_PX = 15;
+
 /** 주로 손가락으로 조작하는 기기인지 */
 export const isTouchScreen = () =>
   window.matchMedia('(pointer: coarse)').matches;
@@ -15,6 +18,10 @@ export const positionOf = ({ clientX, clientY }) => ({
   x: clientX,
   y: clientY,
 });
+
+/** 손가락이 닿은 요소. 닿아 있는 동안 지워졌으면 지금 그 자리에 있는 요소 */
+export const nodeUnder = ({ target, clientX, clientY }) =>
+  target.isConnected ? target : document.elementFromPoint(clientX, clientY);
 
 /** touchmove 는 브라우저의 스크롤을 막을 수 있어야 하므로 passive 로 등록하지 않는다 */
 const optionsOf = (type) => ({ passive: type !== 'touchmove' });

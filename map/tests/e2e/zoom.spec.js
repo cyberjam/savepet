@@ -39,18 +39,6 @@ const openTwoPinsQuickly = (map) =>
     await press(pins.at(-1), 0);
   });
 
-/** 핀이나 조건 칩이 없는 지도 위의 자리. 핀을 누르면 공고가 열린다 */
-const findEmptyPoint = (page) =>
-  page.evaluate(() => {
-    const isMap = ([x, y]) => {
-      const node = document.elementFromPoint(x, y);
-      return node.closest('#map') && !node.closest('.leaflet-marker-pane');
-    };
-    const rows = [200, 230, 260, 290, 320];
-    const columns = [60, 100, 140, 260, 300];
-    return rows.flatMap((y) => columns.map((x) => [x, y])).find(isMap);
-  });
-
 /** 주소창에 붙여 넣은 링크. 실종 위치가 생겨 전국의 지역 핀이 모두 공고 핀으로 바뀐다 */
 const openSearchLink = (page) =>
   page.evaluate(() => {
@@ -299,7 +287,7 @@ test('더블 탭한 손가락을 떼지 않고 끌면 누른 자리를 기준으
 }) => {
   await map.searchPlace(CROWDED_TOWN);
   const marker = page.locator('.lost-marker');
-  const [x, y] = await findEmptyPoint(page);
+  const [x, y] = await map.findEmptyPoint();
   const [markerX, markerY] = await centerOf(marker);
   const initialWidth = await map.readSearchAreaWidth();
   const tapAndDrag = async (distance) => {
@@ -331,7 +319,7 @@ test('안드로이드에서 두 번째 탭을 누르고 있어도 실종 위치�
   page,
 }) => {
   const title = await map.title.textContent();
-  const [x, y] = await findEmptyPoint(page);
+  const [x, y] = await map.findEmptyPoint();
   const client = await page.context().newCDPSession(page);
   const mouse = { x, y, button: 'right', clickCount: 1 };
   await page.touchscreen.tap(x, y);

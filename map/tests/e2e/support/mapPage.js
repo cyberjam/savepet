@@ -57,6 +57,19 @@ export class MapPage {
     await expect(this.title).toContainText(name);
   }
 
+  /** 핀이나 조건 칩이 없는 지도 위의 자리. 핀을 누르면 공고가 열린다 */
+  findEmptyPoint() {
+    return this.page.evaluate(() => {
+      const isMap = ([x, y]) => {
+        const node = document.elementFromPoint(x, y);
+        return node.closest('#map') && !node.closest('.leaflet-marker-pane');
+      };
+      const rows = [200, 230, 260, 290, 320];
+      const columns = [60, 100, 140, 260, 300];
+      return rows.flatMap((y) => columns.map((x) => [x, y])).find(isMap);
+    });
+  }
+
   /** 한 동네의 공고를 모두 묶은 핀. 이름이 있는 바깥 요소는 크기가 0 이라 안쪽을 쓴다 */
   clusterPin(town, count) {
     const name = `${town} 인근 ${count}마리 보기`;

@@ -1,11 +1,13 @@
 /** 지도 화면. 보이는 범위를 맞추고, 사용자가 지도를 조작하면 알린다 */
 import { mainBounds, METERS_PER_KM } from '../domain/geo.js';
 import { REGIONS } from '../domain/regionGroup.js';
+import { isIos } from '../ui/homeScreen.js';
 import { BaseMapLayer, MAX_ZOOM } from './baseMapLayer.js';
 import { DoubleTap } from './doubleTap.js';
 import { DragZoom } from './dragZoom.js';
 import { L } from './leaflet.js';
 import { listenToLongPress } from './longPress.js';
+import { LoupeBlocker } from './loupe.js';
 import { MapMotion } from './mapMotion.js';
 import { onMapThemeChange, readMapTheme } from './mapTheme.js';
 import { MapTouches } from './mapTouches.js';
@@ -104,6 +106,7 @@ export class MapView {
     this.#motion = new MapMotion(this.leaflet);
     this.#touches = new MapTouches(container);
     this.#addLayers(baseMap);
+    if (isIos()) new LoupeBlocker(container).listen();
     listenToLongPress(container);
     this.#zoomOnDoubleTap();
     this.onUserMove(() => {
