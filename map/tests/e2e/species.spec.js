@@ -1,10 +1,5 @@
 import { CROWDED_TOWN } from './support/sampleSite.js';
-import { expect, test } from './support/test.js';
-
-/** 다른 테스트와 달리 아이콘이 튀어나오는 움직임을 보여 준다 */
-const animatedTest = test.extend({
-  contextOptions: { reducedMotion: 'no-preference' },
-});
+import { animatedTest, expect, test } from './support/test.js';
 
 const speciesToggle = (page) => page.locator('#species-toggle');
 const face = (page) => speciesToggle(page).locator('.species-face');

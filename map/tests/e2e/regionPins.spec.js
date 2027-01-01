@@ -1,6 +1,6 @@
 import { centerOf, drag } from './support/touch.js';
 import { CROWDED_TOWN } from './support/sampleSite.js';
-import { expect, test } from './support/test.js';
+import { animatedTest, expect, test } from './support/test.js';
 
 const badges = (page) => page.locator('.region-pin b');
 const regionNames = (page) => page.locator('.region-name');
@@ -153,11 +153,6 @@ test('선택지를 띄운 채 휴대폰을 가로로 돌리면 선택지를 닫�
   await page.setViewportSize({ width: 839, height: 412 });
   await expect(map.lostDayChoices).toBeHidden();
   await expect(regionNames(page)).toHaveCount(9);
-});
-
-/** 다른 테스트와 달리 움직임을 보여 준다 */
-const animatedTest = test.extend({
-  contextOptions: { reducedMotion: 'no-preference' },
 });
 
 /** 화면을 연 뒤 지역 핀이 움직인 순서를 적는다 */

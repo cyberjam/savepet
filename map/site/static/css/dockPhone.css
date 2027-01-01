@@ -14,12 +14,15 @@
   /* ── 하단 바 ── 안내 한 줄과 버튼을 한 판에 담는다. 폭은 글자 수와 관계없이 같다 */
 
   .has-dock #status-panel {
+    grid-template-columns: minmax(0, 1fr) auto;
     gap: 0;
     width: var(--bar-width);
   }
 
+  /* 폭이 바뀌는 동안에도 한 줄을 차지해 안내가 옆으로 들어오지 않는다 */
   .has-dock #dock {
-    flex: none;
+    grid-column: 1 / -1;
+    justify-self: center;
     width: 100%;
     transition: width 0.22s ease-out;
   }
@@ -62,13 +65,13 @@
     padding: 8px 8px 4px 18px;
   }
 
-  .has-dock #panel-summary {
-    flex: 1 1 0;
-    min-width: 0;
-  }
-
   .has-dock #secondary-action {
     margin: 4px 8px 0 0;
+  }
+
+  /* 줄었던 판이 첫 줄까지 커진 뒤에 보여 준다. visibility 를 늦추면 그동안 제목이 초점을 받지 못한다 */
+  .has-dock :is(#panel-summary > *, #secondary-action, #update-button) {
+    transition: opacity 0s 0.14s;
   }
 
   .has-dock #secondary-action,
@@ -87,7 +90,7 @@
   /* 새 공고가 반영됐으면 지난 자료로 적은 안내 대신 새로고침을 권한다. 안내는 화면 낭독기로 계속 알린다 */
   .has-dock #update-button {
     display: flex;
-    flex: 1 0 100%;
+    grid-column: 1 / -1;
     align-items: center;
     justify-content: space-between;
     background: none;
@@ -158,6 +161,12 @@
     margin-right: 8px;
   }
 
+  .has-dock #search-form > .icon-button {
+    transition:
+      margin 0.22s ease-out,
+      opacity 0.22s ease-out;
+  }
+
   .has-dock #clear-place {
     margin-right: 0;
   }
@@ -218,23 +227,26 @@
 
   /* ── 지도를 움직이는 동안 ── 아이콘과 마리 수만 남긴다 */
 
-  .has-dock .folded :is(#panel-summary, #secondary-action, #update-button) {
+  .has-dock
+    .folded
+    :is(#panel-summary, #panel-summary > *, #secondary-action, #update-button) {
     visibility: hidden;
+    opacity: 0;
+    transition: none;
+  }
+
+  .has-dock #status-panel.folded {
+    --dock-height: 46px;
   }
 
   /* 되돌아올 때 아이콘이 옆 버튼 자리로 밀리지 않을 만큼만 줄인다 */
-  .has-dock #status-panel.folded {
-    --dock-height: 46px;
-    --side: 29px;
-  }
-
   .has-dock #status-panel.folded::before,
   .has-dock .folded #dock {
-    width: calc(100% - 2 * var(--side));
+    width: calc(100% - 58px);
   }
 
   .has-dock .folded #dock {
-    margin: 8px var(--side) 0;
+    margin-top: 8px;
   }
 
   /* 글자를 숨기므로 실종일도 다른 버튼과 폭을 맞춘다 */
@@ -269,10 +281,13 @@
     padding-right: 8px;
   }
 
+  /* 한꺼번에 없애면 되돌아올 때 검색창이 넓어지기 전에 자리를 차지해 이름이 잠깐 잘린다 */
   .has-place:not(.sheet-open):has(.folded)
     #search-form:not(:has(#search-input:focus))
-    .icon-button {
-    display: none;
+    > .icon-button {
+    margin-left: calc(-1 * var(--touch-target));
+    opacity: 0;
+    pointer-events: none;
   }
 }
 
