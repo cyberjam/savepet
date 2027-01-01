@@ -47,12 +47,9 @@
 
 /* 지도 위에서는 안내와 같은 모양으로 그 자리에 띄운다(glass.css, dockPhone.css, wideScreen.css) */
 @media (min-height: 521px) {
-  #app:not(.sheet-open) #toast {
-    color: var(--color-text);
-  }
-
   #app:not(.sheet-open) #toast button {
-    background: none;
+    background: var(--color-accent-wash);
+    box-shadow: var(--glass-accent-edge);
     color: var(--color-accent-text);
   }
 }

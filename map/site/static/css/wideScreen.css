@@ -55,7 +55,7 @@
   #search-form:has(#search-input:focus)::before {
     box-shadow:
       0 0 0 3px var(--color-focus),
-      0 6px 22px var(--color-shadow);
+      var(--glass-edge);
   }
 
   /* 48px 은 돋보기와 양쪽 여백이다 */
@@ -342,21 +342,26 @@
       height: 32px;
     }
 
-    .has-dock .dock-item[aria-expanded='true'] {
-      background: none;
-      color: var(--color-accent-text);
+    /* 선택지나 목록을 연 버튼. 왼쪽 구분선은 강조 바탕과 겹치지 않게 숨긴다 */
+    .has-dock #lost-day[aria-expanded='true'],
+    .list-open[data-list='answered'] #answered-button {
+      border-color: transparent;
+      border-radius: calc(var(--dock-height) / 2);
+      background: var(--color-accent-wash) padding-box;
+      box-shadow: var(--glass-accent-edge);
     }
 
     /* 아직 고르지 않은 필수 조건 */
     .has-dock #species-choices:not(:has([aria-pressed='true']))::after {
       content: '';
       position: absolute;
-      top: 6px;
+      top: 2px;
       left: 27px;
       width: 7px;
       height: 7px;
       border-radius: 50%;
       background: var(--color-urgent);
+      box-shadow: 0 0 0 1.5px var(--color-surface);
     }
 
     .has-dock #dock #lost-day:not(.selected)::after {
@@ -406,15 +411,11 @@
       order: 1;
     }
 
-    .list-open[data-list='answered'] #answered-button {
-      color: var(--color-accent-text);
-    }
-
     /* 공고를 여는 버튼과 헷갈리지 않게 테두리만 그린다 */
     .has-dock #primary-action.opens-guide {
       background: none;
       box-shadow: inset 0 0 0 1.5px var(--color-accent);
-      color: var(--color-accent-text);
+      color: var(--color-text);
     }
   }
 }

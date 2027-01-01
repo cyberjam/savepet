@@ -1,18 +1,32 @@
 /*
- * 지도 위에 띄우는 바와 버튼의 반투명 바탕. 색과 테두리는 tokens.css 에 있다.
+ * 지도와 사진 위에 띄우는 바와 버튼의 반투명 바탕. 색과 테두리는 tokens.css 에 있다.
  * 지도를 거의 가리는 낮은 화면과, 읽을 글이 많은 카드와 선택지는 불투명하게 둔다.
+ * 많이 흐리면 뒤가 얼룩으로만 비치므로, 지나가는 핀과 사진을 알아볼 만큼만 흐린다.
  * 흐림 값은 iOS 17 이하의 사파리가 변수를 읽지 못해 직접 적는다.
  */
 
-/* 뒤로 밝은 핀이 지나가도 읽히게 대비를 높인다 */
-#search-form,
-#status-panel,
-#zoom-controls,
-#app:not(.sheet-open) #toast {
-  --color-text-soft: var(--glass-text-soft);
-  --color-text-faint: var(--glass-text-faint);
-  --color-accent-text: var(--glass-accent-text);
-  --color-border: var(--glass-border);
+@media (min-height: 521px) {
+  #search-form,
+  #status-panel,
+  #zoom-controls,
+  #app:not(.sheet-open) #toast {
+    --color-text: var(--glass-text);
+    --color-text-soft: var(--glass-text);
+    --color-text-faint: var(--glass-text-faint);
+    --color-accent-text: var(--glass-accent-text);
+    --color-accent-wash: var(--glass-accent-wash);
+    --color-border: var(--glass-line);
+
+    color: var(--color-text);
+  }
+
+  /* 키보드 초점 테두리. 손가락으로 눌러도 보이는 검색창의 테두리는 그대로 둔다 */
+  #search-form button,
+  #status-panel button,
+  #zoom-controls button,
+  #app:not(.sheet-open) #toast button {
+    --color-focus: var(--glass-focus);
+  }
 }
 
 @media (max-width: 819px) and (min-height: 521px) {
@@ -20,11 +34,9 @@
   .has-dock #status-panel::before,
   #app:not(.sheet-open) #toast {
     background-color: var(--glass-fill);
-    box-shadow:
-      var(--glass-rim),
-      0 6px 22px var(--color-shadow);
-    -webkit-backdrop-filter: blur(22px);
-    backdrop-filter: blur(22px);
+    box-shadow: var(--glass-edge);
+    -webkit-backdrop-filter: blur(5px);
+    backdrop-filter: blur(5px);
   }
 }
 
@@ -39,10 +51,16 @@
   #zoom-controls,
   #app:not(.sheet-open) #toast {
     background: var(--glass-fill);
-    box-shadow:
-      var(--glass-rim),
-      0 6px 22px var(--color-shadow);
-    -webkit-backdrop-filter: blur(22px);
-    backdrop-filter: blur(22px);
+    box-shadow: var(--glass-edge);
+    -webkit-backdrop-filter: blur(5px);
+    backdrop-filter: blur(5px);
+  }
+
+  /* 강조색 글자는 강조 바탕 위에 두어야 뒤가 밝아도 읽힌다 */
+  .has-dock #secondary-action {
+    background-image: linear-gradient(
+      var(--color-accent-wash),
+      var(--color-accent-wash)
+    );
   }
 }

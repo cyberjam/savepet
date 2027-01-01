@@ -44,7 +44,7 @@
   /* 판의 모서리와, 안내와 버튼 사이의 구분선 */
   .has-dock #status-panel::before,
   #app.has-dock:not(.sheet-open) #toast {
-    border-radius: 24px;
+    border-radius: calc(var(--dock-height) / 2);
     background-image: linear-gradient(var(--glass-line), var(--glass-line));
     background-position: center bottom var(--dock-height);
     background-repeat: no-repeat;
@@ -75,13 +75,13 @@
   }
 
   .has-dock #secondary-action,
-  .has-dock #update-button span,
-  #app.has-dock:not(.sheet-open) #toast button {
+  .has-dock #update-button span {
     flex: none;
     min-height: 0;
     padding: 0 12px;
     border-radius: var(--radius-pill);
-    background: var(--glass-accent-wash);
+    background: var(--color-accent-wash);
+    box-shadow: var(--glass-accent-edge);
     color: var(--color-accent-text);
     font-weight: 700;
     line-height: 28px;
