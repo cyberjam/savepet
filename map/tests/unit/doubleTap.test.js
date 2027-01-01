@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { DoubleTap } from '../../site/static/js/map/doubleTap.js';
+import { DoubleTap } from '../../site/static/js/ui/doubleTap.js';
 
 /** 탭할 때마다 더블 탭으로 판단했는지 차례로 돌려준다 */
 const judge = (...taps) => {

@@ -46,14 +46,14 @@ const listMoves = ({ from, to, durationMs }, startMs) => {
  * @param {[number, number][]} options.from  손가락마다 닿는 [x, y]
  * @param {[number, number][]} options.to
  * @param {number} options.durationMs
+ * @param {number} [options.startMs]  손가락이 닿는 시각. 앞의 동작과의 간격을 정할 때 쓴다
  * @param {() => Promise<void>} [options.onTouched]  손가락이 닿은 뒤, 움직이기 전에 할 일
  * @param {(touch: (points: [number, number][]) => Promise<void>) => Promise<void>} [options.onMoved]
  *   움직인 뒤, 떼기 전에 할 일. touch 로 다른 손가락을 더 댈 수 있다
  */
 export const moveFingers = async (page, { onTouched, onMoved, ...path }) => {
-  const { from, durationMs } = path;
+  const { from, durationMs, startMs = Date.now() } = path;
   const session = await page.context().newCDPSession(page);
-  const startMs = Date.now();
   const endMs = startMs + durationMs;
   const touch = (points, timeMs = endMs) =>
     sendTouch(session, 'touchStart', { points, timeMs });
@@ -70,6 +70,12 @@ export const moveFingers = async (page, { onTouched, onMoved, ...path }) => {
   await sendTouch(session, 'touchEnd', { points: [], timeMs: endMs });
 };
 
+/** 같은 자리를 빠르게 두 번 탭한다 */
+export const tapTwice = async (page, [x, y]) => {
+  await page.touchscreen.tap(x, y);
+  await page.touchscreen.tap(x, y);
+};
+
 /** 가로로 나란히 댄 두 손가락의 간격(px)을 gaps 의 첫 값에서 끝 값으로 바꾼다 */
 export const spread = (page, { center: [x, y], gaps, durationMs }) => {
   const [from, to] = gaps.map((gap) => [
@@ -80,8 +86,8 @@ export const spread = (page, { center: [x, y], gaps, durationMs }) => {
 };
 
 /** 한 손가락으로 끈다. from 과 to 는 [x, y] */
-export const drag = (page, { from, to, durationMs = 200 }) =>
-  moveFingers(page, { from: [from], to: [to], durationMs });
+export const drag = (page, { from, to, durationMs = 200, startMs }) =>
+  moveFingers(page, { from: [from], to: [to], durationMs, startMs });
 
 /**
  * 탭한 자리를 gapMs 뒤에 다시 눌러 길게 누른다.

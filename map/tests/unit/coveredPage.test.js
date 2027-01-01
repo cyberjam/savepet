@@ -3,9 +3,6 @@ import { beforeEach, test } from 'node:test';
 
 import { blockCoveredPage } from '../../site/static/js/ui/sheet/coveredPage.js';
 
-const PHONE_WIDTH = 390;
-const PC_WIDTH = 1280;
-
 const createNode = (id, ...children) => {
   const node = {
     id,
@@ -25,13 +22,13 @@ const createPage = () => {
   const body = createNode('body', photo, createNode('details'));
   const sheet = createNode('sheet', createNode('header'), body);
   const root = createNode('app', createNode('map'), sheet, createNode('toast'));
-  const setWidth = (width, photoWidth) => {
-    root.offsetWidth = width;
-    photo.offsetWidth = photoWidth;
-    window.dispatchEvent(new Event('resize'));
-  };
-  setWidth(PHONE_WIDTH, PHONE_WIDTH);
-  return { photo, root, setWidth };
+  return { photo, root };
+};
+
+/** 창의 크기를 바꾼다. 넓은 화면에서는 사진 옆에 카드가 보인다 */
+const resize = ({ isWide }) => {
+  window.matchMedia = () => ({ matches: isWide });
+  window.dispatchEvent(new Event('resize'));
 };
 
 const listInert = (node) => [
@@ -41,6 +38,7 @@ const listInert = (node) => [
 
 beforeEach(() => {
   globalThis.window = new EventTarget();
+  resize({ isWide: false });
 });
 
 test('사진이 화면 전체를 덮는 동안 사진과 알림을 뺀 나머지를 막는다', () => {
@@ -52,20 +50,20 @@ test('사진이 화면 전체를 덮는 동안 사진과 알림을 뺀 나머지
 });
 
 test('사진 옆에 카드가 보이는 넓은 화면에서는 카드를 뺀 나머지를 막는다', () => {
-  const { photo, root, setWidth } = createPage();
+  const { photo, root } = createPage();
   const release = blockCoveredPage(photo, root);
-  setWidth(PC_WIDTH, 800);
+  resize({ isWide: true });
   assert.deepEqual(listInert(root), ['map']);
-  setWidth(PHONE_WIDTH, PHONE_WIDTH);
+  resize({ isWide: false });
   assert.deepEqual(listInert(root), ['map', 'header', 'details']);
   release();
   assert.deepEqual(listInert(root), []);
 });
 
 test('사진이 작아진 뒤에는 창의 크기가 바뀌어도 막지 않는다', () => {
-  const { photo, root, setWidth } = createPage();
+  const { photo, root } = createPage();
   const release = blockCoveredPage(photo, root);
   release();
-  setWidth(PHONE_WIDTH, PHONE_WIDTH);
+  resize({ isWide: false });
   assert.deepEqual(listInert(root), []);
 });

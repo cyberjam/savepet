@@ -3,6 +3,9 @@
 /** 알림은 사진보다 위에 나타나므로 계속 누를 수 있다 */
 const UNCOVERED_ID = 'toast';
 
+/** 크게 본 사진 옆에 카드가 보이는 화면. CSS 의 구분과 같다(sheet.css) */
+const WIDE_SCREEN = '(min-width: 820px) and (min-height: 521px)';
+
 /** root 안에서 node 의 바깥에 있는 요소. node 를 담고 있는 요소는 빠진다 */
 const listOutside = (node, root) => {
   if (node === root) return [];
@@ -24,7 +27,7 @@ export const blockCoveredPage = (photo, root) => {
   const blockWhere = (isCovered) =>
     nodes.forEach((node) => node.toggleAttribute('inert', isCovered(node)));
   const update = () => {
-    const coversCard = photo.offsetWidth === root.offsetWidth;
+    const coversCard = !window.matchMedia(WIDE_SCREEN).matches;
     blockWhere((node) => coversCard || node.parentElement === root);
   };
 

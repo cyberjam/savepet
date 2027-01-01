@@ -1,5 +1,5 @@
 /** 아래로 쓸어내린 것으로 볼지, 닫을 만큼 내렸는지 판단한다 */
-import { SLOP_PX } from '../touch.js';
+import { distanceBetween, SLOP_PX } from '../touch.js';
 
 /** 천천히 내려도 화면 높이의 이 비율을 넘으면 닫는다 */
 const CLOSE_RATIO = 0.25;
@@ -9,8 +9,7 @@ const FLICK_DISTANCE_PX = 40;
 const FLICK_PX_PER_MS = 0.4;
 
 /** 방향을 판단할 만큼 움직였는지 */
-export const hasMoved = (start, end) =>
-  Math.hypot(end.x - start.x, end.y - start.y) >= SLOP_PX;
+export const hasMoved = (start, end) => distanceBetween(start, end) >= SLOP_PX;
 
 /** 위로 스크롤하거나 옆으로 스와이프하는 것과 구분한다 */
 export const isDownward = (start, end) =>

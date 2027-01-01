@@ -1,17 +1,9 @@
 /** 사진 목록에서 두 손가락을 벌리거나 오므리는 동작. 노트북의 트랙패드도 같다 */
 import { isPageZoomed } from '../pageZoom.js';
-import { listenToTouch, positionOf } from '../touch.js';
+import { gripOf, listenToTouch, positionOf } from '../touch.js';
 
 /** 트랙패드에서 이만큼 오므리거나 벌리면 한 열을 바꾼다 */
 const WHEEL_STEP = 40;
-
-const measure = ({ touches }) => {
-  const [a, b] = [...touches].map(positionOf);
-  return {
-    distance: Math.hypot(a.x - b.x, a.y - b.y),
-    center: { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 },
-  };
-};
 
 /**
  * @param {HTMLElement} node
@@ -33,7 +25,7 @@ export const listenToPinch = (node, { onStart, onMove, onEnd }) => {
       finish();
       // 화면 전체를 확대했으면 브라우저가 화면을 옮기고 축소하게 한다
       if (event.touches.length !== 2 || isPageZoomed()) return;
-      const { distance, center } = measure(event);
+      const { distance, center } = gripOf(event.touches);
       startDistance = distance;
       onStart(center);
     },
@@ -41,7 +33,7 @@ export const listenToPinch = (node, { onStart, onMove, onEnd }) => {
       if (startDistance === null) return;
       // 화면 전체가 확대되거나 목록이 스크롤되지 않게 한다
       if (event.cancelable) event.preventDefault();
-      onMove(measure(event).distance / startDistance);
+      onMove(gripOf(event.touches).distance / startDistance);
     },
     touchend: finish,
     touchcancel: finish,

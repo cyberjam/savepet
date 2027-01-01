@@ -8,7 +8,7 @@ import {
   TOWN_WITH_LONG_PROTECTED_NOTICE,
 } from './support/sampleSite.js';
 import { expect, test } from './support/test.js';
-import { centerOf, drag } from './support/touch.js';
+import { centerOf, drag, tapTwice } from './support/touch.js';
 
 const lostDayButton = (page) => page.locator('#lost-day');
 const strip = (page) => page.locator('.day-strip');
@@ -124,9 +124,7 @@ test('달력 버튼을 두 번 탭해도 그 자리에 놓인 날짜는 선택�
   page,
 }) => {
   await lostDayButton(page).click();
-  const [x, y] = await centerOf(calendarToggle(page));
-  await page.touchscreen.tap(x, y);
-  await page.touchscreen.tap(x, y);
+  await tapTwice(page, await centerOf(calendarToggle(page)));
   await expect(calendar(page)).toBeVisible();
   await expect(lostDayButton(page)).not.toHaveClass(/selected/);
 });
@@ -139,9 +137,7 @@ test('달력에서 띠로 돌아갈 때 두 번 탭해도 선택지가 닫히지
   await map.waitForDoubleTapGuard();
   await calendarToggle(page).click();
   await map.waitForDoubleTapGuard();
-  const [x, y] = await centerOf(calendarToggle(page));
-  await page.touchscreen.tap(x, y);
-  await page.touchscreen.tap(x, y);
+  await tapTwice(page, await centerOf(calendarToggle(page)));
   await expect(strip(page)).toBeVisible();
 });
 
@@ -150,17 +146,13 @@ test('낮은 화면에서 버튼이나 날짜를 두 번 탭해도 아래에 놓
   page,
 }) => {
   await page.setViewportSize({ width: 740, height: 340 });
-  const tapTwice = async (locator) => {
-    const [x, y] = await centerOf(locator);
-    await page.touchscreen.tap(x, y);
-    await page.touchscreen.tap(x, y);
-  };
-  await tapTwice(lostDayButton(page));
+  await tapTwice(page, await centerOf(lostDayButton(page)));
   await expect(strip(page)).toBeVisible();
   await expect(lostDayButton(page)).not.toHaveClass(/selected/);
 
   await map.waitForDoubleTapGuard();
-  await tapTwice(strip(page).getByRole('button').nth(3));
+  const day = strip(page).getByRole('button').nth(3);
+  await tapTwice(page, await centerOf(day));
   await expect(lostDayButton(page)).toHaveClass(/selected/);
   await expect(map.sheet).toBeHidden();
 });

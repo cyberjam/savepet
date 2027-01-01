@@ -1,10 +1,17 @@
 import { CROWDED_TOWN } from './support/sampleSite.js';
-import { expect, test } from './support/test.js';
-import { centerOf } from './support/touch.js';
+import { animatedTest, expect, test } from './support/test.js';
+import {
+  centerOf,
+  drag,
+  moveFingers,
+  spread,
+  tapTwice,
+} from './support/touch.js';
 
 const FIRST_PHOTOS = '**/photo/*-1.webp';
 const SECOND_PHOTOS = '**/photo/*-2.webp';
 const FAILURE_MESSAGE = '사진을 불러오지 못했어요.';
+const PINCH_MS = 300;
 
 /** 찾는 내용이 있는 공고가 나올 때까지 카드를 넘긴다 */
 const findCardWith = async (map, target) => {
@@ -19,6 +26,10 @@ const findNoticeWithPhotos = async (map) => {
   await findCardWith(map, pageButton);
   return pageButton;
 };
+
+/** 사진을 크게 보고 첫 사진을 돌려준다 */
+const enlargeFirstPhoto = async (map) =>
+  (await map.enlargePhoto()).locator('img').first();
 
 /** 흐린 사진 위의 '사진 보기' 버튼 */
 const revealButtonOf = (map) =>
@@ -93,6 +104,105 @@ test('사진 보기를 두 번 탭해도 그 자리에 나타난 사진은 커�
   await expect(
     map.sheet.getByRole('button', { name: /사진 크게 보기$/ }),
   ).toBeVisible();
+});
+
+test('크게 본 사진을 더블 탭하면 그 자리가 커지고, 다시 더블 탭하면 돌아온다', async ({
+  map,
+  page,
+}) => {
+  await map.startReview();
+  const photo = await enlargeFirstPhoto(map);
+  const whole = await photo.boundingBox();
+  const at = [whole.width * 0.75, whole.height / 2];
+  await tapTwice(page, at);
+  const zoomed = await photo.boundingBox();
+  expect(zoomed.width).toBeGreaterThan(whole.width * 2);
+  // 탭한 부분이 손가락 아래에 그대로 있다
+  expect((at[0] - zoomed.x) / zoomed.width).toBeCloseTo(0.75);
+
+  await tapTwice(page, at);
+  expect(await photo.boundingBox()).toEqual(whole);
+});
+
+animatedTest('빠르게 세 번 탭해도 끝까지 커진다', async ({ map, page }) => {
+  await map.startReview();
+  const photo = await enlargeFirstPhoto(map);
+  const { width } = await photo.boundingBox();
+  const at = await centerOf(photo);
+  await tapTwice(page, at);
+  await page.touchscreen.tap(...at);
+  await expect(async () => {
+    const zoomed = await photo.boundingBox();
+    expect(zoomed.width).toBeCloseTo(width * 2.5);
+  }).toPass();
+});
+
+test('확대한 사진을 밀면 다음 사진으로 넘어가거나 닫히지 않고 움직인다', async ({
+  map,
+  page,
+}) => {
+  await map.startReview();
+  const pageButton = await findNoticeWithPhotos(map);
+  const photo = await enlargeFirstPhoto(map);
+  const [x, y] = await centerOf(photo);
+  await spread(page, { center: [x, y], gaps: [60, 180], durationMs: PINCH_MS });
+  const { x: left } = await photo.boundingBox();
+  await drag(page, { from: [x, y], to: [x - 100, y + 200] });
+  expect((await photo.boundingBox()).x).toBeCloseTo(left - 100);
+  await expect(pageButton).toBeHidden();
+
+  await tapTwice(page, [x, y]);
+  await expect(pageButton).toHaveText(/^1 \//);
+});
+
+test('크게 본 사진에서 순번 버튼을 빠르게 두 번 눌러도 확대하지 않는다', async ({
+  map,
+  page,
+}) => {
+  await map.startReview();
+  const pageButton = await findNoticeWithPhotos(map);
+  await map.enlargePhoto();
+  await tapTwice(page, await centerOf(pageButton));
+  // 확대하면 순번 버튼이 사라진다
+  await expect(pageButton).toBeVisible();
+});
+
+test('크게 본 사진도 옆으로 밀어 넘긴다', async ({ map, page }) => {
+  await map.startReview();
+  const pageButton = await findNoticeWithPhotos(map);
+  const [x, y] = await centerOf(await map.enlargePhoto());
+  await drag(page, { from: [x + 120, y], to: [x - 120, y] });
+  await expect(pageButton).toHaveText(/^2 \//);
+});
+
+test('확대한 채 휴대폰을 돌리면 다시 사진 전체가 보인다', async ({
+  map,
+  page,
+}) => {
+  await map.startReview();
+  const photo = await enlargeFirstPhoto(map);
+  await tapTwice(page, await centerOf(photo));
+  await expect(photo).not.toHaveCSS('transform', 'none');
+  const { width, height } = page.viewportSize();
+  await page.setViewportSize({ width: height, height: width });
+  await expect(photo).toHaveCSS('transform', 'none');
+});
+
+test('태블릿을 쥔 손가락이 옆의 카드에 닿아 있어도, 사진을 밀 때 확대되지 않는다', async ({
+  map,
+  page,
+}) => {
+  await page.setViewportSize({ width: 1024, height: 768 });
+  await map.startReview();
+  const photo = await enlargeFirstPhoto(map);
+  const thumb = await centerOf(map.sheetTitle);
+  const [x, y] = await centerOf(photo);
+  await moveFingers(page, {
+    from: [thumb, [x, y]],
+    to: [thumb, [x - 150, y]],
+    durationMs: PINCH_MS,
+  });
+  await expect(photo).toHaveCSS('transform', 'none');
 });
 
 test('스와이프하는 사이에 카드를 닫아도 오류가 나지 않는다', async ({

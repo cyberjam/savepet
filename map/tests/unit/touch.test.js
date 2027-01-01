@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { listenToTouch } from '../../site/static/js/ui/touch.js';
+import { gripOf, listenToTouch } from '../../site/static/js/ui/touch.js';
 
 /** 카드 안의 요소. 카드에서 지워지면 그 요소에서 시작한 이벤트가 카드까지 올라가지 않는다 */
 class TouchArea {
@@ -71,4 +71,17 @@ test('앞의 터치에서 닿은 요소까지 함께 지워져도 한 번만 전
   area.received.length = 0;
   area.send('touchmove', label, row);
   assert.deepEqual(area.received, ['touchmove']);
+});
+
+test('두 손가락의 가운데와 거리를 재고, 한 손가락이면 거리는 0 이다', () => {
+  const first = { clientX: 100, clientY: 200 };
+  const second = { clientX: 130, clientY: 240 };
+  assert.deepEqual(gripOf([first, second]), {
+    center: { x: 115, y: 220 },
+    distance: 50,
+  });
+  assert.deepEqual(gripOf([first]), {
+    center: { x: 100, y: 200 },
+    distance: 0,
+  });
 });
