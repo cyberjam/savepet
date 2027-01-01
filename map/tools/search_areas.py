@@ -54,7 +54,6 @@ def main() -> None:
 
 def build(reference: Path, output: Path) -> None:
     """지명마다 '서울 서초구.json' 처럼 파일 하나를 쓴다. 없어진 지명의 파일은 지운다."""
-    output.mkdir(exist_ok=True)
     for path in output.glob("*.json"):
         path.unlink()
     areas = merge_towns(read_towns(reference))

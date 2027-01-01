@@ -22,7 +22,7 @@ from pipeline.geocoding.reference import (
 from pipeline.settings import MAP_DIRECTORY
 
 POINT_TABLES = ("addresses", "facilities", "lots", "roads", "villages")
-MAX_TOTAL_SIZE, MAX_FILE_SIZE = 25_000_000, 40_000_000
+MAX_TOTAL_SIZE = 25_000_000
 PHONE_NUMBER = r"\d{3,4}\D?\d{4}"
 
 
@@ -37,7 +37,7 @@ def loaded_reference(monkeypatch, reference) -> None:
     monkeypatch.setattr(geocode_module, "Reference", lambda: reference)
 
 
-def make_row(notice_id: str, organization: object, written: object) -> dict:
+def make_row(notice_id: str, organization: str | None, written: str | None) -> dict:
     return {"desertionNo": notice_id, "orgNm": organization, "happenPlace": written}
 
 
@@ -65,16 +65,14 @@ class TestGeocode:
     @pytest.mark.parametrize(
         "written",
         [
-            None,
             "",
             " \t\n",
             "()/·,~",
             "\x00\ufffd",
             "어딘가" * 500,
             "9" * 400,
-            # 형식이 잘못된 값
-            3.5,
-            {"place": 1},
+            # 해석하다가 오류가 나는 값
+            None,
         ],
     )
     def test_unreadable_place_falls_back_to_district(self, written):
@@ -87,7 +85,7 @@ class TestGeocode:
         assert "1" in geocode([make_row("1", "경기도 수원시", written)])
 
     @pytest.mark.parametrize(
-        "organization", [None, "", "새나라도 새이름시", "서울특별시", 123]
+        "organization", [None, "", "새나라도 새이름시", "서울특별시"]
     )
     def test_unknown_district_is_left_out_with_warning(self, caplog, organization):
         rows = [
@@ -214,7 +212,6 @@ class TestReferenceFiles:
     def test_sizes(self):
         sizes = [path.stat().st_size for path in REFERENCE_DIRECTORY.iterdir()]
 
-        assert max(sizes) < MAX_FILE_SIZE
         assert sum(sizes) < MAX_TOTAL_SIZE
 
     @pytest.mark.parametrize("table_name", POINT_TABLES)

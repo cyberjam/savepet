@@ -37,14 +37,14 @@ export class StatusPanel {
   #startButton = document.getElementById('start-search');
 
   #drawHeadline = drawOnChange((headline) => {
-    const { title, status, count, unit, isRemaining = false } = headline;
+    const { title, status, count, isRemaining } = headline;
     this.#title.textContent = title;
     this.#status.textContent = status;
     const remaining = isRemaining && element('span', '', ' 남음');
     setChildren(
       this.#count,
       formatNumber(count),
-      element('small', '', unit, remaining),
+      element('small', '', '마리', remaining),
     );
   });
 

@@ -1,12 +1,9 @@
 /** 이보다 길게 위아래로 밀어야 접거나 펼친다 */
 const SWIPE_DISTANCE_PX = 24;
 
-/**
- * 날짜 막대를 옆으로 끄는 손가락은 위아래로도 움직이고, 두 번째 손가락은 지도를 확대하는 중일 수 있다.
- * 마우스로 끌면 click 이 이어서 온다.
- */
-const canStartSwipe = ({ isPrimary, pointerType, target }) =>
-  isPrimary && pointerType !== 'mouse' && !target.closest('input');
+/** 두 번째 손가락은 지도를 확대하는 중일 수 있다. 마우스로 끌면 click 이 이어서 온다 */
+const canStartSwipe = ({ isPrimary, pointerType }) =>
+  isPrimary && pointerType !== 'mouse';
 
 /** 지도가 멈춘 뒤 이만큼 지나면 하단 바의 이름과 안내를 다시 보여 준다 */
 const SETTLE_MS = 900;

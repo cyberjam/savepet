@@ -303,7 +303,6 @@ class PhotoCache:
         """보관 중인 사진 전체를 사이트 폴더의 face/, photo/ 로 내보낸다."""
         for folder in self._folders:
             target = output_dir / folder.name
-            shutil.rmtree(target, ignore_errors=True)
             shutil.copytree(folder, target, copy_function=link_or_copy)
 
     def _load_intact_records(self) -> dict[str, PhotoRecord]:

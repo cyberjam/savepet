@@ -105,13 +105,11 @@ dialog::backdrop {
 
 .about h2 {
   font-size: 20px;
-  font-weight: 700;
 }
 
 .about h3 {
   margin: 0 0 2px;
   font-size: var(--text-body);
-  font-weight: 700;
 }
 
 .about p {

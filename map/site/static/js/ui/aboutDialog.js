@@ -1,4 +1,4 @@
-import { button, element, externalLink, setChildren } from './dom.js';
+import { element, externalLink, iconButton, setChildren } from './dom.js';
 import { isHomeScreenApp, isInAppBrowser, isIos } from './homeScreen.js';
 import { icon } from './icons.js';
 import { createAboutSections } from './panel/aboutSections.js';
@@ -23,9 +23,11 @@ const createHeader = (onClose) => {
   const heading = element('h2', '', '지도 정보');
   heading.tabIndex = -1;
   heading.autofocus = true;
-  const closeIcon = icon('close', CLOSE_ICON_SIZE);
-  const closeButton = button('icon-button', closeIcon, onClose);
-  closeButton.setAttribute('aria-label', '닫기');
+  const closeButton = iconButton(
+    '닫기',
+    icon('close', CLOSE_ICON_SIZE),
+    onClose,
+  );
   return element('div', 'about-header', heading, closeButton);
 };
 

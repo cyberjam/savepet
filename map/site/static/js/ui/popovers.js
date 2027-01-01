@@ -89,7 +89,7 @@ export class Popovers {
     this.close();
   }
 
-  /** 창을 넓혀 버튼이 사라지면 선택지는 하단 바에 펼쳐진다 */
+  /** 카드를 연 채 창을 낮추면 현황판과 함께 버튼이 사라진다 */
   #closeHidden() {
     if (this.#openToggle?.offsetWidth === 0) this.close();
   }

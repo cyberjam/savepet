@@ -9,7 +9,7 @@
 
 ## 구조
 
-서버 없이 GitHub Actions 가 공고를 수집해 정적 사이트를 만들고 GitHub Pages 에 배포합니다. 이 저장소의 `client/`, `server/` 와 코드를 공유하지 않습니다.
+서버 없이 GitHub Actions 가 공고를 수집해 정적 사이트를 만들고 GitHub Pages 에 배포합니다.
 
 ```
 .github/workflows/map.yml         테스트, 수집과 빌드, 배포
@@ -62,7 +62,6 @@ Settings > Secrets and variables > Actions > Variables 에 등록하는 선택 �
 | `CONTACT_URL` | 문의와 공고 숨김 요청을 받을 주소 | 이 저장소의 Issues |
 | `WINDOW_DAYS` | 보호 종료 공고까지 모두 수집하는 기간(일) | 30 |
 | `PROTECTED_WINDOW_DAYS` | 보호 중인 공고만 추가로 수집하는 기간(일). 용량 상한을 넘으면 줄인다 | 90 |
-| `KEEP_SCHEDULE_ALIVE` | 예약 실행 자동 유지. [주의 사항](#예약-실행이-꺼지는-경우) 확인 후 `true` | 사용하지 않음 |
 
 ## 로컬 실행
 
@@ -189,11 +188,6 @@ python -m pipeline.rules '주민이 임시보호중. 순함' '예시리 12'
 ### 예약 실행이 꺼지는 경우
 
 공개 저장소에 60일 동안 커밋 같은 활동이 없으면 GitHub 가 예약 실행이 있는 `map` 을 끄며, 자동 갱신이 모두 중단됩니다. 꺼지기 전에 안내 메일을 받으면 Actions 탭 > map 에서 Continue running workflow 를 누릅니다. 이미 꺼졌으면 Enable workflow 를 누르고 Run workflow 로 실행합니다.
-
-`KEEP_SCHEDULE_ALIVE` 를 `true` 로 등록하면 실행할 때마다 활성화 API 를 자동으로 호출합니다. 다음 두 가지 때문에 기본으로 켜지 않았습니다.
-
-- GitHub 문서에는 이 호출이 60일 계산을 되돌린다는 내용이 없습니다.
-- 같은 기능의 공개 도구 `gautamkrishnar/keepalive-workflow` 를 GitHub 가 약관 위반으로 차단했습니다.
 
 ## 코드 원칙
 

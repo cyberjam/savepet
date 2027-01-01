@@ -107,7 +107,7 @@ test('사진을 그대로 보여 주지 않으면 이유를 적는다', () => {
 test('사진의 표시는 응답, 신규, 종료 임박 순으로 하나만 적는다', () => {
   const markOf = (record, changes) => {
     const { notice, app } = createApp(record, { place: YEONNAM, ...changes });
-    return describeMark(notice, app.finder).label;
+    return describeMark(notice, app.finder, true).label;
   };
   const urgent = createRecord({ noticeEnd: '20261225' });
   const isUrgentFirst = markOf(urgent);

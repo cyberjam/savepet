@@ -241,20 +241,3 @@ jobs:
           until gh workflow run map-timer.yml --ref dev; do
             sleep 300
           done
-
-  keep_schedule:
-    name: 예약 실행 유지
-    # GitHub 이 60일 규칙을 자동으로 피하는 도구를 약관 위반으로 차단한 사례가 있어
-    # 저장소 소유자가 README 를 읽고 변수를 등록한 경우에만 실행한다
-    if: github.event_name != 'pull_request' && vars.KEEP_SCHEDULE_ALIVE == 'true'
-    runs-on: ubuntu-24.04
-    timeout-minutes: 5
-    permissions:
-      actions: write
-    steps:
-      - name: 이 워크플로를 다시 활성화
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          gh api --method PUT "repos/$GITHUB_REPOSITORY/actions/workflows/map.yml/enable" ||
-            echo '::warning title=예약 실행 유지 실패::Actions 탭에서 map 이 켜져 있는지 확인하세요.'

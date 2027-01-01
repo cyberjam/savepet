@@ -8,13 +8,12 @@ import pytest
 from PIL import Image
 
 from pipeline.public_api import KST
-from pipeline.settings import Settings
 from pipeline.site_builder import (
     PRELOAD_MARK,
     SITE_DIR,
-    BuildInfo,
     SiteBuilder,
     rewrite_page,
+    to_build_id,
 )
 
 
@@ -25,11 +24,9 @@ class BrokenPhotos:
         raise OSError("디스크 오류")
 
 
-def test_build_info_is_named_after_the_collection_time():
+def test_build_is_named_after_the_collection_time():
     collected_at = datetime(2026, 12, 25, 8, 36, tzinfo=KST)
-    assert BuildInfo.from_time(collected_at) == BuildInfo(
-        build_id="20261225-0836", collected_at="2026-12-25 08:36"
-    )
+    assert to_build_id(collected_at) == "20261225-0836"
 
 
 def test_output_has_the_documented_structure(workshop):
@@ -57,7 +54,6 @@ def test_build_json_tells_the_page_where_to_read(workshop):
     assert (workshop.output_dir / static_path / "js" / "main.js").exists()
     assert build == {
         "buildId": "20261225-0836",
-        "collectedAt": "2026-12-25 08:36",
         "dataPath": "day/20261225-0836",
         "goatcounterCode": "sample-code",
         "contactUrl": "https://example.com/issues",
@@ -69,8 +65,6 @@ def test_index_page_is_rewritten(workshop):
     html = (workshop.output_dir / "index.html").read_text(encoding="utf-8")
     assert f'href="{static_path}/css/style.css"' in html
     assert f'src="./{static_path}/js/main.js"' in html
-    assert 'href="https://example.com/service/"' in html
-    assert 'content="https://example.com/service/og.png"' in html
 
 
 def test_index_page_lists_every_module_to_preload(workshop):
@@ -98,18 +92,9 @@ def test_home_screen_icons_have_the_declared_sizes():
             assert f"{image.width}x{image.height}" == icon["sizes"]
 
 
-@pytest.mark.parametrize("site_url", ["https://a.example/b/", "https://a.example/b"])
-def test_site_url_works_with_or_without_the_last_slash(site_url):
-    html = f'<meta property="og:image" content="{Settings.site_url}og.png">'
-    rewritten = rewrite_page(html, "static-1", site_url)
-    assert rewritten == (
-        '<meta property="og:image" content="https://a.example/b/og.png">'
-    )
-
-
 def test_unrelated_words_are_not_rewritten():
     html = '<a href="ecstatic/page">non-static/page</a>'
-    assert rewrite_page(html, "static-1", "https://a.example") == html
+    assert rewrite_page(html, "static-1") == html
 
 
 def test_static_name_changes_only_with_its_content(workshop):
@@ -133,7 +118,7 @@ def test_failed_build_leaves_the_previous_output(workshop):
     workshop.build("20261224-0836")
     builder = SiteBuilder(workshop.settings, [BrokenPhotos()], workshop.site_dir)
     with pytest.raises(OSError, match="디스크 오류"):
-        builder.build({}, {}, BuildInfo("20261225-0836", "2026-12-25 08:36"))
+        builder.build({}, {}, "20261225-0836")
     assert workshop.output_names("day/*") == ["20261224-0836"]
     leftovers = {path.name for path in workshop.output_dir.parent.iterdir()}
     assert leftovers == {"site", "dist"}

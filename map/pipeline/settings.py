@@ -8,6 +8,7 @@ from typing import Self
 
 MAP_DIRECTORY = Path(__file__).resolve().parent.parent
 REPOSITORY_URL = "https://github.com/cyberjam/savepet"
+SITE_URL = "https://cyberjam.github.io/savepet/"
 
 
 def is_checked(value: str) -> bool:
@@ -22,10 +23,8 @@ OPTIONAL_VARIABLES = {
     "PROTECTED_WINDOW_DAYS": int,
     "OUTPUT_DIR": Path,
     "CACHE_DIR": Path,
-    "PHOTO_BUDGET_SECONDS": int,
     "GOATCOUNTER_CODE": str,
     "CONTACT_URL": str,
-    "SITE_URL": str,
     "ALLOW_NOTICE_DROP": is_checked,
 }
 
@@ -48,7 +47,6 @@ class Settings:
     photo_budget_seconds: int = 1500
     goatcounter_code: str = ""
     contact_url: str = f"{REPOSITORY_URL}/issues"
-    site_url: str = "https://cyberjam.github.io/savepet/"
     # 공고가 크게 줄어도 배포한다. 점검에 막혔을 때 사람이 확인하고 켠다.
     allow_notice_drop: bool = False
 

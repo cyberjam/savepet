@@ -1,7 +1,7 @@
 /** 공고 카드와 대응 방법을 보여 주는 상세 화면 */
 import { DIRECTION, ReviewSession } from '../../domain/reviewSession.js';
 import { VERDICT } from '../../domain/verdict.js';
-import { button, element, setChildren } from '../dom.js';
+import { element, iconButton, setChildren } from '../dom.js';
 import { icon } from '../icons.js';
 import {
   isPageZoomed,
@@ -44,7 +44,7 @@ const ARROW_KEY_DIRECTION = {
   ArrowRight: DIRECTION.NEXT,
 };
 /** 방향키에 고유한 동작이 있는 요소. 지도에서는 방향키로 화면을 이동한다 */
-const ARROW_KEY_USERS = 'input, select, textarea, #map';
+const ARROW_KEY_USERS = 'input, #map';
 
 /** 카드가 바뀐 직후에는 이 안의 탭을 모두 무시한다. 보지 않은 공고에 응답하는 것을 막는다 */
 const ANSWER_BUTTONS = '.sheet-footer';
@@ -55,12 +55,6 @@ const SWIPE_EXCLUDED = '.thumbs, .sheet-footer, .photo-viewer.enlarged';
 /** Alt+← 처럼 브라우저가 쓰는 단축키인지 */
 const isShortcut = ({ altKey, ctrlKey, metaKey }) =>
   altKey || ctrlKey || metaKey;
-
-const createIconButton = (label, { node, onClick }) => {
-  const iconButton = button('icon-button', node, onClick);
-  iconButton.setAttribute('aria-label', label);
-  return iconButton;
-};
 
 export class Sheet {
   #app;
@@ -139,6 +133,7 @@ export class Sheet {
     title,
     { endsWithGuide = false, onView = () => {}, ...listOptions } = {},
   ) {
+    // 대응 방법을 연 채 앞으로 가기로 조건이 바뀌면, 남아 있던 버튼이 빈 목록을 연다
     if (notices.length === 0) {
       this.openGuide();
       return;
@@ -312,7 +307,7 @@ export class Sheet {
     this.#redraw = () => this.#showGuide();
     const { mapView, state } = this.#app;
     this.#showPage(createGuide(this.#app));
-    if (state.place) mapView.focusOn(state.place, { zoom: GUIDE_ZOOM });
+    mapView.focusOn(state.place, { zoom: GUIDE_ZOOM });
   }
 
   #showEnded(noticeId) {
@@ -353,10 +348,9 @@ export class Sheet {
   }
 
   #createHeader(heading) {
-    const closeButton = createIconButton('닫기', {
-      node: icon('close', CLOSE_ICON_SIZE),
-      onClick: () => this.close(),
-    });
+    const closeButton = iconButton('닫기', icon('close', CLOSE_ICON_SIZE), () =>
+      this.close(),
+    );
     // 여러 건을 볼 때는 되돌리기를 썸네일 옆에 두어 제목이 좁아지지 않게 한다
     const isSingle = this.#session?.total === 1;
     return element(
@@ -372,10 +366,7 @@ export class Sheet {
   #createUndoButton() {
     return (
       this.#session.canUndo &&
-      createIconButton('되돌리기', {
-        node: icon('undo', UNDO_ICON_SIZE),
-        onClick: () => this.#undo(),
-      })
+      iconButton('되돌리기', icon('undo', UNDO_ICON_SIZE), () => this.#undo())
     );
   }
 
@@ -383,10 +374,9 @@ export class Sheet {
   #createShareButton() {
     const notice = this.currentNotice;
     if (!notice || this.#session.isShared) return null;
-    return createIconButton('공고 공유', {
-      node: icon('share', SHARE_ICON_SIZE),
-      onClick: () => shareNotice(this.#app, notice),
-    });
+    return iconButton('공고 공유', icon('share', SHARE_ICON_SIZE), () =>
+      shareNotice(this.#app, notice),
+    );
   }
 
   #showOnMap(notice) {
@@ -515,7 +505,7 @@ export class Sheet {
   /** 내려가는 사이에 다른 화면이 닫혔을 수 있으므로, 지금 맨 위의 화면이 아니라 내린 화면을 닫는다 */
   #closePulled(surface) {
     if (surface === this.#node) this.close();
-    else if (this.#photoViewer?.isEnlarged) this.#photoViewer.shrink();
+    else this.#photoViewer?.shrink();
   }
 
   #onKeyDown(event) {

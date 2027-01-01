@@ -115,7 +115,7 @@ const createProfile = ({ state, catalog }, notice) => {
     ),
     callReason && createCallNote(notice, callReason),
     createTraits(notice),
-    remark && element('p', 'remark', remark),
+    remark && element('p', '', remark),
     foundNote && element('p', 'note', foundNote),
   );
 };

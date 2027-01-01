@@ -15,7 +15,6 @@
 /* 짧은 토막이 선을 따라 바깥으로 움직이며 줄어든다 */
 .ray {
   opacity: 0;
-  fill: none;
   stroke: var(--color-accent);
   stroke-width: 4;
   stroke-linecap: round;
@@ -43,16 +42,11 @@
   80% {
     transform: scale(1.15);
   }
-
-  100% {
-    transform: none;
-  }
 }
 
 @keyframes ray-burst {
   0% {
     opacity: 1;
-    stroke-dashoffset: 0;
   }
 
   70% {

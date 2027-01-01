@@ -8,11 +8,9 @@ import pytest
 
 from pipeline.build_cache import BuildCache
 from pipeline.settings import Settings
-from pipeline.site_builder import PRELOAD_MARK, BuildInfo, SiteBuilder
+from pipeline.site_builder import PRELOAD_MARK, SiteBuilder
 
 INDEX_PAGE = f"""<!doctype html>
-<link rel="canonical" href="{Settings.site_url}">
-<meta property="og:image" content="{Settings.site_url}og.png">
 <link rel="stylesheet" href="static/css/style.css">
 {PRELOAD_MARK}
 <script type="module" src="./static/js/main.js"></script>
@@ -39,7 +37,6 @@ class Workshop:
             output_dir=directory / "dist",
             goatcounter_code="sample-code",
             contact_url="https://example.com/issues",
-            site_url="https://example.com/service/",
         )
         self.cache_dir = directory / "builds"
         self.cache = BuildCache(self.cache_dir)
@@ -70,7 +67,7 @@ class Workshop:
             "notices": notices,
         }
         builder = SiteBuilder(self.settings, [FakePhotos(), self.cache], self.site_dir)
-        builder.build(core, MORE, BuildInfo(build_id, "2026-12-25 08:36"))
+        builder.build(core, MORE, build_id)
         return json.loads((self.output_dir / "build.json").read_text())
 
     def build_and_save(self, build_id: str, notices: Sequence[dict] = NOTICES) -> dict:

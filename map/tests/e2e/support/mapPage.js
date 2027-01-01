@@ -9,9 +9,6 @@ import {
 /** 렌더링이 끝난 뒤부터 0.8초를 재므로, 느린 컴퓨터에서도 지나가게 여유를 둔다 */
 const DOUBLE_TAP_GUARD_MS = 1200;
 
-/** 알림을 띄운 조작에서 이어진 클릭은 무시한다(toast.js) */
-const SAME_PRESS_MS = 350;
-
 /** 지도 화면에서 사용자가 하는 동작과 확인하는 내용 */
 export class MapPage {
   constructor(page) {
@@ -280,7 +277,6 @@ export class MapPage {
 
   /** 다른 곳을 눌러 알림을 지운다. 5초 뒤에 저절로 사라진 것과 구분한다 */
   async dismissToast() {
-    await this.page.waitForTimeout(SAME_PRESS_MS);
     await this.page.locator('#map').click({ position: { x: 4, y: 200 } });
     await expect(this.toast).toBeHidden({ timeout: 1000 });
   }

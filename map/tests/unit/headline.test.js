@@ -48,14 +48,12 @@ test('처음 화면에는 표시한 동물 수와 신규 공고 수를 적는다
     title: '보호 중인 동물',
     status: '어제 신규 11마리',
     count: 12,
-    unit: '마리',
   });
   const dogsOnly = createApp({ state: { species: 'dog' } });
   assert.deepEqual(describeOverview(dogsOnly), {
     title: '보호 중인 강아지',
     status: '어제 신규 10마리',
     count: 11,
-    unit: '마리',
   });
 });
 
@@ -105,7 +103,6 @@ test('실종 위치를 지정하면 검색 범위와 확인할 공고 수를 적
     title: '연남동 반경 5km',
     status: '09:17 갱신',
     count: 12,
-    unit: '마리',
     isRemaining: false,
   });
   const { isRemaining } = describeNearby({ ...nearby, answeredCount: 1 });

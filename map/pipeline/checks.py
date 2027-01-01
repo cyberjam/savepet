@@ -67,7 +67,6 @@ class SiteOutput:
     """점검할 출력 폴더와 현재 빌드의 자료."""
 
     directory: Path
-    build: dict
     meta: dict
     notices: list[dict]
     closed: list[dict]
@@ -78,7 +77,7 @@ class SiteOutput:
         build = read_json(directory / BUILD_FILE)
         core = read_json(directory / build["dataPath"] / CORE_FILE)
         more = read_json(directory / build["dataPath"] / MORE_FILE)
-        return cls(directory, build, core["meta"], core["notices"], more["closed"])
+        return cls(directory, core["meta"], core["notices"], more["closed"])
 
     def files(self) -> list[Path]:
         """이전 빌드의 자료까지 포함한 모든 파일."""
@@ -174,7 +173,7 @@ def find_outdated_collection(
     site: SiteOutput, criteria: CheckCriteria
 ) -> Iterator[str]:
     """새로 수집하지 못하고 오래된 자료로 만든 빌드."""
-    collected_text = site.build["collectedAt"]
+    collected_text = site.meta["collectedAt"]
     collected_at = datetime.strptime(collected_text, COLLECTED_AT_FORMAT).replace(
         tzinfo=KST
     )

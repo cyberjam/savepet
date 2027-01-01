@@ -68,7 +68,6 @@ const SEX_OPTIONS = [
 
 /** 항목에 따로 적지 않은 규칙 */
 const DEFAULT_RULES = {
-  isUnknown: () => false,
   isNear: () => false,
   matchScore: SCORE.MATCH,
   isAskedFor: () => true,

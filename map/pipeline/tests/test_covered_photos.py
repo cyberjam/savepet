@@ -11,13 +11,11 @@ from pipeline.covered_photos import CoveredPhotos
 
 COVERED_ID = "900000000000001"
 VISIBLE_ID = "900000000000002"
-MISSING_ID = "900000000000003"
 # 목록에서 빠졌지만 사진은 아직 보관 중인 공고
-REMOVED_ID = "900000000000004"
+REMOVED_ID = "900000000000003"
 NOTICES = [
-    {"id": COVERED_ID, "photos": [[720, 540]], "hasGraphicPhoto": True},
-    {"id": VISIBLE_ID, "photos": [[720, 540]]},
-    {"id": MISSING_ID, "photos": [], "hasGraphicPhoto": True},
+    {"id": COVERED_ID, "hasGraphicPhoto": True},
+    {"id": VISIBLE_ID},
 ]
 
 

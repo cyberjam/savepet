@@ -57,12 +57,12 @@ export class PhotoViewer {
 
   /** 이웃한 사진으로 넘긴다 */
   turn(direction) {
-    this.#roll?.turn(direction);
+    this.#roll.turn(direction);
   }
 
   /** 그 방향으로 볼 사진이 남았는지 */
   canTurn(direction) {
-    return this.#roll?.canTurn(direction) ?? false;
+    return this.#roll.canTurn(direction);
   }
 
   #render() {

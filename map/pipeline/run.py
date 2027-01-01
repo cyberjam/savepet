@@ -29,7 +29,7 @@ from .rules import judge_all
 from .screening.result import Screening
 from .settings import Settings, SettingsError
 from .share_pages import SharePages
-from .site_builder import BuildInfo, SiteBuilder
+from .site_builder import SiteBuilder, to_build_id
 
 SUMMARY_VARIABLE = "GITHUB_STEP_SUMMARY"
 EXPECTED_ERRORS = (SettingsError, PublicDataError, SiteCheckError)
@@ -71,12 +71,9 @@ def main() -> None:
         "사진", photo_cache.sync, catalog.shown_rows, settings.photo_budget_seconds
     )
     core, more = catalog.to_core(photo_cache.sizes), catalog.to_more()
-    build_info = BuildInfo.from_time(snapshot.collected_at)
-    share_pages = SharePages(settings.site_url)
-    builder = SiteBuilder(
-        settings, [photo_cache, CoveredPhotos(), share_pages, build_cache]
-    )
-    timer.run("빌드", builder.build, core, more, build_info)
+    build_id = to_build_id(snapshot.collected_at)
+    parts = [photo_cache, CoveredPhotos(), SharePages(), build_cache]
+    timer.run("빌드", SiteBuilder(settings, parts).build, core, more, build_id)
     try:
         timer.run("점검", check_and_keep, settings, build_cache)
     finally:

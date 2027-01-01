@@ -10,7 +10,7 @@ import { joinText } from './guideText.js';
  * @property {string} label
  * @property {(app: App) => void} [onSelect]
  * @property {string} [href]
- * @property {string} [note]  링크 아래에 붙이는 안내
+ * @property {string} [note]  링크 아래에 붙이는 안내. href 와 함께 적는다
  * @property {boolean} [isPrimary]  강조색으로 표시할지
  */
 

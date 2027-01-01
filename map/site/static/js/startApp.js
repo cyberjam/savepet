@@ -95,5 +95,4 @@ export const startApp = async () => {
   app.start();
   foldMapCreditLater();
   addToHomeScreenWithAddress();
-  return app;
 };

@@ -1,6 +1,6 @@
 /** 보호소에 전화하는 데 필요한 정보와 버튼 */
 import { EVENTS } from '../../state/metrics.js';
-import { button, element, telLink } from '../dom.js';
+import { button, element, iconButton, telLink } from '../dom.js';
 import { icon } from '../icons.js';
 
 const COPY_ICON_SIZE = 20;
@@ -15,7 +15,7 @@ const FOUND_MESSAGE = '다행이에요. 분실신고 취소와 실종 글 정리
 export const createCallLink = (
   app,
   { shelter },
-  { className = '', label = '전화 걸기' } = {},
+  { className = '', label = '전화 걸기' },
 ) => {
   const link = telLink(className, label, shelter.tel);
   link.addEventListener('click', () => app.metrics.track(EVENTS.CALL));
@@ -45,7 +45,7 @@ export const createShelterCall = (app, notice) => {
     element('strong', '', tel),
   );
   const link = createNamedCallLink(app, notice, {
-    className: 'card-row shelter-call',
+    className: 'card-row',
     label,
   });
   link.prepend(icon('home'));
@@ -57,10 +57,10 @@ export const createShelterCall = (app, notice) => {
 
 /** 이름과 번호를 적고 옆에 복사 버튼을 둔 줄 */
 const createNumberRow = (app, { label, value, copyLabel }) => {
-  const copyButton = button('icon-button', icon('copy', COPY_ICON_SIZE), () =>
+  const copyIcon = icon('copy', COPY_ICON_SIZE);
+  const copyButton = iconButton(`${copyLabel} 복사`, copyIcon, () =>
     app.copy(value.textContent, `${copyLabel}를`),
   );
-  copyButton.setAttribute('aria-label', `${copyLabel} 복사`);
   return element(
     'div',
     'number-row',

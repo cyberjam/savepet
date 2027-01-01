@@ -211,7 +211,7 @@ class TestJudgeAll:
 
     def test_unreadable_date_is_tolerated(self):
         rows = [
-            make_arrival(100, "인수제", happenDt="", noticeNo=None),
+            make_arrival(100, "인수제", happenDt="", noticeNo="번호 없음"),
             make_arrival(101, "순함", happenDt="날짜 없음"),
         ]
 

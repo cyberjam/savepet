@@ -65,7 +65,6 @@ html:has(.sheet-open) {
   flex: 1;
   min-width: 0;
   font-size: var(--text-body);
-  font-weight: 700;
   text-wrap: balance;
 }
 
@@ -422,7 +421,6 @@ html:has(.sheet-open) {
   display: grid;
   gap: 12px;
   counter-reset: step;
-  list-style: none;
 }
 
 .call-box li {
@@ -556,7 +554,6 @@ html:has(.sheet-open) {
 
 .profile h3 {
   font-size: var(--text-title);
-  font-weight: 700;
   letter-spacing: -0.02em;
   line-height: 1.3;
 }
@@ -589,8 +586,6 @@ html:has(.sheet-open) {
   flex-wrap: wrap;
   gap: 6px;
   margin: 6px 0 8px;
-  padding: 0;
-  list-style: none;
 }
 
 .traits li {
@@ -642,10 +637,6 @@ html:has(.sheet-open) {
 
 .swatch-striped {
   background: repeating-linear-gradient(60deg, #b58a55 0 3px, #4a3524 3px 5px);
-}
-
-.profile .note {
-  color: var(--color-text-faint);
 }
 
 /* 아이콘을 앞에 둔 줄: 발견 장소와 보호소 */

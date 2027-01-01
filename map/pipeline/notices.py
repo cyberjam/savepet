@@ -227,7 +227,7 @@ def to_notice_record(
         "noticeEnd": row["noticeEdt"],
         "foundPlace": screening.found_place,
         "remark": screening.remark,
-        "photos": [list(size) for size in photo_sizes],
+        "photos": photo_sizes,
         **{name: True for name, is_set in flags.items() if is_set},
     }
 
@@ -293,11 +293,7 @@ def _looks_older_than_newborn(row: NoticeRow) -> bool:
 
 
 def _is_breed_name(name: str) -> bool:
-    return (
-        name != UNKNOWN_BREED
-        and HANGUL.search(name) is not None
-        and MOTHER_DESCRIPTION.match(name) is None
-    )
+    return HANGUL.search(name) is not None and MOTHER_DESCRIPTION.match(name) is None
 
 
 def _common_fields(notice: PlacedNotice) -> dict:

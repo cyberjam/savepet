@@ -1,9 +1,6 @@
 /* 현황판: 공고 현황, 실종 조건 입력 */
 
 #status-panel {
-  /* 검색창 아래로 조건 칩과 지도가 보이게 남기는 높이. 넘치는 내용은 현황판 안에서 스크롤한다 */
-  --space-above: 144px;
-
   position: absolute;
   z-index: var(--layer-panel);
   right: var(--edge-right);
@@ -12,9 +9,9 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 8px;
+  /* 검색창 바로 아래까지 쓴다. 넘치는 내용은 현황판 안에서 스크롤한다 */
   max-height: calc(
-    100% - var(--edge-top) - var(--search-height) - 8px - var(--space-above) -
-      var(--edge-bottom)
+    100% - var(--edge-top) - var(--search-height) - 8px - var(--edge-bottom)
   );
   padding: 0 12px;
   overflow-y: auto;
@@ -76,7 +73,6 @@
 
 #panel-title {
   font-size: var(--text-heading);
-  font-weight: 700;
   line-height: 1.3;
 }
 
@@ -223,7 +219,6 @@
 }
 
 .lost-day {
-  position: relative;
   display: flex;
   flex: 1;
   align-items: center;
@@ -317,13 +312,6 @@
   /* '이어서 확인 (10 / 18)'은 두 줄로 적어 지역과 반경이 잘리지 않게 한다 */
   .folded #primary-action {
     max-width: 118px;
-  }
-}
-
-/* 낮은 화면에서는 검색창 바로 아래까지 쓴다. 폭이 좁으면 현황판을 접었을 때만 조건 칩이 보인다(search.css) */
-@media (max-height: 520px) {
-  #status-panel {
-    --space-above: 0px;
   }
 }
 

@@ -34,7 +34,7 @@ class Rule:
     reason: str
     pattern: re.Pattern[str]
     catches: tuple[str, ...]
-    ignores: tuple[str, ...] = ()
+    ignores: tuple[str, ...]
 
     def matches(self, text: str) -> bool:
         return self.pattern.search(text) is not None

@@ -7,12 +7,10 @@ import shutil
 import tempfile
 from collections.abc import Iterator, Sequence
 from contextlib import contextmanager
-from dataclasses import dataclass
 from datetime import datetime
 from pathlib import Path
-from typing import Protocol, Self
+from typing import Protocol
 
-from .notices import COLLECTED_AT_FORMAT
 from .public_api import KST
 from .settings import MAP_DIRECTORY, Settings
 
@@ -34,8 +32,6 @@ MODULE_FILES = "js/**/*.js"
 PRELOAD_MARK = (
     "<!-- 화면 코드 미리 받기 목록: 빌드할 때 채운다(pipeline/site_builder.py) -->"
 )
-# index.html 과 404.html 에 적혀 있는 주소
-WRITTEN_SITE_URL = Settings.site_url
 
 
 class OutputPart(Protocol):
@@ -45,20 +41,9 @@ class OutputPart(Protocol):
         """만드는 중인 출력 폴더에 자기 몫을 반영한다."""
 
 
-@dataclass(frozen=True)
-class BuildInfo:
-    """빌드 하나의 이름과 수집 시각."""
-
-    build_id: str
-    collected_at: str
-
-    @classmethod
-    def from_time(cls, collected_at: datetime) -> Self:
-        """수집 시각으로 빌드 이름을 정한다."""
-        return cls(
-            build_id=collected_at.strftime(BUILD_ID_FORMAT),
-            collected_at=collected_at.strftime(COLLECTED_AT_FORMAT),
-        )
+def to_build_id(collected_at: datetime) -> str:
+    """수집 시각으로 정한 빌드 이름. '20261225-0836'"""
+    return collected_at.strftime(BUILD_ID_FORMAT)
 
 
 def read_build_time(build_id: str) -> datetime:
@@ -80,17 +65,16 @@ class SiteBuilder:
         self._parts = parts
         self._site_dir = site_dir
 
-    def build(self, core: dict, more: dict, build_info: BuildInfo) -> None:
+    def build(self, core: dict, more: dict, build_id: str) -> None:
         """출력 폴더를 새로 만들고, 모두 준비되면 한 번에 교체한다."""
-        data_path = f"{DAY_DIR}/{build_info.build_id}"
+        data_path = f"{DAY_DIR}/{build_id}"
         with _replace_when_ready(self._settings.output_dir) as new_dir:
             static_path = self._add_static(new_dir)
             self._add_pages(new_dir, static_path)
             write_json(new_dir / data_path / CORE_FILE, core)
             write_json(new_dir / data_path / MORE_FILE, more)
             build = {
-                "buildId": build_info.build_id,
-                "collectedAt": build_info.collected_at,
+                "buildId": build_id,
                 "dataPath": data_path,
                 "staticPath": static_path,
                 "goatcounterCode": self._settings.goatcounter_code,
@@ -111,7 +95,7 @@ class SiteBuilder:
         return static_path
 
     def _add_pages(self, new_dir: Path, static_path: str) -> None:
-        """site_dir 바로 아래의 파일을 복사하고 페이지에 적힌 주소를 바꾼다."""
+        """site_dir 바로 아래의 파일을 복사하고 페이지가 이번 버전의 static/ 을 쓰게 한다."""
         for path in self._site_dir.iterdir():
             if path.is_file() and not path.match(HIDDEN_FILES):
                 shutil.copy2(path, new_dir)
@@ -119,8 +103,7 @@ class SiteBuilder:
             html = add_module_preloads(
                 path.read_text(encoding="utf-8"), self._site_dir / STATIC_DIR
             )
-            page = rewrite_page(html, static_path, self._settings.site_url)
-            path.write_text(page, encoding="utf-8")
+            path.write_text(rewrite_page(html, static_path), encoding="utf-8")
 
 
 def add_module_preloads(html: str, static_dir: Path) -> str:
@@ -138,10 +121,9 @@ def add_module_preloads(html: str, static_dir: Path) -> str:
     return html.replace(PRELOAD_MARK, "\n    ".join(links))
 
 
-def rewrite_page(html: str, static_path: str, site_url: str) -> str:
-    """static/ 참조를 이번 버전 폴더로, 적혀 있는 사이트 주소를 배포 주소로 바꾼다."""
-    versioned = STATIC_REFERENCE.sub(f"{static_path}/", html)
-    return versioned.replace(WRITTEN_SITE_URL, f"{site_url.rstrip('/')}/")
+def rewrite_page(html: str, static_path: str) -> str:
+    """static/ 참조를 이번 버전 폴더로 바꾼다."""
+    return STATIC_REFERENCE.sub(f"{static_path}/", html)
 
 
 def hash_directory(directory: Path) -> str:
