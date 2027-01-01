@@ -27,7 +27,7 @@
 ## 이용 방법
 
 <p align="center">
-  <b>실종 위치 검색 → 공고 사진 확인 → 보호소 전화</b>
+  <b>위치 검색 → 사진 확인 → 보호소 전화</b>
 </p>
 
 <p align="center">
@@ -49,11 +49,11 @@
 
 <table>
   <tr><td nowrap>공고 기간</td><td>보통 10~12일<br>이후 입양될 수 있음</td></tr>
-  <tr><td nowrap>갱신 주기</td><td>매일 07~21시, 약 2시간마다</td></tr>
-  <tr><td nowrap>새 공고 알림</td><td>미지원</td></tr>
+  <tr><td nowrap>갱신 주기</td><td>매일 07~21시<br>약 2시간마다</td></tr>
+  <tr><td nowrap>공고 알림</td><td>미지원</td></tr>
   <tr><td nowrap>공고 원문</td><td><a href="https://www.animal.go.kr">국가동물보호정보시스템</a></td></tr>
-  <tr><td nowrap>공식 여부</td><td>비공식 (정부·보호소와 무관)</td></tr>
-  <tr><td nowrap>문의</td><td><a href="https://github.com/cyberjam/savepet/issues">GitHub 이슈</a> (공개 게시판)</td></tr>
+  <tr><td nowrap>공식 여부</td><td>비공식<br>정부·보호소와 무관</td></tr>
+  <tr><td nowrap>문의</td><td><a href="https://github.com/cyberjam/savepet/issues">GitHub 이슈</a><br>공개 게시판</td></tr>
 </table>
 
 ## 개발 문서
@@ -62,8 +62,10 @@
 
 ## 2022년 첫 버전
 
-- 저장소: [save-pet/service](https://github.com/save-pet/service)
-- 팀원: [황채림](https://github.com/cofla159), [김재민](https://github.com/cyberjam), [김소리](https://github.com/sori-sodong), [임연주](https://github.com/yeondooo), [이진서](https://github.com/zinseo964)
+<table>
+  <tr><td nowrap>저장소</td><td><a href="https://github.com/save-pet/service">save-pet/service</a></td></tr>
+  <tr><td nowrap>팀원</td><td><a href="https://github.com/cofla159">황채림</a>, <a href="https://github.com/cyberjam">김재민</a>, <a href="https://github.com/sori-sodong">김소리</a><br><a href="https://github.com/yeondooo">임연주</a>, <a href="https://github.com/zinseo964">이진서</a></td></tr>
+</table>
 
 ---
 
