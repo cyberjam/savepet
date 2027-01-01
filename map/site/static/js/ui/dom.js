@@ -53,11 +53,17 @@ export const restartAnimation = (node, className) => {
   node.classList.add(className);
 };
 
-/** 입력칸에 적힌 글자의 폭(px). 입력칸이 글자보다 넓으면 알 수 없어 잠시 접어서 잰다 */
-export const measureContentWidth = (input) => {
-  input.style.setProperty('flex', '0 0 0');
+/**
+ * 입력칸에 이 글자를 적었을 때의 폭(px). 입력칸이 글자보다 넓으면 알 수 없어 잠시 접어서 잰다.
+ * scrollWidth 에 안쪽 여백을 넣는 브라우저(사파리)가 있어 여백도 없애고 잰다
+ */
+export const measureTextWidth = (input, text) => {
+  const { value } = input;
+  Object.assign(input, { value: text });
+  Object.assign(input.style, { flex: '0 0 0', padding: '0' });
   const width = input.scrollWidth;
-  input.style.removeProperty('flex');
+  Object.assign(input.style, { flex: '', padding: '' });
+  Object.assign(input, { value });
   return width;
 };
 
