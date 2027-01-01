@@ -2,7 +2,13 @@
 import { pretendIos } from './support/pretendIos.js';
 import { CROWDED_TOWN } from './support/sampleSite.js';
 import { expect, test } from './support/test.js';
-import { centerOf, moveFingers, tapAndHold } from './support/touch.js';
+import {
+  centerOf,
+  drag,
+  moveFingers,
+  tapAndHold,
+  tapTwice,
+} from './support/touch.js';
 
 const DRAG_MS = 200;
 /** 확대와 이동이 모두 끝나는 시간 */
@@ -28,11 +34,6 @@ const listPrevented = (presses) =>
   presses.evaluate((events) =>
     events.map(({ defaultPrevented }) => defaultPrevented),
   );
-
-const tapTwice = async (page, [x, y]) => {
-  await page.touchscreen.tap(x, y);
-  await page.touchscreen.tap(x, y);
-};
 
 /** 탭한 자리에서 shift 만큼 옆을 이어서 누르고, 손을 떼지 않은 채 끈다 */
 const tapAndDrag = async (page, [x, y], { shift = 0, by: [dx, dy] }) => {
@@ -81,6 +82,34 @@ test('핀을 두 번 탭해도 두 번째 탭의 돋보기를 막는다', async 
   const presses = await collectEvents(page, 'touchstart');
   await tapTwice(page, await centerOf(await findCrowdedPin(map)));
   expect(await listPrevented(presses)).toEqual(ONLY_SECOND);
+});
+
+test('크게 본 사진을 더블 탭하면 두 번째 탭의 돋보기를 막고 확대한다', async ({
+  map,
+  page,
+}) => {
+  await map.startReview();
+  const photo = (await map.enlargePhoto()).locator('img').first();
+  const { width, height } = await photo.boundingBox();
+  const presses = await collectEvents(page, 'touchstart');
+  await tapTwice(page, [width / 4, height / 4]);
+  expect((await photo.boundingBox()).width).toBeGreaterThan(width * 2);
+  expect(await listPrevented(presses)).toEqual(ONLY_SECOND);
+});
+
+test('사진을 넘긴 직후 되돌려 밀 수 있게, 길게 민 다음의 누르기는 막지 않는다', async ({
+  map,
+  page,
+}) => {
+  await map.startReview();
+  const [x, y] = await centerOf(await map.enlargePhoto());
+  const [left, right] = [x - 100, x + 100].map((edgeX) => [edgeX, y]);
+  const presses = await collectEvents(page, 'touchstart');
+  const startMs = Date.now();
+  await drag(page, { from: right, to: left, durationMs: 200, startMs });
+  // 손을 떼고 0.1초 뒤에 다시 민다
+  await drag(page, { from: left, to: right, startMs: startMs + 300 });
+  expect(await listPrevented(presses)).toEqual([false, false]);
 });
 
 test('지도를 탭한 직후 바로 옆의 핀을 탭하면 핀이 눌린다', async ({

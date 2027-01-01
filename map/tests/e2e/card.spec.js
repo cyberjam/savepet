@@ -46,6 +46,14 @@ const zoomPage = async (page) => {
   return center;
 };
 
+/** 화면 전체를 확대한 동안의 터치 위치. 보이는 부분의 왼쪽 위에서 잰다 */
+const visibleCenterOf = (locator) =>
+  locator.evaluate((node) => {
+    const { left, top, width, height } = node.getBoundingClientRect();
+    const { offsetLeft, offsetTop } = window.visualViewport;
+    return [left + width / 2 - offsetLeft, top + height / 2 - offsetTop];
+  });
+
 const answerButton = (map, label) =>
   map.sheet.getByRole('button', { name: label, exact: true });
 
@@ -76,7 +84,7 @@ test('사진을 두 번 탭해도 크게 본 사진이 바로 닫히지 않는�
   await map.startReview();
   await tapTwice(page, page.locator('.photo-viewer'));
   await expect(
-    map.sheet.getByRole('button', { name: '사진 닫기' }).first(),
+    map.sheet.getByRole('button', { name: '사진 닫기' }),
   ).toBeVisible();
 });
 
@@ -180,6 +188,26 @@ test('두 손가락으로 확대한 동안에는 스와이프해도 공고가 �
   const [x, y] = await zoomPage(page);
   await drag(page, { from: [x + 60, y], to: [x - 60, y] });
   await expect(map.sheetTitle).toContainText('2 /');
+});
+
+test('화면 전체를 확대한 채 사진을 눌러도 크게 보이고, 보이는 부분에 있는 버튼으로 닫는다', async ({
+  map,
+  page,
+}) => {
+  await map.startReview();
+  await zoomPage(page);
+  await page.touchscreen.tap(
+    ...(await visibleCenterOf(page.locator('.photo-viewer'))),
+  );
+  const closeButton = map.sheet.getByRole('button', { name: '사진 닫기' });
+  await expect(closeButton).toBeVisible();
+
+  const [x, y] = await visibleCenterOf(closeButton);
+  const { width } = await readVisiblePage(page);
+  expect(x).toBeGreaterThan(width / 2);
+  expect(x).toBeLessThan(width);
+  await page.touchscreen.tap(x, y);
+  await expect(closeButton).toBeHidden();
 });
 
 test('사진을 확대한 채 카드를 닫아도 지도에서 오므려 화면을 되돌릴 수 있다', async ({

@@ -1,4 +1,5 @@
 /** 사진 목록의 열 수. 두 손가락을 벌리면 줄고 오므리면 는다 */
+import { clamp } from '../clamp.js';
 
 export const DEFAULT_COLUMNS = 3;
 const MIN_COLUMNS = 1;
@@ -10,8 +11,6 @@ const OVERSTRETCH = 0.12;
 
 /** 손가락을 대기만 했는데 열이 늘지 않게 두는 여유 */
 const COLUMN_SLACK = 0.08;
-
-const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
 
 export const clampColumns = (columns) =>
   clamp(columns, MIN_COLUMNS, MAX_COLUMNS);

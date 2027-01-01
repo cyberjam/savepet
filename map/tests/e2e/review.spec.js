@@ -62,12 +62,15 @@ test('사진을 크게 보고 닫을 수 있다', async ({ map, page }) => {
   const photo = map.sheet.getByRole('button', { name: /사진 크게 보기$/ });
   await expect(photo.first()).toBeVisible();
   await photo.first().click();
-  await expect(
-    map.sheet.getByRole('button', { name: '사진 닫기' }).first(),
-  ).toBeVisible();
+  const closeButton = map.sheet.getByRole('button', { name: '사진 닫기' });
+  await expect(closeButton).toBeFocused();
+  await closeButton.click();
+  await expect(photo.first()).toBeFocused();
 
+  await page.keyboard.press('Enter');
+  await expect(closeButton).toBeFocused();
   await page.keyboard.press('Escape');
-  await expect(photo.first()).toBeVisible();
+  await expect(photo.first()).toBeFocused();
   await expect(map.sheet).toBeVisible();
 });
 
@@ -113,6 +116,12 @@ test('크게 본 사진에서 뒤로 가면 사진만 닫고, 한 번 더 가면
   await page.goBack();
   await expect(enlarge.first()).toBeVisible();
   await expect(map.sheet).toBeVisible();
+
+  // 닫은 직후에 같은 자리를 눌러도 다시 커진다
+  await enlarge.first().click();
+  await expect(enlarge).toHaveCount(0);
+  await page.goBack();
+  await expect(enlarge.first()).toBeVisible();
   await page.goBack();
   await expect(map.sheet).toBeHidden();
   await expect(map.title).toContainText(CROWDED_TOWN);

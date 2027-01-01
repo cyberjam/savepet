@@ -3,13 +3,16 @@
  * WebKit 은 2026년 11월에 고쳤다. 고친 iOS 가 널리 쓰이면 이 파일을 지운다.
  * https://bugs.webkit.org/show_bug.cgi?id=296492
  */
-import { nodeUnder, positionOf, TAP_SLOP_PX } from '../ui/touch.js';
+import {
+  distanceBetween,
+  nodeUnder,
+  positionOf,
+  TAP_SLOP_PX,
+} from './touch.js';
 
 /** 손을 뗀 뒤 이보다 빨리, 이보다 가까운 곳을 누르면 iOS 는 이어진 탭으로 본다 */
 const MAX_GAP_MS = 350;
 const MAX_DISTANCE_PX = 45;
-
-const distanceBetween = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 
 /** 브라우저의 click 처럼 한 번 누른 것(detail)으로, 손을 뗀 시각에 보낸다 */
 const sendClick = (touch, timeStamp) => {
@@ -24,15 +27,24 @@ const sendClick = (touch, timeStamp) => {
 export class LoupeBlocker {
   #node;
 
-  /** 마지막으로 손을 뗀 위치와 시각 */
+  #isActive;
+
+  /** 마지막으로 손을 뗀 위치와 시각. 길게 밀었으면 null */
   #release = null;
 
-  /** 기본 동작을 막은 누르기의 위치. 막지 않았으면 null */
-  #press = null;
+  /** 누르기 시작한 위치 */
+  #start = null;
 
-  /** @param {HTMLElement} node  이어서 누른 채 밀면 스크롤되지 않으므로, 지도처럼 스크롤이 없는 요소 */
-  constructor(node) {
+  /** 기본 동작을 막은 누르기인지 */
+  #isPrevented = false;
+
+  /**
+   * @param {HTMLElement} node
+   * @param {() => boolean} [isActive]  지금 막을지. 막는 동안에는 이어서 누른 채 밀어도 스크롤되지 않는다
+   */
+  constructor(node, isActive = () => true) {
     this.#node = node;
+    this.#isActive = isActive;
   }
 
   listen() {
@@ -46,11 +58,13 @@ export class LoupeBlocker {
 
   #onTouchStart(event) {
     if (this.#isRepeated(event)) event.preventDefault();
-    this.#press = event.defaultPrevented ? positionOf(event.touches[0]) : null;
+    this.#start = positionOf(event.touches[0]);
+    this.#isPrevented = event.defaultPrevented;
   }
 
   #isRepeated({ touches, timeStamp }) {
     if (this.#release === null || touches.length > 1) return false;
+    if (!this.#isActive()) return false;
     const { position, time } = this.#release;
     return (
       timeStamp - time <= MAX_GAP_MS &&
@@ -59,14 +73,17 @@ export class LoupeBlocker {
   }
 
   #onTouchEnd(event) {
+    // 화면 전체를 확대한 동안에는 touchstart 를 받지 못한다(keepZoomedTouchFromMap)
+    if (this.#start === null) return;
     const { timeStamp: time } = event;
     const [touch] = event.changedTouches;
     const position = positionOf(touch);
-    const isTap =
-      this.#press !== null &&
-      distanceBetween(this.#press, position) < TAP_SLOP_PX;
-    this.#press = null;
-    this.#release = { position, time };
+    const movedDistance = distanceBetween(this.#start, position);
+    const isTap = this.#isPrevented && movedDistance < TAP_SLOP_PX;
+    this.#isPrevented = false;
+    // 길게 민 것은 탭이 아니다. 사진을 옆으로 넘기고 바로 되돌려 밀 수 있게 한다
+    const isSwipe = movedDistance > MAX_DISTANCE_PX;
+    this.#release = isSwipe ? null : { position, time };
     if (!isTap) return;
     // 길게 누르기(longPress.js)가 click 을 막았는지는 이벤트가 모두 전달된 뒤에 알 수 있다
     setTimeout(() => {
@@ -75,6 +92,6 @@ export class LoupeBlocker {
   }
 
   #onTouchCancel() {
-    this.#press = null;
+    this.#isPrevented = false;
   }
 }

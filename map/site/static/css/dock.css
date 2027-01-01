@@ -33,14 +33,8 @@
 
   /* ── 안내와 하단 바 ── 둘 사이와 옆의 빈 자리는 지도로 이어진다. 휴대폰에서는 한 판으로 막는다(dockPhone.css) */
 
-  .has-dock:not(.sheet-open) #status-panel {
-    display: flex;
-  }
-
   .has-dock #status-panel {
-    flex-wrap: wrap;
     align-items: center;
-    justify-content: center;
     max-height: none;
     margin-inline: auto;
     padding: 0;

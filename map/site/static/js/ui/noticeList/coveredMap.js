@@ -9,9 +9,13 @@ const MAP_SHOWN_CLASSES = ['sheet-open', 'searching'];
  */
 export const blockCoveredMap = (list, root) => {
   const map = document.getElementById('map');
+  let wasCovered = false;
   const update = () => {
     const isShown = MAP_SHOWN_CLASSES.some((it) => root.classList.contains(it));
     const isCovered = !isShown && list.offsetWidth === root.offsetWidth;
+    // 크게 본 사진이 막아 둔 지도(coveredPage.js)를 풀지 않는다
+    if (isCovered === wasCovered) return;
+    wasCovered = isCovered;
     map.toggleAttribute('inert', isCovered);
   };
   new MutationObserver(update).observe(root, { attributeFilter: ['class'] });

@@ -1,7 +1,7 @@
 import { addDays, today } from '../../site/static/js/domain/dates.js';
 import { editResponse } from './support/editResponse.js';
 import { CROWDED_TOWN, TOWN_WITH_CLOSED_NOTICE } from './support/sampleSite.js';
-import { expect, test } from './support/test.js';
+import { animatedTest, expect, test } from './support/test.js';
 import { moveFingers } from './support/touch.js';
 
 test('실종 위치를 지정하면 하단 바에서 조건을 고르고, 다른 곳을 누르면 선택지가 닫힌다', async ({
@@ -122,6 +122,45 @@ test('지도를 움직이는 동안 검색창은 실종 위치의 이름이 잘�
   expect(long.hiddenPx).toBe(0);
   expect(long.width).toBeGreaterThan(short.width);
 });
+
+/** 접은 하단 바와 검색창이 되돌아오는 과정을 처음부터 끝까지 다섯 번 멈춰 잰다 */
+const measureWhileUnfolding = (page) =>
+  page.evaluate(() => {
+    const find = (id) => document.getElementById(id);
+    const startTransitions = (isFolded) => {
+      find('status-panel').classList.toggle('folded', isFolded);
+      return document.getAnimations().filter((it) => it.transitionProperty);
+    };
+    const measure = () => ({
+      dockWidth: find('dock').offsetWidth,
+      panelHeight: find('status-panel').offsetHeight,
+      summaryWidth: find('panel-summary').offsetWidth,
+      hiddenNamePx:
+        find('search-input').scrollWidth - find('search-input').clientWidth,
+    });
+    startTransitions(true).forEach((transition) => transition.finish());
+    const transitions = startTransitions(false);
+    return [0, 0.25, 0.5, 0.75, 1].map((progress) => {
+      transitions.forEach((transition) => {
+        transition.pause();
+        const { endTime } = transition.effect.getComputedTiming();
+        Object.assign(transition, { currentTime: endTime * progress });
+      });
+      return measure();
+    });
+  });
+
+animatedTest(
+  '하단 바와 검색창이 되돌아오는 동안에도 안내와 실종 위치의 이름이 잘리지 않는다',
+  async ({ map, page }) => {
+    await map.searchPlace(CROWDED_TOWN);
+    const steps = await measureWhileUnfolding(page);
+    const { dockWidth, ...last } = steps.at(-1);
+    expect(steps[0].dockWidth).toBeLessThan(dockWidth);
+    expect(last.hiddenNamePx).toBe(0);
+    steps.forEach((step) => expect(step).toMatchObject(last));
+  },
+);
 
 test('저장한 공고는 실종 조건을 바꿔도 다시 볼 수 있다', async ({
   map,

@@ -52,6 +52,38 @@ test('카드를 열면 하단 바와 검색창이 남은 지도의 가운데로 
   expect(dock.x + dock.width).toBeLessThan(sheet.x);
 });
 
+test('크게 본 사진은 마우스로 한 번 눌러 닫는다', async ({ map }) => {
+  await map.searchPlace(CROWDED_TOWN);
+  await map.startReview();
+  const photo = map.sheet.getByRole('button', { name: /사진 크게 보기$/ });
+  await photo.first().click();
+  const viewer = map.sheet.locator('.photo-viewer.enlarged');
+  await viewer.click();
+  await expect(viewer).toHaveCount(0);
+});
+
+test('화면 전체를 확대한 채 연 사진은 원래 배율로 돌아오면 카드 옆에 놓인다', async ({
+  map,
+  page,
+}) => {
+  await map.searchPlace(CROWDED_TOWN);
+  await map.startReview();
+  const session = await page.context().newCDPSession(page);
+  const zoomPage = (pageScaleFactor) =>
+    session.send('Emulation.setPageScaleFactor', { pageScaleFactor });
+  await zoomPage(2);
+  const photo = map.sheet.getByRole('button', { name: /사진 크게 보기$/ });
+  await photo.first().press('Enter');
+  const viewer = map.sheet.locator('.photo-viewer.enlarged');
+  await expect(viewer).toHaveAttribute('style', /width/);
+  await zoomPage(1);
+  await expect(viewer).not.toHaveAttribute('style');
+  const { x, width } = await viewer.boundingBox();
+  expect(x + width).toBeLessThan((await map.sheet.boundingBox()).x);
+  // 사진 뒤의 지도를 누르면 카드가 닫힌다
+  await expect(page.locator('#map')).toHaveAttribute('inert');
+});
+
 test('검색 결과를 검색창 바로 아래에 맞춘다', async ({ map, page }) => {
   await map.waitUntilReady();
   await page.locator('#search-input').fill(CROWDED_TOWN);

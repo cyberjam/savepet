@@ -76,7 +76,10 @@ export class NoticeList {
     this.#node.append(this.#scroller);
     this.#cancelPull = listenToPullDown(this.#node, {
       findSurface: () => this.#findPullSurface(),
-      onClose: () => this.close(),
+      onClose: () => {
+        this.close();
+        app.doubleTapGuard.stop();
+      },
     });
     blockCoveredMap(this.#node, this.#root);
     window.addEventListener('keydown', (event) => this.#onKeyDown(event));

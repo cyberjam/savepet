@@ -39,6 +39,11 @@ export class PhotoRoll {
     return this.#pages.map(({ image }) => image);
   }
 
+  /** 지금 보고 있는 사진 */
+  get currentImage() {
+    return this.#pages[this.#pageIndex].image;
+  }
+
   /** 이웃한 사진으로 넘긴다. 그 방향에 사진이 없으면 그대로 둔다 */
   turn(direction) {
     const index = this.#pageIndex + direction;

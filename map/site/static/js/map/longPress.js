@@ -1,5 +1,5 @@
 /** 길게 누르기. 손을 뗄 때 누른 요소에 contextmenu 를 보내, 마우스 오른쪽 클릭과 한 곳에서 처리하게 한다 */
-import { nodeUnder, positionOf } from '../ui/touch.js';
+import { distanceBetween, nodeUnder, positionOf } from '../ui/touch.js';
 
 const MIN_HOLD_MS = 600;
 /** 누르는 동안 손가락이 이보다 많이 움직이면 지도를 끄는 것으로 본다 */
@@ -23,10 +23,9 @@ export class LongPress {
     this.#isRecognized = false;
   }
 
-  move({ x, y }) {
+  move(position) {
     if (!this.#start) return;
-    const { x: startX, y: startY } = this.#start;
-    if (Math.hypot(x - startX, y - startY) > MAX_MOVE_PX) this.cancel();
+    if (distanceBetween(this.#start, position) > MAX_MOVE_PX) this.cancel();
   }
 
   cancel() {

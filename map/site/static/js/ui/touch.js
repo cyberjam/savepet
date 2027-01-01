@@ -13,11 +13,26 @@ export const TAP_SLOP_PX = 15;
 export const isTouchScreen = () =>
   window.matchMedia('(pointer: coarse)').matches;
 
+/** 손가락으로 누른 click 인지. iOS 는 손가락으로 눌러도 마우스로 누른 것으로 알린다 */
+export const isFingerClick = ({ pointerType }) =>
+  pointerType === 'touch' || isTouchScreen();
+
 /** 터치나 클릭의 화면 좌표 */
 export const positionOf = ({ clientX, clientY }) => ({
   x: clientX,
   y: clientY,
 });
+
+export const distanceBetween = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+
+/** 두 손가락의 가운데와 사이의 거리. 한 손가락이면 거리는 0 이다 */
+export const gripOf = (touches) => {
+  const [first, second = first] = [...touches].map(positionOf);
+  return {
+    center: { x: (first.x + second.x) / 2, y: (first.y + second.y) / 2 },
+    distance: distanceBetween(first, second),
+  };
+};
 
 /** 손가락이 닿은 요소. 닿아 있는 동안 지워졌으면 지금 그 자리에 있는 요소 */
 export const nodeUnder = ({ target, clientX, clientY }) =>

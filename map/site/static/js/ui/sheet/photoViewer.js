@@ -4,14 +4,17 @@ import {
   button,
   element,
   externalLink,
+  iconButton,
   isActivationKey,
   setChildren,
 } from '../dom.js';
 import { icon } from '../icons.js';
 import { createNoticeFace } from '../noticeFace.js';
 import { isPageZoomed } from '../pageZoom.js';
+import { isFingerClick } from '../touch.js';
 import { createPhotoMessage } from './photoPage.js';
 import { PhotoRoll } from './photoRoll.js';
+import { PhotoZoom } from './photoZoom.js';
 
 const CLOSE_ICON_SIZE = 22;
 
@@ -28,6 +31,14 @@ export class PhotoViewer {
 
   /** 사진이 없거나 가려 둔 동안에는 null */
   #roll = null;
+
+  /** 크게 본 사진의 확대. 사진이 없거나 가려 둔 동안에는 null */
+  #zoom = null;
+
+  /** 크게 본 사진을 닫는 버튼 */
+  #closeButton = iconButton('사진 닫기', icon('close', CLOSE_ICON_SIZE), () =>
+    this.shrink(),
+  );
 
   /**
    * @param {ProtectedNotice} notice
@@ -51,12 +62,18 @@ export class PhotoViewer {
     return this.node.classList.contains('enlarged');
   }
 
+  /** 크게 본 사진을 더 확대했는지 */
+  get isZoomed() {
+    return this.#zoom.isZoomed;
+  }
+
   shrink() {
     if (this.isEnlarged) this.#toggleSize();
   }
 
   /** 이웃한 사진으로 넘긴다 */
   turn(direction) {
+    this.#zoom.reset();
     this.#roll.turn(direction);
   }
 
@@ -100,19 +117,16 @@ export class PhotoViewer {
     this.#roll = new PhotoRoll(this.#notice, () =>
       this.node.classList.add('zoomable'),
     );
-    this.#roll.images.forEach((image) => this.#makeZoomable(image));
-    this.#labelImages();
-    return [
-      this.#roll.node,
-      element('span', 'close-mark', icon('close', CLOSE_ICON_SIZE)),
-      this.#roll.pageButton,
-    ];
+    this.#zoom = new PhotoZoom(this.node, {
+      roll: this.#roll,
+      isActive: () => this.isEnlarged,
+    });
+    this.#roll.images.forEach((image) => this.#enableKeyboard(image));
+    this.#updateImageRoles();
+    return [this.#roll.node, this.#closeButton, this.#roll.pageButton];
   }
 
-  /** 키보드로도 크게 볼 수 있게 사진에 버튼 역할을 준다 */
-  #makeZoomable(image) {
-    image.setAttribute('role', 'button');
-    image.setAttribute('tabindex', '0');
+  #enableKeyboard(image) {
     image.addEventListener('keydown', (event) => {
       if (!isActivationKey(event)) return;
       event.preventDefault();
@@ -120,27 +134,39 @@ export class PhotoViewer {
     });
   }
 
-  /** 두 손가락으로 확대한 동안 사진에 닿은 손가락은 무시한다. 닫기 표시는 눌러서 닫을 수 있다 */
-  #onClick({ target }) {
-    if (this.#roll === null || target.closest('button')) return;
-    const isCloseMark = target.closest('.close-mark') !== null;
-    if (isCloseMark || !isPageZoomed()) this.#toggleSize();
+  /**
+   * 카드의 사진은 크게 보고, 크게 본 사진은 마우스로 눌러 닫는다.
+   * 탭은 확대하려는 것일 수 있어 닫지 않고, 화면 전체를 확대해 살펴볼 때도 그대로 둔다.
+   */
+  #onClick(event) {
+    if (this.#roll === null || event.target.closest('button')) return;
+    if (this.isEnlarged && (isFingerClick(event) || isPageZoomed())) return;
+    this.#toggleSize();
   }
 
   #toggleSize() {
-    this.node.classList.toggle('enlarged');
+    const isEnlarged = this.node.classList.toggle('enlarged');
+    this.#zoom.reset();
     this.#roll.realign();
-    this.#labelImages();
-    if (this.isEnlarged) this.#options.onEnlarge();
+    this.#updateImageRoles();
+    if (isEnlarged) this.#options.onEnlarge();
     else this.#options.onShrink();
+    const nextFocus = isEnlarged ? this.#closeButton : this.#roll.currentImage;
+    nextFocus.focus({ preventScroll: true });
   }
 
-  #labelImages() {
-    const label = this.isEnlarged
-      ? '사진 닫기'
-      : `${this.#notice.breedLabel} 사진 크게 보기`;
+  /** 카드의 사진은 키보드로도 크게 볼 수 있게 버튼 역할을 준다. 크게 본 사진은 닫기 버튼으로 닫는다 */
+  #updateImageRoles() {
+    const buttonAttributes = {
+      role: 'button',
+      tabindex: '0',
+      'aria-label': `${this.#notice.breedLabel} 사진 크게 보기`,
+    };
     this.#roll.images.forEach((image) =>
-      image.setAttribute('aria-label', label),
+      Object.entries(buttonAttributes).forEach(([name, value]) => {
+        if (this.isEnlarged) image.removeAttribute(name);
+        else image.setAttribute(name, value);
+      }),
     );
   }
 }

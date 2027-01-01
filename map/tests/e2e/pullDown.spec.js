@@ -23,16 +23,6 @@ const pullSlowly = async (page, locator, handlers) => {
   await moveFingers(page, { ...path, ...handlers });
 };
 
-const enlargePhoto = async (map) => {
-  await map.sheet
-    .getByRole('button', { name: /사진 크게 보기$/ })
-    .first()
-    .tap();
-  const closeButton = map.sheet.getByRole('button', { name: '사진 닫기' });
-  await expect(closeButton.first()).toBeVisible();
-  return closeButton.first();
-};
-
 test.beforeEach(async ({ map }) => {
   await map.searchPlace(CROWDED_TOWN);
 });
@@ -63,9 +53,12 @@ test('천천히 조금 내렸다가 놓으면 제자리로 돌아가고, 사진�
   await drag(page, { ...pull, durationMs: SLOW_MS });
   await expect.poll(() => topOf(map.sheet)).toBe(top);
 
-  await enlargePhoto(map);
-  const photo = await page.locator('.photo-viewer').boundingBox();
-  expect(photo).toEqual({ x: 0, y: 0, ...page.viewportSize() });
+  const photo = await map.enlargePhoto();
+  expect(await photo.boundingBox()).toEqual({
+    x: 0,
+    y: 0,
+    ...page.viewportSize(),
+  });
 });
 
 test('위에 더 볼 내용이 있으면 닫지 않고 맨 위로 스크롤한다', async ({
@@ -80,12 +73,31 @@ test('위에 더 볼 내용이 있으면 닫지 않고 맨 위로 스크롤한�
   await expect(map.sheet).toBeVisible();
 });
 
-test('크게 본 사진을 쓸어내리면 사진만 닫힌다', async ({ map, page }) => {
+test('크게 본 사진을 쓸어내리면 사진만 닫히고, 바로 다시 누르면 커진다', async ({
+  map,
+  page,
+}) => {
   await map.startReview();
-  const photo = await enlargePhoto(map);
-  await pullSlowly(page, photo);
+  const [x, y] = await centerOf(page.locator('.photo-viewer'));
+  const photo = await map.enlargePhoto();
+  // 앞서 탭한 자리에서 손을 뗀다
+  await drag(page, { from: [x, y - LONG_PULL], to: [x, y] });
   await expect(photo).toBeHidden();
   await expect(map.sheet).toBeVisible();
+  await map.enlargePhoto();
+});
+
+test('목록을 쓸어내리면 닫히고, 바로 다시 누르면 열린다', async ({
+  map,
+  page,
+}) => {
+  const [x, y] = await centerOf(map.nextButton);
+  await page.touchscreen.tap(x, y);
+  await expect(map.list).toBeVisible();
+  await drag(page, { from: [x, y - LONG_PULL], to: [x, y] });
+  await expect(map.list).toBeHidden();
+  await page.touchscreen.tap(x, y);
+  await expect(map.list).toBeVisible();
 });
 
 test('쓸어내리는 사이에 사진이 로드되어도 닫힌다', async ({ map, page }) => {
@@ -172,7 +184,7 @@ test('넓은 화면에서 사진을 크게 보는 동안에는 옆의 카드를 
 }) => {
   await page.setViewportSize({ width: 1024, height: 768 });
   await map.startReview();
-  const photo = await enlargePhoto(map);
+  const photo = await map.enlargePhoto();
   const top = await topOf(map.sheet);
   const onMoved = async () => expect(await topOf(map.sheet)).toBe(top);
   await pullSlowly(page, map.sheetTitle, { onMoved });

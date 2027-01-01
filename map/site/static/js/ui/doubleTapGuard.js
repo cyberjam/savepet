@@ -1,10 +1,8 @@
-import { positionOf } from './touch.js';
+import { distanceBetween, positionOf } from './touch.js';
 
 /** 화면이 바뀐 뒤 이 시간 안에 들어온 탭은 바뀌기 전 화면을 다시 누른 것으로 본다 */
 const DOUBLE_TAP_MS = 800;
 const SAME_PLACE_PX = 48;
-
-const isNear = (a, b) => Math.hypot(a.x - b.x, a.y - b.y) < SAME_PLACE_PX;
 
 const cancel = (event) => {
   event.preventDefault();
@@ -13,7 +11,8 @@ const cancel = (event) => {
 
 /** 눌러서 화면이 바뀐 직후의 탭을 무시한다. 두 번째 탭이 새 화면의 버튼까지 누르는 것을 막는다 */
 export class DoubleTapGuard {
-  #lastTap = { x: 0, y: 0 };
+  /** 마지막으로 누른 자리. 그 뒤에 뒤로 가기나 키보드를 썼으면 null */
+  #lastTap = null;
 
   /** 이 시각까지 들어온 탭을 무시한다 */
   #endsAt = 0;
@@ -22,9 +21,15 @@ export class DoubleTapGuard {
 
   /** 두 번째 탭으로 알림의 '되돌리기'가 사라지지 않게 다른 처리보다 먼저 확인한다 */
   constructor() {
-    window.addEventListener('click', (event) => this.#onClick(event), {
-      capture: true,
-    });
+    const listen = (type, onEvent) =>
+      window.addEventListener(type, onEvent, { capture: true });
+    listen('click', (event) => this.#onClick(event));
+    // 뒤로 가기나 키보드로 바꾼 화면에서는 앞서 누른 자리를 바로 다시 누를 수 있어야 한다
+    ['popstate', 'keydown'].forEach((type) =>
+      listen(type, () => {
+        this.#lastTap = null;
+      }),
+    );
   }
 
   /**
@@ -38,6 +43,7 @@ export class DoubleTapGuard {
     requestAnimationFrame(() => setTimeout(() => this.#startCountdown()));
   }
 
+  /** 쓸어내려 닫거나 카드를 넘긴 뒤에는 앞서 누른 자리도 바로 누를 수 있게 한다 */
   stop() {
     this.#endsAt = 0;
   }
@@ -48,11 +54,18 @@ export class DoubleTapGuard {
     this.#endsAt = performance.now() + DOUBLE_TAP_MS;
   }
 
+  /**
+   * 오래 열어 둔 Safari 에서는 이벤트의 timeStamp 가 performance.now() 와 어긋날 수 있어 비교하지 않는다.
+   * https://bugs.webkit.org/show_bug.cgi?id=217099
+   */
+  get #isOn() {
+    return performance.now() < this.#endsAt;
+  }
+
   /** 누르기 시작한 자리(pointerdown)로 두 번째 탭인지 확인한다 */
   isSecondTap(event) {
-    return (
-      event.timeStamp < this.#endsAt && isNear(this.#lastTap, positionOf(event))
-    );
+    if (!this.#isOn || this.#lastTap === null) return false;
+    return distanceBetween(this.#lastTap, positionOf(event)) < SAME_PLACE_PX;
   }
 
   #onClick(event) {
@@ -61,7 +74,7 @@ export class DoubleTapGuard {
   }
 
   #isRepeated(event) {
-    if (event.timeStamp >= this.#endsAt) return false;
+    if (!this.#isOn) return false;
     const isInArea =
       this.#guardedArea !== null &&
       event.target.closest(this.#guardedArea) !== null;

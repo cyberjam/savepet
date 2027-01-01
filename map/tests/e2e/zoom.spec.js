@@ -1,7 +1,7 @@
 import { holdResponse } from './support/holdResponse.js';
 import { CROWDED_TOWN } from './support/sampleSite.js';
 import { LOW_SCREEN } from './support/screens.js';
-import { expect, test } from './support/test.js';
+import { animatedTest, expect, test } from './support/test.js';
 import { centerOf, moveFingers, spread } from './support/touch.js';
 
 /** 타일을 새로 받아 바꾸는 동안까지 확대가 이어지게 천천히 벌린다 */
@@ -11,11 +11,6 @@ const QUICK_MOVE_MS = 200;
 const ZOOM_SETTLE_MS = 1500;
 /** 지도 출처는 5초 뒤 접힌다 */
 const CREDIT_TIMEOUT_MS = 8000;
-
-/** 다른 테스트와 달리 확대되는 움직임을 보여 준다 */
-const animatedTest = test.extend({
-  contextOptions: { reducedMotion: 'no-preference' },
-});
 
 const zoomButton = (page, label) => page.getByRole('button', { name: label });
 

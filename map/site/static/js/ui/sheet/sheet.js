@@ -4,6 +4,7 @@ import { VERDICT } from '../../domain/verdict.js';
 import { element, iconButton, setChildren } from '../dom.js';
 import { icon } from '../icons.js';
 import {
+  fitToZoomedPage,
   isPageZoomed,
   keepZoomedTouchFromMap,
   watchPageZoom,
@@ -81,7 +82,7 @@ export class Sheet {
   /** 뒤로 가기로 닫는 화면의 등록을 취소하는 함수. 열려 있지 않으면 null */
   #releaseSheet = null;
 
-  /** 크게 본 사진의 뒤로 가기 등록과 화면 가림을 취소하는 함수. 크게 보고 있지 않으면 null */
+  /** 사진을 크게 보느라 바꾼 것을 되돌리는 함수. 크게 보고 있지 않으면 null */
   #releasePhoto = null;
 
   /** 손가락으로 내리던 카드나 사진을 제자리에 두는 함수 */
@@ -282,12 +283,13 @@ export class Sheet {
   /** 크게 본 사진에서 뒤로 가면 카드는 두고 사진만 닫는다 */
   #openPhotoLayer() {
     const { backButton, doubleTapGuard } = this.#app;
-    const releaseBack = backButton.open(() => this.#photoViewer.shrink());
-    const unblock = blockCoveredPage(this.#photoViewer.node, this.#root);
-    this.#releasePhoto = () => {
-      releaseBack();
-      unblock();
-    };
+    const { node: photo } = this.#photoViewer;
+    const releases = [
+      backButton.open(() => this.#photoViewer.shrink()),
+      blockCoveredPage(photo, this.#root),
+      fitToZoomedPage(photo),
+    ];
+    this.#releasePhoto = () => releases.forEach((release) => release());
     doubleTapGuard.start();
   }
 
@@ -491,12 +493,14 @@ export class Sheet {
     );
   }
 
-  /** 아래로 쓸어내려 닫을 화면. 위로 더 스크롤할 내용이 있거나 확대한 화면을 옮기는 중이면 null */
+  /** 아래로 쓸어내려 닫을 화면. 위로 더 스크롤할 내용이 있거나 확대한 화면이나 사진을 옮기는 중이면 null */
   #findPullSurface(target) {
-    if (isPageZoomed()) return null;
-    const enlargedPhoto = target.closest('.photo-viewer.enlarged');
     // 넓은 화면에서는 크게 본 사진 옆에 카드가 보인다. 사진이 열려 있으면 사진만 내린다
-    if (this.#photoViewer?.isEnlarged) return enlargedPhoto;
+    if (this.#photoViewer?.isEnlarged) {
+      const { isZoomed } = this.#photoViewer;
+      return isZoomed ? null : target.closest('.photo-viewer.enlarged');
+    }
+    if (isPageZoomed()) return null;
     const scrollers = [this.#node, target.closest('.sheet-body')];
     const isScrolled = scrollers.some((scroller) => scroller?.scrollTop > 0);
     return isScrolled ? null : this.#node;
@@ -506,6 +510,7 @@ export class Sheet {
   #closePulled(surface) {
     if (surface === this.#node) this.close();
     else this.#photoViewer?.shrink();
+    this.#app.doubleTapGuard.stop();
   }
 
   #onKeyDown(event) {

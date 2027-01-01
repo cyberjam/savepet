@@ -264,8 +264,8 @@ html:has(.sheet-open) {
   display: none;
 }
 
-/* 확대한 사진을 옮길 때 다음 사진으로 넘어가지 않게 한다 */
-.page-zoomed .photo-roll {
+/* 확대한 화면을 옮길 때 다음 사진으로 넘어가지 않게 한다 */
+.page-zoomed .photo-viewer:not(.enlarged) .photo-roll {
   overflow-x: hidden;
   overscroll-behavior-x: auto;
 }
@@ -373,10 +373,10 @@ html:has(.sheet-open) {
   outline-offset: 2px;
 }
 
-.close-mark {
+/* 크게 본 사진을 닫는 버튼 */
+.photo-viewer > .icon-button {
   position: absolute;
   display: none;
-  place-items: center;
   border-radius: 50%;
   background: var(--color-photo-control);
   color: var(--color-on-photo);
@@ -392,21 +392,47 @@ html:has(.sheet-open) {
   border-radius: 0;
   background: var(--color-photo-backdrop);
   cursor: zoom-out;
-  touch-action: auto;
+  touch-action: none;
 }
 
-.photo-viewer.enlarged .close-mark {
+.photo-viewer.enlarged > .icon-button {
   top: max(12px, env(safe-area-inset-top));
   right: max(12px, env(safe-area-inset-right));
   display: grid;
-  width: var(--touch-target);
-  height: var(--touch-target);
 }
 
 .photo-viewer.enlarged .page-button {
   right: 50%;
   bottom: calc(24px + env(safe-area-inset-bottom));
   transform: translateX(50%);
+}
+
+/* 확대와 쓸어내리기는 photoZoom.js 와 pullDown.js 가 처리하고, 브라우저에는 옆으로 넘기는 것만 맡긴다 */
+.photo-viewer.enlarged .photo-roll {
+  touch-action: pan-x;
+}
+
+.photo-viewer.enlarged .photo-page {
+  overflow: hidden;
+}
+
+/* 시간과 곡선은 손을 뗀 속도가 이어지게 정했다(photoPlacement.js 의 GLIDE_MS) */
+.photo-viewer.enlarged .photo-page img {
+  transition: transform 0.3s ease-out;
+}
+
+.photo-viewer.held .photo-page img {
+  transition: none;
+}
+
+/* 확대한 사진은 다음 사진으로 넘기지 않는다 */
+.photo-viewer.zoomed .photo-roll {
+  overflow-x: hidden;
+  touch-action: none;
+}
+
+.photo-viewer.zoomed .page-button {
+  visibility: hidden;
 }
 
 /* ── 전화 안내 ── */

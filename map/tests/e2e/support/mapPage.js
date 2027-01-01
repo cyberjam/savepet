@@ -229,6 +229,15 @@ export class MapPage {
     await expect(this.sheet.locator('.notice-strip')).toHaveCount(0);
   }
 
+  /** 카드의 사진을 탭해 크게 보고, 화면을 채운 사진 영역을 돌려준다 */
+  async enlargePhoto() {
+    const photo = this.sheet.getByRole('button', { name: /사진 크게 보기$/ });
+    await photo.first().tap();
+    const viewer = this.sheet.locator('.photo-viewer.enlarged');
+    await expect(viewer).toBeVisible();
+    return viewer;
+  }
+
   /** 화면이 바뀐 직후에 같은 자리를 누르면 두 번 탭한 것으로 보고 무시한다(doubleTapGuard.js) */
   waitForDoubleTapGuard() {
     return this.page.waitForTimeout(DOUBLE_TAP_GUARD_MS);

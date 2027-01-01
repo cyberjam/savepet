@@ -1,4 +1,4 @@
-import { expect, test } from './support/test.js';
+import { animatedTest, expect, test } from './support/test.js';
 
 /** 한글 입력기로 조합하는 중의 입력을 흉내 낸다 */
 const compose = (input, text) =>
@@ -65,3 +65,14 @@ test('화면 낭독기에 검색 결과를 알리고, 선택하면 현황판 제
   await expect(map.title).toBeFocused();
   await expect(announcement).toHaveCount(0);
 });
+
+animatedTest(
+  '움직임을 줄이지 않은 기기에서도 검색 결과를 선택하면 현황판 제목으로 포커스를 옮긴다',
+  async ({ map }) => {
+    await map.searchInput.fill('연남동');
+    await expect(map.searchResults.first()).toBeVisible();
+    await expect(map.title).toBeHidden();
+    await map.searchInput.press('Enter');
+    await expect(map.title).toBeFocused();
+  },
+);

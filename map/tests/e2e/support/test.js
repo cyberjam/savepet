@@ -35,4 +35,9 @@ export const test = base.extend({
   },
 });
 
+/** 다른 테스트는 움직임을 끄고 확인한다(playwright.config.js). 움직이는 도중에 생기는 문제는 이 테스트로 확인한다 */
+export const animatedTest = test.extend({
+  contextOptions: { reducedMotion: 'no-preference' },
+});
+
 export { expect };
