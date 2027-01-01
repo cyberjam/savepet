@@ -1,5 +1,6 @@
 import { addDays, today } from '../../site/static/js/domain/dates.js';
 import { editResponse } from './support/editResponse.js';
+import { holdResponse } from './support/holdResponse.js';
 import { CROWDED_TOWN, TOWN_WITH_CLOSED_NOTICE } from './support/sampleSite.js';
 import { animatedTest, expect, test } from './support/test.js';
 import { moveFingers } from './support/touch.js';
@@ -87,78 +88,169 @@ test('지도를 움직이는 동안 하단 바가 줄어들고, 멈추면 되돌
   await expect.poll(async () => (await dock.boundingBox()).width).toBe(width);
 });
 
-/** 폭이 바뀌는 애니메이션이 끝난 뒤의 검색창 폭과, 입력칸에서 잘린 글자의 폭 */
-const measureSearchForm = (page) =>
-  page.locator('#search-form').evaluate(async (form) => {
-    await Promise.all(form.getAnimations().map(({ finished }) => finished));
+/** 접은 검색창의 폭과, 입력칸에서 잘린 글자의 폭. 지도가 멈추면 펼쳐지므로 접자마자 잰다 */
+const measureFoldedSearchForm = (page) =>
+  page.locator('#search-form').evaluate((form) => {
+    const panel = document.getElementById('status-panel');
     const input = form.querySelector('input');
-    return {
+    panel.classList.add('folded');
+    const measured = {
       width: form.offsetWidth,
       hiddenPx: input.scrollWidth - input.clientWidth,
     };
+    panel.classList.remove('folded');
+    return measured;
   });
-
-const measureFoldedSearchForm = async (page) => {
-  const panel = page.locator('#status-panel');
-  await panel.evaluate((node) => node.classList.add('folded'));
-  const measured = await measureSearchForm(page);
-  await panel.evaluate((node) => node.classList.remove('folded'));
-  return measured;
-};
 
 test('지도를 움직이는 동안 검색창은 실종 위치의 이름이 잘리지 않는 만큼만 남긴다', async ({
   map,
   page,
 }) => {
   await map.searchPlace(CROWDED_TOWN);
-  const open = await measureSearchForm(page);
+  const searchForm = page.locator('#search-form');
+  const { width } = await searchForm.boundingBox();
   const short = await measureFoldedSearchForm(page);
   expect(short.hiddenPx).toBe(0);
-  expect(short.width).toBeLessThan(open.width);
+  expect(short.width).toBeLessThan(width);
 
   await map.searchPlace(TOWN_WITH_CLOSED_NOTICE);
-  expect((await measureSearchForm(page)).width).toBe(open.width);
+  expect((await searchForm.boundingBox()).width).toBe(width);
   const long = await measureFoldedSearchForm(page);
   expect(long.hiddenPx).toBe(0);
   expect(long.width).toBeGreaterThan(short.width);
 });
 
-/** 접은 하단 바와 검색창이 되돌아오는 과정을 처음부터 끝까지 다섯 번 멈춰 잰다 */
-const measureWhileUnfolding = (page) =>
-  page.evaluate(() => {
-    const find = (id) => document.getElementById(id);
-    const startTransitions = (isFolded) => {
-      find('status-panel').classList.toggle('folded', isFolded);
-      return document.getAnimations().filter((it) => it.transitionProperty);
-    };
-    const measure = () => ({
-      dockWidth: find('dock').offsetWidth,
-      panelHeight: find('status-panel').offsetHeight,
-      summaryWidth: find('panel-summary').offsetWidth,
-      hiddenNamePx:
-        find('search-input').scrollWidth - find('search-input').clientWidth,
-    });
-    startTransitions(true).forEach((transition) => transition.finish());
-    const transitions = startTransitions(false);
-    return [0, 0.25, 0.5, 0.75, 1].map((progress) => {
-      transitions.forEach((transition) => {
-        transition.pause();
-        const { endTime } = transition.effect.getComputedTiming();
-        Object.assign(transition, { currentTime: endTime * progress });
+test('시·군·구의 범위를 받는 동안에도 검색창에서 고른 이름이 잘리지 않는다', async ({
+  map,
+  page,
+}) => {
+  await holdResponse(page, '**/base/areas/**');
+  await map.searchInput.fill('팔달구');
+  await map.searchResults.first().click();
+  await expect(map.searchInput).toHaveValue('팔달구 (경기 수원시)');
+  expect((await measureFoldedSearchForm(page)).hiddenPx).toBe(0);
+});
+
+/** 사파리처럼 입력칸의 scrollWidth 와 clientWidth 에 안쪽 여백까지 넣는다 */
+const pretendSafariInput = (page) =>
+  page.addInitScript(() => {
+    ['scrollWidth', 'clientWidth'].forEach((name) => {
+      const { get } = Object.getOwnPropertyDescriptor(Element.prototype, name);
+      Object.defineProperty(HTMLInputElement.prototype, name, {
+        get() {
+          const { paddingLeft, paddingRight } = getComputedStyle(this);
+          const padding = parseFloat(paddingLeft) + parseFloat(paddingRight);
+          return get.call(this) + padding;
+        },
       });
-      return measure();
     });
   });
 
+test('태블릿에서 가로로 열었다가 세로로 돌려도 검색창이 세로로 연 것과 같다', async ({
+  map,
+  page,
+}) => {
+  const portrait = { width: 810, height: 1080 };
+  await pretendSafariInput(page);
+  await page.setViewportSize(portrait);
+  await map.reload();
+  const expected = await measureFoldedSearchForm(page);
+
+  await page.setViewportSize({ width: 1080, height: 810 });
+  await map.reload();
+  await page.setViewportSize(portrait);
+  await expect(page.locator('#app')).toHaveClass(/has-dock/);
+  expect(await measureFoldedSearchForm(page)).toEqual(expected);
+  await expect(map.searchInput).toHaveAttribute(
+    'placeholder',
+    '실종 위치 검색 (동·역 이름)',
+  );
+});
+
+test('첫 화면에서도 지도를 움직이는 동안 검색창이 짧은 안내문만 남기고 줄어든다', async ({
+  map,
+  page,
+}) => {
+  const expectPlaceholder = (text) =>
+    expect(map.searchInput).toHaveAttribute('placeholder', text);
+  const searchForm = page.locator('#search-form');
+  const { width } = await searchForm.boundingBox();
+  await moveFingers(page, {
+    from: [await map.findEmptyPoint()],
+    to: [[100, 340]],
+    durationMs: 200,
+    onMoved: async () => {
+      await expectPlaceholder('실종 위치 검색');
+      expect((await searchForm.boundingBox()).width).toBeLessThan(width);
+    },
+  });
+  await expectPlaceholder('실종 위치 검색 (동·역 이름)');
+  expect((await searchForm.boundingBox()).width).toBe(width);
+});
+
+/** 접은 하단 바와 검색창이 되돌아오기 시작하자마자 멈춘다 */
+const startUnfolding = (page) =>
+  page.evaluateHandle(() => {
+    const startTransitions = (isFolded) => {
+      const panel = document.getElementById('status-panel');
+      panel.classList.toggle('folded', isFolded);
+      return document.getAnimations().filter((it) => it.transitionProperty);
+    };
+    startTransitions(true).forEach((transition) => transition.finish());
+    const transitions = startTransitions(false);
+    transitions.forEach((transition) => transition.pause());
+    return transitions;
+  });
+
+/** 멈춘 애니메이션을 progress(0~1)까지 진행한 화면을 그린 뒤에 잰다 */
+const measureAt = (pausedTransitions, progress) =>
+  pausedTransitions.evaluate(async (transitions, ratio) => {
+    transitions.forEach((transition) => {
+      const { endTime } = transition.effect.getComputedTiming();
+      Object.assign(transition, { currentTime: endTime * ratio });
+    });
+    await new Promise((resolve) => {
+      requestAnimationFrame(() => setTimeout(resolve));
+    });
+    const find = (id) => document.getElementById(id);
+    const input = find('search-input');
+    // 안내문은 잘려도 scrollWidth 가 늘지 않아 글자의 폭을 canvas 로 잰다
+    const pen = document.createElement('canvas').getContext('2d');
+    pen.font = getComputedStyle(input).font;
+    const { width } = pen.measureText(input.value || input.placeholder);
+    return {
+      dockWidth: find('dock').offsetWidth,
+      panelHeight: find('status-panel').offsetHeight,
+      summaryWidth: find('panel-summary').offsetWidth,
+      hiddenTextPx: Math.max(0, width - input.clientWidth),
+    };
+  }, progress);
+
+/** 되돌아오는 과정을 처음부터 끝까지 다섯 번 잰다 */
+const measureWhileUnfolding = async (page) => {
+  const transitions = await startUnfolding(page);
+  return [0, 0.25, 0.5, 0.75, 1].reduce(
+    async (previous, progress) => [
+      ...(await previous),
+      await measureAt(transitions, progress),
+    ],
+    Promise.resolve([]),
+  );
+};
+
 animatedTest(
-  '하단 바와 검색창이 되돌아오는 동안에도 안내와 실종 위치의 이름이 잘리지 않는다',
+  '하단 바와 검색창이 되돌아오는 동안에도 안내와 검색창의 글자가 잘리지 않는다',
   async ({ map, page }) => {
+    const expectNothingHidden = async () => {
+      const steps = await measureWhileUnfolding(page);
+      const { dockWidth, ...last } = steps.at(-1);
+      expect(steps[0].dockWidth).toBeLessThan(dockWidth);
+      expect(last.hiddenTextPx).toBe(0);
+      steps.forEach((step) => expect(step).toMatchObject(last));
+    };
+    await expectNothingHidden();
     await map.searchPlace(CROWDED_TOWN);
-    const steps = await measureWhileUnfolding(page);
-    const { dockWidth, ...last } = steps.at(-1);
-    expect(steps[0].dockWidth).toBeLessThan(dockWidth);
-    expect(last.hiddenNamePx).toBe(0);
-    steps.forEach((step) => expect(step).toMatchObject(last));
+    await expectNothingHidden();
   },
 );
 

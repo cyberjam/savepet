@@ -8,10 +8,13 @@ import {
   NO_RESULT,
   searchPlaces,
 } from '../domain/placeSearch.js';
-import { measureContentWidth } from './dom.js';
+import { measureTextWidth } from './dom.js';
 import { SuggestionList } from './suggestionList.js';
 
 const PLACES_FILE = 'places.json';
+
+/** 검색창이 좁을 때의 안내문. 넓을 때의 안내문은 index.html 에 적는다 */
+const SHORT_PLACEHOLDER = '실종 위치 검색';
 
 /** 한글 조합 중에 일치하는 곳이 없으면 입력이 이만큼 멈춘 뒤에 안내한다 */
 const TYPING_PAUSE_MS = 700;
@@ -68,6 +71,8 @@ export class SearchBox {
       this.#choose(place),
     );
     this.#connect();
+    this.#fitPlaceholder();
+    this.#publishTextWidth();
   }
 
   focus() {
@@ -146,7 +151,7 @@ export class SearchBox {
   #clear() {
     this.#app.cancelPlaceRequest();
     if (this.#app.state.place) this.#app.clearPlace();
-    this.#input.value = '';
+    this.#showText('');
     this.#close();
     this.#updateClearButton();
   }
@@ -154,14 +159,30 @@ export class SearchBox {
   #showPlaceName() {
     const { place } = this.#app.state;
     this.#renderedPlace = place;
-    this.#input.value = place ? describePlace(place) : '';
-    this.#fitToPlaceName();
+    this.#showText(place ? describePlace(place) : '');
   }
 
-  /** 휴대폰에서 지도를 움직이는 동안 검색창을 실종 위치의 이름만큼으로 줄인다(dockPhone.css) */
-  #fitToPlaceName() {
-    const width = measureContentWidth(this.#input);
-    this.#input.form.style.setProperty('--place-name-width', `${width}px`);
+  #showText(text) {
+    this.#input.value = text;
+    this.#publishTextWidth();
+  }
+
+  /** 지도를 움직이는 동안 검색창을 글자만큼으로 줄일 수 있게 폭을 CSS 변수로 알린다(dockPhone.css) */
+  #publishTextWidth() {
+    const text = this.#input.value || SHORT_PLACEHOLDER;
+    const width = measureTextWidth(this.#input, text);
+    this.#input.form.style.setProperty('--search-text-width', `${width}px`);
+  }
+
+  /** 안내문이 다 들어가지 않을 만큼 검색창이 좁아지면 짧은 안내문으로 바꾼다 */
+  #fitPlaceholder() {
+    const { placeholder } = this.#input;
+    const fullWidth = measureTextWidth(this.#input, placeholder);
+    const observer = new ResizeObserver(([{ contentRect }]) => {
+      const isNarrow = contentRect.width < fullWidth;
+      this.#input.placeholder = isNarrow ? SHORT_PLACEHOLDER : placeholder;
+    });
+    observer.observe(this.#input);
   }
 
   #updateClearButton() {
@@ -287,7 +308,7 @@ export class SearchBox {
 
   /** 범위를 받는 동안에도 선택한 이름을 보여 준다 */
   async #requestPlace(place) {
-    this.#input.value = describePlace(place);
+    this.#showText(describePlace(place));
     this.#isChoosing = true;
     const isApplied = await this.#app.setPlace(place);
     this.#isChoosing = false;

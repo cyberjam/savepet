@@ -184,9 +184,10 @@
 
   .has-dock .dock-item[aria-expanded='true'] {
     background: var(--color-accent-wash);
+    box-shadow: var(--glass-accent-edge);
   }
 
-  /* 아직 고르지 않은 필수 조건 */
+  /* 아직 고르지 않은 필수 조건. 뒤로 사진이 지나가도 점이 보이게 불투명한 테두리를 두른다 */
   .has-dock.has-place #species-toggle:not(.selected)::after,
   .has-dock.has-place #lost-day:not(.selected)::after {
     content: '';
@@ -197,6 +198,7 @@
     height: 7px;
     border-radius: 50%;
     background: var(--color-urgent);
+    box-shadow: 0 0 0 1.5px var(--color-surface);
   }
 
   /* ── 다음 행동 ── 조건 버튼과 같은 모양에 마리 수를 배지로 얹는다 */
